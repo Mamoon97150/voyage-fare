@@ -38,9 +38,16 @@
   z-index: 0; /* Leaflet's panes stay under the app's bars */
 }
 
-/* The free map, toned to the notebook's paper. */
-.route-map .leaflet-tile-pane {
+/* The map itself is drawn in the notebook's colours (src/lib/baseMap.ts). Only the fallback picture
+   map (no WebGL) is toned by a filter, as before. */
+.base-raster {
   filter: grayscale(1) sepia(0.35) contrast(0.85) brightness(1.06);
+}
+:root[data-theme='dark'] .base-raster {
+  filter: grayscale(1) invert(1) sepia(0.45) brightness(0.8) contrast(0.95);
+}
+.leaflet-container {
+  background: var(--map-bg);
 }
 
 .route-map .leaflet-control-attribution {
@@ -466,9 +473,4 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: 8px;
-}
-
-/* Dark mode: the same paper-toned map, at night (any map: route, day, stays). */
-:root[data-theme='dark'] .leaflet-tile-pane {
-  filter: grayscale(1) invert(1) sepia(0.45) brightness(0.8) contrast(0.95);
 }

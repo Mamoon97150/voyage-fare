@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Map check (OpenFreeMap, notebook colours)</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+      body { margin: 0; display: flex; gap: 12px; padding: 12px; background: #ece6da; font: 13px system-ui; }
+      .m { width: 380px; height: 480px; border-radius: 10px; overflow: hidden; }
+      p { margin: 4px 0 0; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div><div id="day" class="m"></div><p>Day</p></div>
+    <div><div id="night" class="m"></div><p>Night</p></div>
+    <script type="module">
+      import L from 'leaflet'
+      import { addBaseMap } from '/src/lib/baseMap.ts'
+      // Render both looks side by side: the look is read from <html data-theme> when the map loads.
+      async function show(id, look, center, zoom) {
+        document.documentElement.dataset.theme = look
+        const map = L.map(id, { zoomControl: false }).setView(center, zoom)
+        await addBaseMap(map, 16)
+        await new Promise((r) => setTimeout(r, 300))
+      }
+      await show('day', 'light', [6.25, -75.57], 12)
+      await show('night', 'dark', [10.42, -75.55], 14)
+      document.body.dataset.ready = '1'
+    </script>
+  </body>
+</html>

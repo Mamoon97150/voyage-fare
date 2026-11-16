@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
+import { addBaseMap } from '../../lib/baseMap'
 import 'leaflet/dist/leaflet.css'
 
 export type PricePin = { id: string; latitude: number; longitude: number; text: string; chosen: boolean }
@@ -37,10 +38,8 @@ export function StaysMap({
     const el = box.current
     if (!el || pins.length === 0) return
     const map = L.map(el, { zoomControl: false, scrollWheelZoom: false, boxZoom: false, attributionControl: true })
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap',
-      maxZoom: 17,
-    }).addTo(map)
+    // The notebook-coloured map underneath (OpenFreeMap, 16 Nov); loads on its own.
+    const base = addBaseMap(map, 17)
     const found = new Map<string, HTMLElement>()
     for (const p of pins) {
       const cls = ['price-pin', p.chosen ? 'price-pin--chosen' : ''].filter(Boolean).join(' ')
@@ -62,6 +61,7 @@ export function StaysMap({
     if (pts.length === 1) map.setView(pts[0], 14)
     else map.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 15 })
     return () => {
+      void base.then((stop) => stop())
       map.remove()
       markers.current = new Map()
     }

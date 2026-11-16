@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
+import { addBaseMap } from '../../lib/baseMap'
 import 'leaflet/dist/leaflet.css'
 import type { DayMapView } from '../../lib/dayMap'
 
@@ -31,10 +32,8 @@ export function DayMap({ view, label, height = 170 }: { view: DayMapView; label:
       keyboard: false,
       attributionControl: true,
     })
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap',
-      maxZoom: 17,
-    }).addTo(map)
+    // The notebook-coloured map underneath (OpenFreeMap, 16 Nov); loads on its own.
+    const base = addBaseMap(map, 17)
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || 'currentColor'
     const pts: L.LatLngTuple[] = [
       ...(view.stay ? [[view.stay.latitude, view.stay.longitude] as L.LatLngTuple] : []),
@@ -59,6 +58,7 @@ export function DayMap({ view, label, height = 170 }: { view: DayMapView; label:
     if (pts.length === 1) map.setView(pts[0], 15)
     else map.fitBounds(L.latLngBounds(pts), { padding: [24, 24], maxZoom: 16 })
     return () => {
+      void base.then((stop) => stop())
       map.remove()
     }
   }, [key])

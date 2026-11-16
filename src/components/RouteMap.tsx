@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
+import { addBaseMap } from '../lib/baseMap'
 import 'leaflet/dist/leaflet.css'
 import { homeDirection, type LatLng, type Route } from '../lib/route'
 
@@ -24,10 +25,8 @@ export function RouteMap({ route, big = false, height }: { route: Route; big?: b
       keyboard: big,
       attributionControl: true,
     })
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap',
-      maxZoom: 16,
-    }).addTo(map)
+    // The notebook-coloured map underneath (OpenFreeMap, 16 Nov); loads on its own.
+    const base = addBaseMap(map, 16)
 
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || 'currentColor'
     const pts: LatLng[] = route.pinned.map((s) => s.at)
@@ -98,6 +97,7 @@ export function RouteMap({ route, big = false, height }: { route: Route; big?: b
     }
 
     return () => {
+      void base.then((stop) => stop())
       map.remove()
       el.querySelectorAll('.route-home').forEach((n) => n.remove())
     }
