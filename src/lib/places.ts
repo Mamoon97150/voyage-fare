@@ -7,6 +7,8 @@ export type CityValue = {
   country: string | null
   latitude: number | null
   longitude: number | null
+  /** Picked from Google Maps (17 Nov): its place ID, kept so the position can be fetched again. */
+  googleId?: string | null
 }
 
 export const emptyCity: CityValue = { name: '', country: null, latitude: null, longitude: null }
@@ -18,6 +20,8 @@ export type PlaceSuggestion = {
   country: string | null
   latitude: number
   longitude: number
+  /** From Google Maps: no position until it's picked (then asked once). */
+  googleId?: string
 }
 
 type PhotonFeature = {

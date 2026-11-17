@@ -542,7 +542,9 @@ export type Database = {
           end_day_number: number | null
           food_kind: string | null
           from_place: string | null
+          google_place_id: string | null
           id: string
+          located_at: string | null
           insurance_included: boolean | null
           is_cash: boolean
           kind: string
@@ -583,7 +585,9 @@ export type Database = {
           end_day_number?: number | null
           food_kind?: string | null
           from_place?: string | null
+          google_place_id?: string | null
           id?: string
+          located_at?: string | null
           insurance_included?: boolean | null
           is_cash?: boolean
           kind: string
@@ -624,7 +628,9 @@ export type Database = {
           end_day_number?: number | null
           food_kind?: string | null
           from_place?: string | null
+          google_place_id?: string | null
           id?: string
+          located_at?: string | null
           insurance_included?: boolean | null
           is_cash?: boolean
           kind?: string
@@ -722,7 +728,9 @@ export type Database = {
           created_at: string
           currency: string
           details: Json
+          google_place_id: string | null
           id: string
+          located_at: string | null
           is_chosen: boolean
           is_favourite: boolean
           item_id: string
@@ -744,7 +752,9 @@ export type Database = {
           created_at?: string
           currency: string
           details?: Json
+          google_place_id?: string | null
           id?: string
+          located_at?: string | null
           is_chosen?: boolean
           is_favourite?: boolean
           item_id: string
@@ -766,7 +776,9 @@ export type Database = {
           created_at?: string
           currency?: string
           details?: Json
+          google_place_id?: string | null
           id?: string
+          located_at?: string | null
           is_chosen?: boolean
           is_favourite?: boolean
           item_id?: string

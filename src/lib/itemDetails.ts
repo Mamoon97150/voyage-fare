@@ -33,6 +33,8 @@ export type ItemDetails = {
   location_name?: string | null
   latitude?: number | null
   longitude?: number | null
+  /** Picked from Google Maps (17 Nov): its place ID, so the position can be fetched again. */
+  google_place_id?: string | null
 }
 
 export const NO_DETAILS: ItemDetails = {
@@ -86,6 +88,7 @@ export function detailsFor(kind: ItemKind, inPlace: boolean, d: ItemDetails): It
     location_name: a.where ? d.location_name?.trim() || null : undefined,
     latitude: a.where ? (d.location_name?.trim() ? (d.latitude ?? null) : null) : undefined,
     longitude: a.where ? (d.location_name?.trim() ? (d.longitude ?? null) : null) : undefined,
+    google_place_id: a.where ? (d.location_name?.trim() ? (d.google_place_id ?? null) : null) : undefined,
   }
 }
 
@@ -106,6 +109,7 @@ export function detailsOf(item: Item): ItemDetails {
     location_name: item.location_name,
     latitude: item.latitude,
     longitude: item.longitude,
+    google_place_id: item.google_place_id,
   }
 }
 

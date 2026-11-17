@@ -8,6 +8,7 @@ import {
   type PlaceSuggestion,
 } from '../lib/places'
 import { previewLink } from '../lib/trips'
+import { googleAvailable, googlePick, googleSuggest, newSession } from '../lib/googlePlaces'
 
 /**
  * Type a city, pick it from the suggestions: that gives its coordinates for the map.
@@ -29,6 +30,7 @@ export function CityField({
   known: knownFor = rememberedPlaces,
   readLinks = false,
   looking: lookingWord = 'looking for it on the map…',
+  google,
 }: {
   id: string
   label: string
@@ -45,8 +47,33 @@ export function CityField({
   /** A pasted Google Maps link gives the spot straight away. */
   readLinks?: boolean
   looking?: string
+  /**
+   * Google Maps as the second search (17 Nov): when the free search finds nothing, or on "More on
+   * Google Maps". Only for a line's "Where" (near = the place, to look around it first).
+   */
+  google?: { near: { latitude: number; longitude: number } | null }
 }) {
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([])
+  const [fromGoogle, setFromGoogle] = useState(false)
+  const [googleOn, setGoogleOn] = useState(false)
+  const [googleError, setGoogleError] = useState<string>()
+  const session = useRef('')
+  useEffect(() => {
+    if (!google) return
+    let live = true
+    void googleAvailable().then((ok) => live && setGoogleOn(ok))
+    return () => {
+      live = false
+    }
+  }, [google])
+  const nearRef = useRef(google?.near ?? null)
+  useEffect(() => {
+    nearRef.current = google?.near ?? null
+  })
+  const googleOnRef = useRef(false)
+  useEffect(() => {
+    googleOnRef.current = googleOn
+  })
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const [looking, setLooking] = useState(false)
@@ -64,9 +91,13 @@ export function CityField({
     if (query.trim().length < 2) return
     const show = (found: PlaceSuggestion[]) => {
       setSuggestions(found)
+      setFromGoogle(false)
+      setGoogleError(undefined)
       setActive(-1)
       setOpen(found.length > 0)
       setLooking(false)
+      // Nothing in the free search: ask Google Maps straight away.
+      if (found.length === 0 && googleOnRef.current) void askGoogle(query, controller.signal)
     }
     if (readLinks && /^https?:\/\//i.test(query.trim())) return
     const known = searchRef.current.knownFor(query)
@@ -92,10 +123,45 @@ export function CityField({
     }
   }, [value.name, readLinks])
 
+  async function askGoogle(query: string, signal?: AbortSignal) {
+    session.current ||= newSession()
+    setLooking(true)
+    try {
+      const found = await googleSuggest(query, nearRef.current, session.current)
+      if (signal?.aborted) return
+      setSuggestions(found)
+      setFromGoogle(true)
+      setActive(-1)
+      setOpen(found.length > 0)
+      setGoogleError(found.length ? undefined : 'Not on Google Maps either: keep the name as it is.')
+    } catch (e) {
+      if (!signal?.aborted) setGoogleError((e as Error).message)
+    } finally {
+      if (!signal?.aborted) setLooking(false)
+    }
+  }
+
   function pick(s: PlaceSuggestion) {
     typed.current = false
-    onChange({ name: s.name, country: s.country, latitude: s.latitude, longitude: s.longitude })
     setOpen(false)
+    if (!s.googleId) {
+      onChange({ name: s.name, country: s.country, latitude: s.latitude, longitude: s.longitude, googleId: null })
+      return
+    }
+    // From Google Maps: the person's own words stay the name (Google's names aren't copied); the
+    // position is asked once, and its place ID kept so it can be fetched again later.
+    const name = value.name
+    const placeId = s.googleId
+    const token = session.current
+    session.current = ''
+    setLooking(true)
+    onChange({ name, country: null, latitude: null, longitude: null, googleId: null })
+    googlePick(placeId, token)
+      .then((at) =>
+        onChange({ name, country: null, latitude: at.latitude, longitude: at.longitude, googleId: placeId }),
+      )
+      .catch((e: Error) => setGoogleError(e.message))
+      .finally(() => setLooking(false))
   }
 
   const describedBy = [error ? `${id}-error` : hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined
@@ -155,7 +221,7 @@ export function CityField({
               return
             }
             // Typing again forgets the picked place's position.
-            onChange({ name: e.target.value, country: null, latitude: null, longitude: null })
+            onChange({ name: e.target.value, country: null, latitude: null, longitude: null, googleId: null })
           }}
           // A tap on a phone blurs the field before the click lands: give it time.
           onBlur={() =>
@@ -210,8 +276,25 @@ export function CityField({
               {s.detail && <small> · {s.detail}</small>}
             </li>
           ))}
+          {fromGoogle && (
+            <li role="presentation" className="suggest__credit">
+              from <span translate="no">Google Maps</span>
+            </li>
+          )}
         </ul>
       )}
+      {open && googleOn && !fromGoogle && (
+        <button
+          type="button"
+          className="suggest__more"
+          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => void askGoogle(value.name)}
+        >
+          Not in the list? Look on <span translate="no">Google Maps</span>
+        </button>
+      )}
+      {googleError && !open && <p className="field__hint">{googleError}</p>}
       {error ? (
         <p id={`${id}-error`} className="field__error">
           {error}

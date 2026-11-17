@@ -285,6 +285,7 @@ export function ItemForm({
     country: null,
     latitude: startDetails.latitude ?? null,
     longitude: startDetails.longitude ?? null,
+    googleId: startDetails.google_place_id ?? null,
   })
   const [deposit, setDeposit] = useState(startDetails.deposit === null ? '' : amountForInput(startDetails.deposit))
   const [covers, setCovers] = useState<string[]>(initial?.covers ?? [])
@@ -329,6 +330,7 @@ export function ItemForm({
       location_name: where.name,
       latitude: where.latitude,
       longitude: where.longitude,
+      google_place_id: where.googleId ?? null,
     })
     const finalName =
       name.trim() ||
@@ -613,6 +615,7 @@ export function ItemForm({
           placeholder="search it, or paste a Google Maps link"
           search={(q, signal) => searchSpots(q, near, signal)}
           known={(q) => rememberedSpots(q, near)}
+          google={{ near }}
           readLinks
           looking="looking for it nearby…"
           hint={where.name && where.latitude === null ? 'Not on the map: pick it from the list to pin it.' : undefined}

@@ -533,3 +533,27 @@ a {
 :root[data-theme='dark'] img[src$='/illustrations/compass.svg'] {
   content: url('/illustrations/compass-night.svg');
 }
+
+/* Google Maps as the second search (17 Nov): its results say where they come from (Google's rule). */
+.suggest__credit {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  text-align: right;
+  list-style: none;
+}
+.suggest__more {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--pen);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

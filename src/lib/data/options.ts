@@ -18,7 +18,7 @@ export type OptionInput = {
   link: string | null
   note: string | null
   /** Where it is (maps-v6). Left out: not touched. */
-  place?: { name: string; latitude: number | null; longitude: number | null } | null
+  place?: { name: string; latitude: number | null; longitude: number | null; googleId?: string | null } | null
   /** The link's preview picture (it stays a link). Left out: not touched. */
   photoUrl?: string | null
   /** Your own photo to keep, or 'remove'. */
@@ -32,6 +32,7 @@ const extras = (input: OptionInput) => ({
         location_name: input.place?.name.trim() || null,
         latitude: input.place?.name.trim() ? (input.place.latitude ?? null) : null,
         longitude: input.place?.name.trim() ? (input.place.longitude ?? null) : null,
+        google_place_id: input.place?.name.trim() ? (input.place.googleId ?? null) : null,
       }
     : {}),
   ...(input.photoUrl !== undefined ? { photo_url: input.photoUrl } : {}),

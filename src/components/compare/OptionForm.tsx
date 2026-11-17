@@ -80,6 +80,7 @@ export function OptionForm({
     country: null,
     latitude: initial?.latitude ?? null,
     longitude: initial?.longitude ?? null,
+    googleId: initial?.google_place_id ?? null,
   })
   const [photoUrl, setPhotoUrl] = useState<string | null>(initial?.photo_url ?? null)
   const ownPhoto = usePhoto(initial?.photo_path ? { photo_url: null, photo_path: initial.photo_path } : null)
@@ -454,6 +455,7 @@ export function OptionForm({
           placeholder="search it, or paste a Google Maps link"
           search={(q, signal) => searchSpots(q, near, signal)}
           known={(q) => rememberedSpots(q, near)}
+          google={{ near }}
           readLinks
           looking="looking for it nearby…"
           hint={place.name && place.latitude === null ? 'Not on the map: pick it from the list to pin it.' : undefined}
