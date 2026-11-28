@@ -5,6 +5,8 @@ import type { CityValue } from '../lib/places'
 import { CityField } from './CityField'
 
 // Google Maps as the second search (17 Nov 2026).
+// No Supabase settings on GitHub: the screen only needs the search.
+vi.mock('../lib/supabase', () => ({ supabase: {} }))
 vi.mock('../lib/googlePlaces', () => ({
   googleAvailable: () => Promise.resolve(true),
   newSession: () => 'session-1',
