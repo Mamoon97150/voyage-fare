@@ -1,4 +1,4 @@
-import { tr } from './i18n'
+import { currentLang, tr } from './i18n'
 import { tellWorker } from './pwa'
 import { forgetTrips } from './tripCache'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -19,6 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return
       user.current = data.session?.user.id
+      tellLanguage(data.session?.user.user_metadata?.lang as string | undefined, Boolean(data.session))
       setState({ session: data.session })
     })
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -36,6 +37,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return <AuthContext value={state}>{children}</AuthContext>
+}
+
+/** Our emails and reminders come in the language the app is read in: kept with the account. */
+function tellLanguage(known: string | undefined, signedIn: boolean) {
+  if (signedIn && (known ?? 'en') !== currentLang())
+    void supabase.auth.updateUser({ data: { lang: currentLang() } }).catch(() => {}) // the next opening tries again
 }
 
 /** A calm placeholder while the session is being read: never flash the wrong page. */

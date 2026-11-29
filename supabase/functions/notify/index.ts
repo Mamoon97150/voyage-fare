@@ -70,7 +70,7 @@ const money = (amount: number, currency: string) =>
  */
 async function reminders() {
   const rows = await sql`
-    select tr.user_id, i.id as item_id, i.name, t.name as trip, t.id as trip_id, t.currency,
+    select tr.user_id, u.raw_user_meta_data ->> 'lang' as lang, i.id as item_id, i.name, t.name as trip, t.id as trip_id, t.currency,
            l.left_to_pay, (l.due_on - current_date) as days,
            b.left_to_pay as my_left, coalesce(b.paid_own, 0) as my_paid,
            exists (select 1 from public.payments p where p.item_id = i.id and not p.for_payer) as has_common
@@ -78,14 +78,20 @@ async function reminders() {
     join public.items i on i.id = l.item_id
     join public.trips t on t.id = l.trip_id
     join public.travellers tr on tr.trip_id = t.id and tr.user_id is not null
+    left join auth.users u on u.id = tr.user_id
     left join public.v_item_bills b on b.item_id = i.id and b.traveller_id = tr.id
     where l.left_to_pay > 0 and l.due_on is not null and (l.due_on - current_date) in (0, 3)`
   let sent = 0
   for (const r of rows) {
     const own = r.has_common && r.my_left !== null
     if (own && Number(r.my_left) <= 0) continue
-    const when = Number(r.days) === 0 ? 'balance due today' : 'balance due in 3 days'
-    const amount = own ? `your part: ${money(Number(r.my_left), r.currency)}` : `${money(Number(r.left_to_pay), r.currency)} left to pay`
+    const fr = r.lang === 'fr'
+    const when = Number(r.days) === 0
+      ? (fr ? 'solde à payer aujourd’hui' : 'balance due today')
+      : (fr ? 'solde à payer dans 3 jours' : 'balance due in 3 days')
+    const amount = own
+      ? `${fr ? 'ta part : ' : 'your part: '}${money(Number(r.my_left), r.currency)}`
+      : `${money(Number(r.left_to_pay), r.currency)} ${fr ? 'à payer' : 'left to pay'}`
     sent += await send(
       { title: `${r.name} · ${when}`, body: `${amount} · ${r.trip}`, url: `/trips/${r.trip_id}/budget`, tag: `due-${r.item_id}-${r.days}` },
       r.user_id,
@@ -177,7 +183,7 @@ Deno.serve(async (req) => {
     if (input.action === 'key') return reply({ key: (await settings()).vapid_public })
     if (input.action === 'test') {
       const sent = await send(
-        { title: 'Voyage Fare', body: 'Notifications are on for this phone ✓', url: '/me', tag: 'test' },
+        { title: 'Voyage Fare', body: me.user.user_metadata?.lang === 'fr' ? 'Les notifications sont activées sur ce téléphone ✓' : 'Notifications are on for this phone ✓', url: '/me', tag: 'test' },
         me.user.id,
       )
       return reply({ sent })

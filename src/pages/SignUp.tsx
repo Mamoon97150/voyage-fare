@@ -1,4 +1,4 @@
-import { tr } from '../lib/i18n'
+import { currentLang, tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthSheet, FormMessage, JustLooking, SubmitButton, TextField } from '../components/AuthForm'
@@ -54,7 +54,7 @@ export function SignUp() {
       password,
       options: {
         // Used as "you" in the travellers of every new trip.
-        data: { first_name: firstName.trim() },
+        data: { first_name: firstName.trim(), lang: currentLang() },
         emailRedirectTo: `${window.location.origin}${next}`,
         captchaToken: await captchaToken(),
       },

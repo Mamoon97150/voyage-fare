@@ -126,3 +126,19 @@ describe('French never drives the logic', () => {
     expect(bad).toEqual([])
   })
 })
+
+describe('the emails', () => {
+  const dir = 'supabase/templates'
+  it.each(['confirm-signup', 'reset-password', 'change-email'])(
+    '%s: balanced, both languages, its link once',
+    (name) => {
+      const html = readFileSync(`${dir}/${name}.html`, 'utf8')
+      const count = (rx: RegExp) => (html.match(rx) ?? []).length
+      expect(count(/\{\{ if /g)).toBe(count(/\{\{ end \}\}/g))
+      expect(count(/\{\{ if \$fr \}\}/g)).toBe(count(/\{\{ else \}\}/g))
+      expect(count(/\{\{ \.ConfirmationURL \}\}/g)).toBe(1)
+      expect(html).toMatch(/Ce n’est pas toi/)
+      expect(html).toMatch(/The link works once/)
+    },
+  )
+})
