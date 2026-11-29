@@ -19,7 +19,7 @@ const STATUS: Record<string, string | undefined> = {
 export function amountText(line: ItemLine, item: Item, currency: string): string {
   if (item.status === 'dropped') return '—'
   // Covered by a package (build 6): no price of its own.
-  if (item.package_id) return tr('in the')
+  if (item.package_id) return tr('in the package')
   if (!line.concernsViewer) return tr('Not yours')
   if (line.amount === 0) return item.status === 'booked' || item.status === 'paid' ? tr('Included') : tr('Free')
   return formatWhole(line.amount, currency)
@@ -56,10 +56,9 @@ export function priceInCompare(detail: TripDetail, item: Item): { text: string; 
   return { text: parts.join(' · '), link: compareLink(detail, item) }
 }
 
-/** The small word under the amount: the status, or "Package" (blue) for a line a package covers. */
+/** The small word under the amount: the status. A line a package covers already says so in its amount. */
 export function statusWord(item: Item): { text: string; className: string } | null {
-  if (item.package_id && item.status !== 'dropped')
-    return { text: tr('Package'), className: 'item-row__status item-row__status--package' }
+  if (item.package_id && item.status !== 'dropped') return null
   const text = STATUS[item.status]
   return text ? { text, className: 'item-row__status' } : null
 }

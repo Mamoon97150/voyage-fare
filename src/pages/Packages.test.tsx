@@ -68,10 +68,43 @@ describe('agency packages (build 6)', () => {
     open('/trips/t1')
     expect(await screen.findByText('Casa Lola')).toBeInTheDocument()
     const row = screen.getByRole('button', { name: 'Change Casa Lola' })
-    expect(row).toHaveTextContent('in the')
-    expect(row.querySelector('.item-row__status--package')).toHaveTextContent('Package')
+    expect(row).toHaveTextContent('in the package')
     expect(screen.getByText('covers 1 stay')).toBeInTheDocument()
     expect(screen.getByText('+ package')).toBeInTheDocument()
+  })
+
+  it('a place where everything is in the package says so, instead of 0 €', async () => {
+    data.getTrip.mockResolvedValue({
+      ...withPackage(),
+      items: [hotel, pkg],
+      placeTotals: [{ place_id: 'p1', current: 0, confirmed: 0, estimated: 0 }],
+      travellerPlaceTotals: [{ place_id: 'p1', traveller_id: 'a', current: 0, confirmed: 0, estimated: 0 }],
+    })
+    open('/trips/t1')
+    await screen.findByText('Casa Lola')
+    const head = document.querySelector('.place__total')!
+    expect(head).toHaveTextContent(/^in the package$/)
+    expect(screen.queryByText('+ package')).toBeNull()
+  })
+
+  it('a free visit there doesn’t bring 0 € back; one without a price keeps the total', async () => {
+    const visit = { ...dinner, id: 'v1', kind: 'activity', name: 'La Piedra', status: 'chosen' }
+    const at = (amount: number | null) => ({
+      ...withPackage(),
+      items: [hotel, visit, pkg],
+      options: [{ id: 'ov', item_id: 'v1', name: 'La Piedra', amount, is_chosen: true, currency: 'EUR', rate: 1 }],
+      placeTotals: [{ place_id: 'p1', current: 0, confirmed: 0, estimated: 0 }],
+      travellerPlaceTotals: [{ place_id: 'p1', traveller_id: 'a', current: 0, confirmed: 0, estimated: 0 }],
+    })
+    data.getTrip.mockResolvedValue(at(0))
+    const free = open('/trips/t1')
+    await screen.findByText('Casa Lola')
+    expect(document.querySelector('.place__total')).toHaveTextContent(/^in the package$/)
+    free.unmount()
+    data.getTrip.mockResolvedValue(at(null))
+    open('/trips/t1')
+    await screen.findByText('Casa Lola')
+    expect(document.querySelector('.place__total')).toHaveTextContent('+ package')
   })
 
   it('add a package to the whole trip and tick what it covers', async () => {

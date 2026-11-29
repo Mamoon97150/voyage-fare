@@ -76,7 +76,7 @@ export function Budget() {
                         <span className="line__name">{p.name}</span>
                         {p.meta && <span className="line__meta">{p.meta}</span>}
                       </span>
-                      <b className="line__amount num">{formatWhole(p.amount ?? 0, currency)}</b>
+                      <b className="line__amount num">{p.word ?? formatWhole(p.amount ?? 0, currency)}</b>
                     </li>
                   ))}
                 </ul>

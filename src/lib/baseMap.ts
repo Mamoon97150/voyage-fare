@@ -40,11 +40,20 @@ export const MAP_COLOURS: Record<Look, Record<string, string>> = {
   },
 }
 
-type Layer = { id: string; type: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> }
+/** Metres around a pin: nearer, a name on the map is the same town's (or one of its suburbs). */
+const SAME_TOWN = 20000
+
+type Layer = {
+  id: string
+  type: string
+  filter?: unknown
+  paint?: Record<string, unknown>
+  layout?: Record<string, unknown>
+}
 type Style = { layers: Layer[] } & Record<string, unknown>
 
 /** Recolour OpenFreeMap's quiet "positron" style with the notebook's colours. */
-export function notebookStyle(base: Style, look: Look): Style {
+export function notebookStyle(base: Style, look: Look, named: [lat: number, lng: number][] = []): Style {
   const c = MAP_COLOURS[look]
   const layers = base.layers.map((layer) => {
     const id = layer.id
@@ -78,6 +87,12 @@ export function notebookStyle(base: Style, look: Look): Style {
       // Road shields are images in another palette: leave them out.
       if (/shield/.test(id)) return { ...layer, paint, layout: { ...(layer.layout ?? {}), visibility: 'none' } }
     }
+    // Towns we write ourselves beside their pin: the map doesn't write them a second time.
+    if (named.length > 0 && /^label_(city|town|village|other)/.test(id)) {
+      const pins = { type: 'MultiPoint', coordinates: named.map(([lat, lng]) => [lng, lat]) }
+      const elsewhere = ['>', ['distance', pins], SAME_TOWN]
+      return { ...layer, paint, filter: layer.filter ? ['all', layer.filter, elsewhere] : elsewhere }
+    }
     return { ...layer, paint }
   })
   return { ...base, layers }
@@ -99,7 +114,11 @@ const currentLook = (): Look => (document.documentElement.dataset.theme === 'dar
  * No WebGL (rare: very old phones, tests): the map stays plain paper, the pins and lines still show.
  * Returns a function that removes it.
  */
-export async function addBaseMap(map: L.Map, maxZoom: number): Promise<() => void> {
+export async function addBaseMap(
+  map: L.Map,
+  maxZoom: number,
+  named: [lat: number, lng: number][] = [],
+): Promise<() => void> {
   if (!hasWebGL()) return rasterFallback(map, maxZoom)
   // The style carries its own credits (OpenFreeMap © OpenMapTiles, data from OpenStreetMap).
   try {
@@ -113,13 +132,13 @@ export async function addBaseMap(map: L.Map, maxZoom: number): Promise<() => voi
     maplibre.setWorkerUrl(worker.default)
     await import('maplibre-gl/dist/maplibre-gl.css')
     const layer = bridge.maplibreGL({
-      style: notebookStyle(style, currentLook()) as never,
+      style: notebookStyle(style, currentLook(), named) as never,
       maxZoom,
       interactive: false,
     } as never)
     layer.addTo(map)
     // Day ↔ night: recolour without reloading the map.
-    const recolour = () => layer.getMaplibreMap().setStyle(notebookStyle(style, currentLook()) as never)
+    const recolour = () => layer.getMaplibreMap().setStyle(notebookStyle(style, currentLook(), named) as never)
     window.addEventListener('vf-theme', recolour)
     return () => {
       window.removeEventListener('vf-theme', recolour)

@@ -183,7 +183,7 @@ export function ItemRow({
           <BookingMarks detail={detail} item={item} />
         </span>
         <span className="item-row__amount num">
-          <b className={foodBudget ? 'item-row__food' : undefined}>
+          <b className={foodBudget ? 'item-row__food' : item.package_id && !dropped ? 'in-package' : undefined}>
             {foodBudget ? tr('in your food budget') : amountText(line, item, detail.trip.currency)}
           </b>
           {!foodBudget && statusWord(item) && (

@@ -9,6 +9,7 @@ import { Loading } from '../lib/auth'
 import { useTrip } from '../lib/useTrip'
 import { useAuth } from '../lib/authContext'
 import { formatWhole } from '../lib/money'
+import { onlyPackage } from '../lib/moneyPages'
 import { routeOf } from '../lib/route'
 import { plural, shortDay } from '../lib/tripText'
 import { legsAfter, MODES, placeTotal } from '../lib/tripView'
@@ -95,7 +96,13 @@ export function RoutePage() {
                   {s.place.name}{' '}
                   <small>{s.place.nights ? plural(s.place.nights, 'night') : tr('nights not set')}</small>
                 </Link>
-                <small className="num">{total === null ? '' : formatWhole(total, currency)}</small>
+                <small className="num">
+                  {onlyPackage(detail, s.place.id, total)
+                    ? tr('in the package')
+                    : total === null
+                      ? ''
+                      : formatWhole(total, currency)}
+                </small>
               </li>
               {via(s.place.id).map((v) => (
                 <li key={`v-${s.place.id}-${v}`} className="stops__via">

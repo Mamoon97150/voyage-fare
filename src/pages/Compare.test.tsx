@@ -122,7 +122,7 @@ describe('Compare', () => {
     await waitFor(() => expect(data.setFavourite).toHaveBeenCalledWith('avianca', true))
   })
 
-  it('a journey a package covers: the chosen one says “in the Package”, not 0 €', async () => {
+  it('a journey a package covers: the chosen one says “in the package”, not 0 €', async () => {
     const covered = {
       ...journey,
       items: [{ ...journey.items[0], package_id: 'pk', status: 'booked' }],
@@ -131,9 +131,8 @@ describe('Compare', () => {
     data.getTrip.mockResolvedValue(detail(covered))
     open('/trips/t1/compare')
     await screen.findByRole('heading', { name: 'St Martin ⇄ Cartagena' })
-    expect(screen.getByText('in the')).toBeInTheDocument()
-    expect(screen.getByText('Package', { selector: '.opt__tag' })).toBeInTheDocument()
-    expect(screen.queryByText('0 €')).not.toBeInTheDocument()
+    expect(screen.getByText('in the package')).toBeInTheDocument()
+    expect(screen.queryByText(/(^|\s)0\s€/)).not.toBeInTheDocument()
   })
 
   it('sort by speed', async () => {

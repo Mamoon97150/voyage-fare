@@ -50,9 +50,30 @@
   background: var(--map-bg);
 }
 
-.route-map .leaflet-control-attribution {
+/* Leaflet's own buttons and credits, on paper too: they stayed white at night. (Its stylesheet comes
+   after ours, hence the longer selectors.) */
+.leaflet-container .leaflet-control-container .leaflet-control-attribution {
   font-size: var(--text-micro);
+  color: var(--ink-soft);
   background: var(--paper-veil);
+}
+.leaflet-container .leaflet-control-container .leaflet-control-attribution a {
+  color: inherit;
+}
+.leaflet-container .leaflet-control-container .leaflet-bar {
+  border-color: var(--line);
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a {
+  color: var(--ink);
+  background-color: var(--paper-raised);
+  border-bottom-color: var(--line);
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a:hover,
+.leaflet-container .leaflet-control-container .leaflet-bar a:focus {
+  background-color: var(--paper);
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a.leaflet-disabled {
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
 .route-pin {

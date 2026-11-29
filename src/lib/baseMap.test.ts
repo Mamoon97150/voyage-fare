@@ -36,4 +36,21 @@ describe('the map in the notebook colours', () => {
     notebookStyle(base, 'dark')
     expect(base.layers[0].paint['background-color']).toBe('#fff')
   })
+
+  it('a town named beside its pin isn’t written a second time by the map; the others are', () => {
+    const named = notebookStyle(
+      { ...base, layers: [...base.layers, { id: 'label_country_1', type: 'symbol', filter: ['has', 'x'] }] },
+      'light',
+      [[4.6, -74.1]],
+    )
+    const filter = (id: string) => named.layers.find((l) => l.id === id)!.filter
+    // GeoJSON order: longitude first.
+    expect(filter('label_city')).toEqual([
+      '>',
+      ['distance', { type: 'MultiPoint', coordinates: [[-74.1, 4.6]] }],
+      20000,
+    ])
+    expect(filter('label_country_1')).toEqual(['has', 'x'])
+    expect(notebookStyle(base, 'light').layers.find((l) => l.id === 'label_city')!.filter).toBeUndefined()
+  })
 })

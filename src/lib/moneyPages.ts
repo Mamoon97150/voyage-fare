@@ -44,6 +44,19 @@ const unpriced = (detail: TripDetail, item: Item) =>
   item.status !== 'dropped' && detail.options.some((o) => o.item_id === item.id && o.is_chosen) && !priced(detail, item)
 const counted = (item: Item) => item.status !== 'dropped' && item.status !== 'idea'
 
+/** Everything that counts here is in a package: there's no amount to show, and "0 €" would mislead. */
+function allInPackage(items: Item[]): boolean {
+  const here = items.filter(counted)
+  return here.length > 0 && here.every((i) => i.package_id)
+}
+
+/** A place with nothing to pay apart from a package (a free visit doesn't change that): no "0 €". */
+export function onlyPackage(detail: TripDetail, placeId: string, amount: number | null): boolean {
+  if (amount) return false
+  const here = detail.items.filter((i) => i.place_id === placeId && counted(i))
+  return here.some((i) => i.package_id) && here.every((i) => i.package_id || (amount === 0 && !unpriced(detail, i)))
+}
+
 /** Your share (or the whole trip) by category: biggest first; "Included" and "Free" at the end. */
 export function categoryLines(detail: TripDetail, money: TripMoney, viewer: string | null, mode: Mode): MoneyLine[] {
   const rows =
@@ -61,7 +74,7 @@ export function categoryLines(detail: TripDetail, money: TripMoney, viewer: stri
       items.length <= 2 && key !== 'package' ? items.map((i) => itemTitle(detail, i).title).join(', ') : null
     const zero = amount === 0 || (amount === null && missing === 0)
     // Every line here is in a package (build 6): say so, not a misleading 0 €.
-    const inPackage = items.length > 0 && items.every((i) => i.package_id)
+    const inPackage = allInPackage(items)
     const word =
       zero && items.length > 0
         ? inPackage
@@ -100,15 +113,18 @@ export function placeLines(
       const estimated = num(row?.estimated) ?? 0
       const nights = p.nights ? plural(p.nights, 'night') : null
       const covered = detail.items.filter((i) => i.place_id === p.id && i.package_id && i.status !== 'dropped')
+      const amount = num(row?.current)
+      const word = onlyPackage(detail, p.id, amount) ? tr('in the package') : undefined
       return {
         key: p.id,
         name: p.name,
-        meta: [nights, split(confirmed, estimated, currency) || null, inPackageWords(covered)]
+        meta: [nights, split(confirmed, estimated, currency) || null, word ? null : inPackageWords(covered)]
           .filter(Boolean)
           .join(' · '),
-        amount: num(row?.current),
+        amount,
         confirmed,
         estimated,
+        word,
       }
     })
   const total = mine

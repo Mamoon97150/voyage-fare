@@ -64,12 +64,12 @@ export function OptionCard({
       ? tr('{0} for {1}', formatMoney(foreign ? Number(option.amount) : whole, own), travellers)
       : tr('No price yet')
   const meta = [
-    price,
-    foreign && whole !== null ? `≈ ${formatWhole(whole, currency)}` : null,
+    covered && !whole ? null : price,
+    foreign && !(covered && !whole) && whole !== null ? `≈ ${formatWhole(whole, currency)}` : null,
     item.kind === 'transport' ? `${MODES[mode].icon} ${MODES[mode].label}` : null,
     rooms.length ? tr('{0} rooms', rooms.length) : null,
     item.kind === 'housing' && details.type ? tr(details.type) : null,
-    item.kind === 'housing' && whole !== null && place?.nights
+    item.kind === 'housing' && whole !== null && !(covered && !whole) && place?.nights
       ? tr('{0} a night', formatWhole(whole / place.nights, currency))
       : null,
   ]
@@ -137,12 +137,10 @@ export function OptionCard({
       </button>
 
       <span className="opt__side">
-        <b className="opt__amount num">
-          {covered ? tr('in the') : share === null ? '—' : formatWhole(share, currency)}
+        <b className={covered ? 'opt__amount num in-package' : 'opt__amount num'}>
+          {covered ? tr('in the package') : share === null ? '—' : formatWhole(share, currency)}
         </b>
-        {covered ? (
-          <span className="opt__tag opt__tag--package">{tr('Package')}</span>
-        ) : settled ? (
+        {covered ? null : settled ? (
           <span className="opt__tag opt__tag--settled">● {item.status === 'paid' ? tr('Paid') : tr('Booked')}</span>
         ) : cheapest ? (
           <span className="opt__tag opt__tag--best">{tr('Cheapest')}</span>

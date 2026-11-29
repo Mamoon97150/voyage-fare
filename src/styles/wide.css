@@ -66,6 +66,7 @@
     min-height: 2.6rem;
     padding: 0 var(--space-2);
     font-size: var(--text-md);
+    white-space: nowrap;
   }
 
   .trip-wide__side .trip-nav a.active {
@@ -769,6 +770,7 @@
     flex-direction: row;
     margin: 0 0 0 auto;
     padding: 0;
+    flex: none;
   }
 
   .trip-wide__side .trip-nav a {

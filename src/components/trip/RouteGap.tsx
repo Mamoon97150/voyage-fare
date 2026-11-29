@@ -106,7 +106,9 @@ export function RouteGap({
               </span>
               {!isReturn && (
                 <span className="item-row__amount num">
-                  <b>{amountText(line, item, detail.trip.currency)}</b>
+                  <b className={item.package_id && item.status !== 'dropped' ? 'in-package' : undefined}>
+                    {amountText(line, item, detail.trip.currency)}
+                  </b>
                   <span className={statusWord(item)?.className ?? 'item-row__status'}>
                     <i className={`dot ${dot}`} aria-hidden="true" /> {statusWord(item)?.text}
                   </span>

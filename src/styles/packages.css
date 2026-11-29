@@ -1,7 +1,12 @@
 /* Agency packages. */
 
 /* ── Agency packages (build 6, mockup package-v4) ─────────────────────────────── */
-.item-row__status--package {
+/* "in the package", where an amount would be. */
+.in-package,
+.item-row__amount .in-package,
+.opt__amount.in-package {
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--chosen);
 }
 

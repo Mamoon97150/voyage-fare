@@ -27,7 +27,8 @@ export function RouteMap({ route, big = false, height }: { route: Route; big?: b
       attributionControl: true,
     })
     // The notebook-coloured map underneath (OpenFreeMap, 16 Nov); loads on its own.
-    const base = addBaseMap(map, 16)
+    // Big, our own names are written beside the pins: the map leaves them out.
+    const base = addBaseMap(map, 16, big ? route.pinned.map((s) => s.at) : [])
 
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || 'currentColor'
     const pts: LatLng[] = route.pinned.map((s) => s.at)

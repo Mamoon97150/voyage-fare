@@ -35,6 +35,7 @@ import { somedayFor } from '../lib/someday'
 import { listSomeday, somedayIntoPlace, type SomedayIdea } from '../lib/trips'
 import { needsStay } from '../lib/itemDetails'
 import { useTrip } from '../lib/useTrip'
+import { onlyPackage } from '../lib/moneyPages'
 import { isReadOnly, useTripId, useViewer } from '../lib/demo'
 import { DemoStrip, YourTurn } from '../components/DemoParts'
 import { hintSeen, markHintSeen } from '../lib/hints'
@@ -266,9 +267,15 @@ export function TripPage() {
                         </small>
                       </h2>
                       <span className="place__total num">
-                        {formatWhole(placeTotal(detail, place, viewer, shownMode), trip.currency)}
-                        {placeItems.some((it) => it.package_id && it.status !== 'dropped') && (
-                          <small className="place__plus">{tr('+ package')}</small>
+                        {onlyPackage(detail, place.id, placeTotal(detail, place, viewer, shownMode)) ? (
+                          <small className="in-package">{tr('in the package')}</small>
+                        ) : (
+                          <>
+                            {formatWhole(placeTotal(detail, place, viewer, shownMode), trip.currency)}
+                            {placeItems.some((it) => it.package_id && it.status !== 'dropped') && (
+                              <small className="place__plus">{tr('+ package')}</small>
+                            )}
+                          </>
                         )}
                       </span>
                       {!readOnly && editingPlace !== place.id && (

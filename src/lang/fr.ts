@@ -326,7 +326,6 @@ export const fr: Record<string, string> = {
   'in your food budget': 'dans ton budget repas',
 
   // ── Words on a line
-  'in the': 'dans le',
   Package: 'Forfait',
   'Not yours': 'Pas pour toi',
   Included: 'Compris',
