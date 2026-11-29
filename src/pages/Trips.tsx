@@ -235,7 +235,7 @@ function StartATrip({ trips }: { trips: TripCard[] }) {
       <p className="shelf__label">{tr('Start a trip')}</p>
       <div className="starts">
         <Link to="/trips/new" className="new-page-link">
-          <SketchBox weight="light" tape="mustard" className="new-page start" seed={63}>
+          <SketchBox weight="light" className="new-page start" seed={63}>
             <Icon name="page" size={30} />
             <b>{tr('A new trip')}</b>
             <span className="hand">{tr('a blank page')}</span>
