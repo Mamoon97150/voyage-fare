@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { TripDetail } from '../../lib/trips'
+import { useDemo } from '../../lib/demo'
 import { tripSubtitle } from '../../lib/tripText'
 import { TripNav } from '../TripNav'
 import { TripTools, TripTopBar } from './TripTopBar'
@@ -38,12 +39,22 @@ export function TripWideFrame({
   )
 }
 
-/** Voyage Fare and its compass, on top of the left column (16 Nov): back to your trips. */
+/**
+ * Voyage Fare and its compass, on top of the left column (16 Nov), and under it the way back said in
+ * words (29 Nov): to your trips, or from the demo and a shared link to the welcome page.
+ */
 export function WideBrand() {
+  const demo = useDemo()
+  const to = demo ? '/' : '/trips'
   return (
-    <Link to="/trips" className="wide-brand" aria-label="Voyage Fare: your trips">
-      <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-      <span>Voyage Fare</span>
-    </Link>
+    <>
+      <Link to={to} className="wide-brand" aria-label={demo ? 'Voyage Fare: welcome page' : 'Voyage Fare: your trips'}>
+        <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
+        <span>Voyage Fare</span>
+      </Link>
+      <Link to={to} className="wide-back">
+        <span aria-hidden="true">‹</span> {demo ? 'Welcome page' : 'Your trips'}
+      </Link>
+    </>
   )
 }

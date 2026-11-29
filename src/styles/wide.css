@@ -503,7 +503,29 @@
     background: none;
   }
 
-  /* The brand already leads back to your trips: no second "‹" in the left column. */
+  .trip-wide__side .wide-brand {
+    margin-bottom: var(--space-2);
+  }
+
+  .wide-back {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.6rem;
+    margin-bottom: var(--space-3);
+    font-size: var(--text-md);
+    white-space: nowrap;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .wide-back:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* "‹ Your trips" is under the brand: no second "‹" beside the name. */
   .trip-wide__side .screen__back {
     display: none;
   }
@@ -589,6 +611,17 @@
 
 .cover__next > .cover__settled {
   color: var(--confirmed);
+}
+
+/* A small tablet: the words need the room. */
+@media (max-width: 999px) {
+  .sketch-box.cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cover .sketch {
+    display: none;
+  }
 }
 
 /* At night the drawing is chalk on the page: no bright paper behind it. */
@@ -727,6 +760,10 @@
 
   .trip-wide__side .wide-brand span {
     display: none;
+  }
+
+  .wide-back {
+    margin: 0;
   }
 
   .trip-wide__side .screen__top {
