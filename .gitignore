@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Trip pictures: the full-size originals stay on this computer (62 MB)
+design/illustrations/trips/originals/
+design/illustrations/trips/previews/
+design/illustrations/trips/*.webp

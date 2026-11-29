@@ -16,6 +16,7 @@ import { TripAddress } from '../components/trip/TripAddress'
 import { NewTripFromThis } from '../components/trip/TripMenu'
 import { SketchBox } from '../components/Sketch'
 import { Icon } from '../components/Icon'
+import { PicturePicker } from '../components/settings/PicturePicker'
 
 /**
  * Trip settings (mockup 8): the trip, its budget, its travellers, and deleting it.
@@ -97,6 +98,10 @@ export function TripSettings() {
     <Screen tripId={tripId} name={detail.trip.name}>
       {/* Keyed on the currency: a change converts the target, so the form starts again from it. */}
       <TripForm key={detail.trip.currency} detail={detail} onSaved={reload} />
+      {/* Not before the database knows about pictures. */}
+      {detail.trip.picture !== undefined && !detail.trip.is_demo && (
+        <PicturePicker detail={detail} onChanged={reload} />
+      )}
       <MainCurrency detail={detail} onChanged={reload} />
       <Travellers detail={detail} userId={session?.user.id} owner={owner} onChanged={reload} />
       {!detail.trip.is_demo && <TripAddress detail={detail} />}

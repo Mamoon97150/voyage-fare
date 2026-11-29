@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useHandDrawn } from '../lib/useHandDrawn'
+import { useNight } from '../lib/useNight'
 
 /**
  * A sheet of the notebook, outlined by hand (look B, "illustrated carnet").
@@ -73,5 +74,8 @@ export type Drawing = 'welcome' | 'no-trips' | 'empty-trip' | 'compare-empty' | 
 
 /** One of the carnet sketches. Decorative: the text next to it says what the page is about. */
 export function Sketch({ name, width }: { name: Drawing; width: number }) {
-  return <img className="sketch" src={`/illustrations/sketch-${name}.webp`} width={width} alt="" />
+  const night = useNight()
+  return (
+    <img className="sketch" src={`/illustrations/sketch-${name}${night ? '-night' : ''}.webp`} width={width} alt="" />
+  )
 }

@@ -26,6 +26,8 @@ function serviceWorker(): Plugin {
       const kept = [...new Set(['/index.html', ...built, ...filesIn('public')])]
         // Fonts: the woff2 files for Latin scripts are enough (other alphabets load when needed).
         .filter((file) => !file.endsWith('.map') && file !== '/sw.js')
+        // The trips' pictures (160 files): each one is kept when it's first shown, not all at once.
+        .filter((file) => !file.startsWith('/illustrations/trips/'))
         .filter((file) => !/\.woff$|(cyrillic|greek|vietnamese|hebrew|math|symbols)/.test(file))
         .sort()
       const template = readFileSync('pwa/sw.js', 'utf8')

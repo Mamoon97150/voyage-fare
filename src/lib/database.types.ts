@@ -1470,6 +1470,7 @@ export type Database = {
           is_demo: boolean
           mail_code: string | null
           name: string
+          picture: string | null
           start_date: string | null
           target_amount: number | null
           target_scope: string
@@ -1486,6 +1487,7 @@ export type Database = {
           is_demo?: boolean
           mail_code?: string | null
           name: string
+          picture?: string | null
           start_date?: string | null
           target_amount?: number | null
           target_scope?: string
@@ -1502,6 +1504,7 @@ export type Database = {
           is_demo?: boolean
           mail_code?: string | null
           name?: string
+          picture?: string | null
           start_date?: string | null
           target_amount?: number | null
           target_scope?: string
@@ -2175,6 +2178,7 @@ export type Database = {
           id: string
           name: string
           next_due: Json
+          picture: string | null
           places: Json
           settle: Json
           settled: boolean

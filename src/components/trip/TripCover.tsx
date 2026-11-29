@@ -5,6 +5,8 @@ import { nextUp } from '../../lib/cover'
 import { formatDates, localToday, plural } from '../../lib/tripText'
 import type { TripDetail } from '../../lib/trips'
 import { Sketch, SketchBox, Underlined } from '../Sketch'
+import { TripPicture } from '../TripPicture'
+import { tripPicture } from '../../lib/pictures'
 
 /** How many places the cover names before "+ 3 more". */
 const SHOWN = 6
@@ -18,6 +20,7 @@ export function TripCover({ detail }: { detail: TripDetail }) {
   const places = [...detail.places].sort((a, b) => a.position - b.position)
   const nights = places.reduce((sum, p) => sum + p.nights, 0)
   const next = isReadOnly(detail) ? null : nextUp(detail, localToday())
+  const picture = tripPicture(trip, places)
   const goTo = (id: string) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   return (
     <SketchBox tape="mustard" className="cover" seed={12}>
@@ -75,7 +78,7 @@ export function TripCover({ detail }: { detail: TripDetail }) {
           </p>
         )}
       </div>
-      <Sketch name="empty-trip" width={200} />
+      {picture ? <TripPicture name={picture} /> : <Sketch name="empty-trip" width={200} />}
     </SketchBox>
   )
 }

@@ -794,3 +794,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Two small cards side by side: the price goes under the name, so the picture has its room (29 Nov). */
+@media (min-width: 760px) {
+  .page--nav .shelf__list .sketch-box.small-trip--pictured {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .shelf__list .small-trip--pictured > .trip-picture {
+    grid-row: 1 / span 2;
+  }
+
+  .shelf__list .small-trip--pictured .small-trip__side {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    text-align: left;
+  }
+}

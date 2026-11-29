@@ -16,7 +16,9 @@ export type TripCard = Pick<
   Trip,
   'id' | 'name' | 'start_date' | 'end_date' | 'created_at' | 'currency' | 'home_city'
 > & {
-  places: { id: string; name: string; nights: number }[]
+  places: { id: string; name: string; nights: number; country?: string | null }[]
+  /** The picture picked in Trip settings; none: the app picks it. */
+  picture?: string | null
   travellers: { id: string; name: string; me: boolean }[]
   shareConfirmed: number
   shareEstimated: number
@@ -94,6 +96,7 @@ export async function listTrips(): Promise<TripCard[]> {
         youPay: s.you_pay,
       })),
       settled: t.settled ?? true,
+      picture: t.picture ?? null,
     }
   })
 }
@@ -124,6 +127,13 @@ export async function updateTrip(id: string, change: TripChange): Promise<void> 
     })
     .eq('id', id)
   if (error) throw error
+}
+
+/** Another picture for the trip; null: back to the one the app picks. */
+export async function setTripPicture(id: string, picture: string | null): Promise<void> {
+  const { error } = await supabase.from('trips').update({ picture }).eq('id', id)
+  if (error) throw error
+  forget(TRIPS)
 }
 
 /** Only the person who created a trip can delete it (13 Nov decision). */

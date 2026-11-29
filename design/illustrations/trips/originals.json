@@ -1,0 +1,182 @@
+{
+ "colonial": {
+  "day": "https://img.recraft.ai/SsYB6MqFhHgxlbQV02lbvu6NW77W8vpxdzeNLpXbyAk/raw:1/plain/abs://prod/images/818e9d40-5d4d-4071-a365-d5ce1f3d4668",
+  "night": "https://img.recraft.ai/ns-VgCFLLsnw4kM156lOPV7I57tcEXSGOlOwWbzCPtI/raw:1/plain/abs://prod/images/eedcb079-545d-4f20-877f-7ff6f1fa1b73"
+ },
+ "japan": {
+  "day": "https://img.recraft.ai/3WI5JKD5tvd2rF0UBk5l9O__HD1N49-SIgpKAcYxDl8/raw:1/plain/abs://prod/images/c0b8f08f-67b4-4622-acf8-7ce53a386dff",
+  "night": "https://img.recraft.ai/uAaEIw_thBDlWbl2Se1X9YsTTuAb48C6vNLYBSmbT-w/raw:1/plain/abs://prod/images/cb259abd-cf5b-4df5-aaba-56445c6eb898"
+ },
+ "bay": {
+  "day": "https://img.recraft.ai/2imLzAUljmnqJirQn2v-dRT9uJNE7wJ688sTNHlBATs/raw:1/plain/abs://prod/images/269d1a0d-f4ee-4623-bb42-13107e236353",
+  "night": "https://img.recraft.ai/TzE1fjrx2Pp63OWqC3GUkYZw71ileuk3tYy00p5PSTQ/raw:1/plain/abs://prod/images/16241d87-ae2e-43b5-b184-24cfcaba2adc"
+ },
+ "lake": {
+  "day": "https://img.recraft.ai/wNL6Sd50VszS_cwSzYM52rilcTSFSEgAHPJNeyUPLsk/raw:1/plain/abs://prod/images/d2254826-f872-4268-88f8-f236dfaf9c21",
+  "night": "https://img.recraft.ai/w6IAcHmXVTwVYiARn_yXK_nod5yjta8vqOb_8pO4M-E/raw:1/plain/abs://prod/images/989974a7-d5b6-41aa-8bbc-ef86255c05af"
+ },
+ "tram": {
+  "day": "https://img.recraft.ai/phgw6fQycO8qJmm_4n22sr1E8P8DtW8FniEMeCT0V9s/raw:1/plain/abs://prod/images/338f9998-e4a0-4821-b035-44f94bd50454",
+  "night": "https://img.recraft.ai/FOoYz3PY0OfTyRKUTt6-m3EQlyXm52LAd1TUN7Dya9A/raw:1/plain/abs://prod/images/fc1a22ee-28de-4ae6-9cdb-180d99396a0e"
+ },
+ "city": {
+  "day": "https://img.recraft.ai/eeux_t0SXkN7eUcU7J8IJyqSXkjpwY698WXNq2UVbRk/raw:1/plain/abs://prod/images/3f58cc33-12ff-42c2-a231-4380fbddf025",
+  "night": "https://img.recraft.ai/OYh_gm9zlV_IeyWMTyZSnb8yqnvfx_2CGcSQSqNrXmQ/raw:1/plain/abs://prod/images/1f2e94cf-4b84-4b56-b99c-85e28e139afa"
+ },
+ "greece": {
+  "day": "https://img.recraft.ai/aoZ5rHV9en0maodl_QubacxvUdW1S7048cp364FW040/raw:1/plain/abs://prod/images/f2b0d285-6cc0-447b-b842-c31d589b5bfe",
+  "night": "https://img.recraft.ai/9ZDsM4JB_Tt8rEZnlV856BvugqyfsCpw2VOBiT2RnMU/raw:1/plain/abs://prod/images/270e26de-4be6-4164-97c6-3c3192a6afee"
+ },
+ "paris": {
+  "day": "https://img.recraft.ai/RWPr6v47DMKD1maPbblKOG0OIa754s1W0heWXZdHE3o/raw:1/plain/abs://prod/images/8c5db911-d4da-4baf-a7e8-44f0b4fa0e9e",
+  "night": "https://img.recraft.ai/LbT7ukkLMATIjB6TbUrS5Q7scC0gUFmB3XAGX9MgOPM/raw:1/plain/abs://prod/images/4f34bce6-6484-418d-affe-d690387fedb8"
+ },
+ "venice": {
+  "day": "https://img.recraft.ai/fgzYLyf_56-8fvnxHCJ2r9n_nNRd90clU-h5LUFVr48/raw:1/plain/abs://prod/images/09faf8e3-1f0f-430d-90c8-bf073d6e4a93",
+  "night": "https://img.recraft.ai/WJ9kfhJbAdYV306EtUmzecC3lQGsN44f-9CdkSYQL4c/raw:1/plain/abs://prod/images/e6a79575-5c3e-4027-8ead-78bc7fbfd551"
+ },
+ "hills": {
+  "day": "https://img.recraft.ai/RRlZ0PIq8E8fvnpSdYFKphA0xhDGyUGN1GKDzQzzBlg/raw:1/plain/abs://prod/images/211775a4-0088-4b59-86ee-fee34f68bc0f",
+  "night": "https://img.recraft.ai/7t3oSSuzcG8T4BiBM55NE5Wl2X-xks2I6gkGFDJQxis/raw:1/plain/abs://prod/images/1d3701be-2d1a-4793-aade-0f27c36adec0"
+ },
+ "medina": {
+  "day": "https://img.recraft.ai/TLMARvD2Yii9raXEfO15rFkK66tDjI-TNu3EBVWIGTw/raw:1/plain/abs://prod/images/4d0c1822-d91e-4099-97d4-c826b1986b2d",
+  "night": "https://img.recraft.ai/YlUZTIlT_W02ZfFfVsUPhWPoLaZC6fDJQERK1acJ5zc/raw:1/plain/abs://prod/images/ed883fa5-f595-4922-8931-0b07478bc2d8"
+ },
+ "savanna": {
+  "day": "https://img.recraft.ai/LKlhwyTwGlefmDfcHfMP4fTWbjYEPutPI7zbdjy5U8I/raw:1/plain/abs://prod/images/e53556f1-8ead-4bb6-9e69-a257e80bf399",
+  "night": "https://img.recraft.ai/8hjuAzC1pICXrDRRYYOPn9jdQu8hCtpwbz6RArOv39I/raw:1/plain/abs://prod/images/65ec0a00-12f4-4c35-9f25-fe621ed2249a"
+ },
+ "jungle": {
+  "day": "https://img.recraft.ai/TQFyshLyyiq2Uny94JeXcsIrnvbPaiPXKXkbsg17fNM/raw:1/plain/abs://prod/images/dd275a89-ed45-4471-b65d-dc43dd7b1652",
+  "night": "https://img.recraft.ai/mxB7u9ar8ruHaasa8d5gcezSpZb1IIw59g1fYmqt_7E/raw:1/plain/abs://prod/images/37aabd60-7d04-4915-9ecd-50975a4c09de"
+ },
+ "bali": {
+  "day": "https://img.recraft.ai/oozHpg9qqGnD7drb6l5vBt_NXvBhLOvys7QdAvUm8nU/raw:1/plain/abs://prod/images/f7fde3e5-1fe4-4664-80b4-c0964220e1a7",
+  "night": "https://img.recraft.ai/gQkHabOsPIZXsI5ZVxBkslZ8RYzIL-66qpvjSw2XQTU/raw:1/plain/abs://prod/images/efcc0efa-668d-4271-bcd7-8d33fdbf1164"
+ },
+ "thailand": {
+  "day": "https://img.recraft.ai/9lDnvNI0FjT30l9gRAPkcTHwKqF0LkEd3X_7cvA9ZsU/raw:1/plain/abs://prod/images/73859637-5322-45f2-9f10-8506d598e01e",
+  "night": "https://img.recraft.ai/TzOEYsAxl5fnpsW-Gd-puVqylG1qC0k-w0OehDmNxpE/raw:1/plain/abs://prod/images/69ec3972-29af-4689-9d28-7b31f8a6d455"
+ },
+ "india": {
+  "day": "https://img.recraft.ai/1_ooxyXhNpSRZ3ESkj2WhrSyPC_yODGA6DyAuNaONMw/raw:1/plain/abs://prod/images/bbbfbd36-92ea-48de-a6e5-36eaea3e8f4c",
+  "night": "https://img.recraft.ai/zIfxRG4d1PCCirkuWf4w-YZKUAWPgzQ1Ib1kUzZH9yo/raw:1/plain/abs://prod/images/e3e09e06-f4f8-4ccb-9039-8ac96fc30147"
+ },
+ "fjord": {
+  "day": "https://img.recraft.ai/roGtytISHR-mHJRiq_WragWwYkzDpVisf5LqMqsk5gI/raw:1/plain/abs://prod/images/dc1a367b-2f61-4649-b3dd-3165bffb755e",
+  "night": "https://img.recraft.ai/yXg8bYOyCHShMnX66A5n2smsS-WrY9p63TZJGEdxOhs/raw:1/plain/abs://prod/images/46e7d71c-e0ac-41eb-99c3-a84ea05da8db"
+ },
+ "snow": {
+  "day": "https://img.recraft.ai/cONtR5lTf2fjxDP9e_8zCzywuTEn3hRk7YBXxdFKTzY/raw:1/plain/abs://prod/images/fb2962b4-3748-4c20-b6aa-952ae67271db",
+  "night": "https://img.recraft.ai/Zy0y2NWGlQQZguR5ytvgDX2oW8-Ckpp97JL-AuRG_WA/raw:1/plain/abs://prod/images/a0c0174b-35b3-41e0-90f4-ae8c059b0ced"
+ },
+ "andes": {
+  "day": "https://img.recraft.ai/u5tAA2t9b2Tsa6dBNxIhJsTmUE58nGBYTTXn5wIgV4Q/raw:1/plain/abs://prod/images/10e51acc-0b12-4dd4-af8b-33551f93641d",
+  "night": "https://img.recraft.ai/6tIRKhlBgzq3XOyN-de2H9WcQfkDizfxeMfTFHhuOTs/raw:1/plain/abs://prod/images/68c8d5b4-60c7-4f7e-ae0a-48708bff2a4a"
+ },
+ "road": {
+  "day": "https://img.recraft.ai/BDKKQrMWtq15Pu_oCl04cKLXklI18zDAjIHTKs8uL1U/raw:1/plain/abs://prod/images/90ec198c-c3f3-4577-a411-305d20e510d5",
+  "night": "https://img.recraft.ai/OFCl9QPXmcsYxAvPIQeIbYZ0yHQ02zTuV2lkM0hSG9A/raw:1/plain/abs://prod/images/e78a8901-1fe8-41f1-9e0f-2bd37af63238"
+ },
+ "harbour": {
+  "day": "https://img.recraft.ai/A6V5R-TVVo6mwHHbDQUTTwPNWHPUflkOx0fsIZU2poY/raw:1/plain/abs://prod/images/350790e0-386e-485a-9686-c3d661fcec01",
+  "night": "https://img.recraft.ai/uA1THQzP_-vFQqYDxEuvo6UpvAurFfGMlIlUu0J2M00/raw:1/plain/abs://prod/images/134bfa46-7db0-4d5c-8996-94f665e34a9b"
+ },
+ "mexico": {
+  "day": "https://img.recraft.ai/4j6ovgQAt1Gexo5s_rimE7q0DxCIVzZsei2KzLdHb9Q/raw:1/plain/abs://prod/images/c9ce6d0d-dd19-487e-ae5d-1c7739a2467d",
+  "night": "https://img.recraft.ai/iKDL-B3O5Q20jpUjavgTfKL6SUY1QpcKq-wqi8JIsZc/raw:1/plain/abs://prod/images/ea8149c5-a442-4f37-8427-6c325a7f071d"
+ },
+ "lagoon": {
+  "day": "https://img.recraft.ai/vwt8JqAuNierOehy6BEY-xgWoBy5VMyWHK4t0M7fmWU/raw:1/plain/abs://prod/images/92ef7235-baf8-4645-86c6-10c35a217024",
+  "night": "https://img.recraft.ai/XOzaoZtFjOsD3JP0weNfqng22Ruxu7Snk-tYnYKoeAw/raw:1/plain/abs://prod/images/86a55fbd-3156-4734-b750-1200833e1fe3"
+ },
+ "london": {
+  "day": "https://img.recraft.ai/1uzx8a0DPZSXvlTl0nMtPdnyJ8SzFK8ET-4K1-3U0Bw/raw:1/plain/abs://prod/images/b2502fe5-9b73-43c8-8b74-03da4269e67a",
+  "night": "https://img.recraft.ai/KThhqErlzh0DwCfdNgEqo8mbO0KGb6H48osCVstiq-E/raw:1/plain/abs://prod/images/4303dce7-dc8a-4baf-80a6-228bc7f220fd"
+ },
+ "spain": {
+  "day": "https://img.recraft.ai/6fjIViftdXz4y_CxBulfQWemDBzICWzN4FG8fHW9wgE/raw:1/plain/abs://prod/images/5ab73d4b-5d55-413e-b6fe-71aa3f3cb4e7",
+  "night": "https://img.recraft.ai/-Ih2Vr1lwgO4BaXPOinaxMDTCvUTPkgxLTB4vaHWEuQ/raw:1/plain/abs://prod/images/002f44ba-28b7-4e2a-9ce7-ef8de656cf6e"
+ },
+ "danube": {
+  "day": "https://img.recraft.ai/KkXocrj5DgfgCbg0-py0X77BuQscTWgl9xCS-4E2Lmg/raw:1/plain/abs://prod/images/c07baa92-594d-42af-bf66-281635045daf",
+  "night": "https://img.recraft.ai/tH8MqoYtrYYKuAiHQpv7uph9zJnKCMwJvsFqol-ZaLg/raw:1/plain/abs://prod/images/42dd069c-b9bf-4fa0-825c-387e6fed3e14"
+ },
+ "amsterdam": {
+  "day": "https://img.recraft.ai/JgDSqWTD4aN87nVNvs5LeAj-0SE3QRQyu7jnajtj_Tc/raw:1/plain/abs://prod/images/2e728a9a-59c8-4ba8-aec7-b44fd79070a9",
+  "night": "https://img.recraft.ai/ce-ecsNzhUkwzT0AKL9P_7brKC1xV-ZuJaZZhtQ7oSI/raw:1/plain/abs://prod/images/09ad50eb-fdfc-4199-8b1e-cdc4ee8edc51"
+ },
+ "ireland": {
+  "day": "https://img.recraft.ai/vQQrp-h0YQ1ZX0GBbT82I9wGoS1qDlgTn4TqHZpP-Ik/raw:1/plain/abs://prod/images/b8b7f2aa-8bb6-4610-ac70-afdf0ea2a3e5",
+  "night": "https://img.recraft.ai/OR8VpaykQOd6OvlObK-YZNZW1zKZot9JWuZoEgnlh6A/raw:1/plain/abs://prod/images/9dcd955e-2dcd-48b8-bde3-858bb81fdb4c"
+ },
+ "istanbul": {
+  "day": "https://img.recraft.ai/ZbIXGxEo4g-na4GUzZLftMofMZQm-AJ35dF0ZVE-3VE/raw:1/plain/abs://prod/images/45b42d58-8ce3-47e2-bd8d-5c6fb1303351",
+  "night": "https://img.recraft.ai/YrpOU70Q56mEaXvRMWckVvCdCN0UKjfoAJv5E3dSJRo/raw:1/plain/abs://prod/images/a71cff9b-30d6-425f-b02f-5422ddd595d7"
+ },
+ "egypt": {
+  "day": "https://img.recraft.ai/w7s3St6AFeLiCP02Hba7ar2gbfYg52hD37JOIc_JDQc/raw:1/plain/abs://prod/images/b95b9f46-b140-4126-a94e-108fe2a3634e",
+  "night": "https://img.recraft.ai/ncuiPCER9SV61BeqqJpq5FLrbz7Xk-9tt3jB7HiAzTk/raw:1/plain/abs://prod/images/401c8c8f-ad1f-4871-aa9e-5eb1c90aee96"
+ },
+ "metropolis": {
+  "day": "https://img.recraft.ai/qx8xrIrKmw13rArInk2vSBxuFpPsjJNFaj9Ar7YZTGo/raw:1/plain/abs://prod/images/b66cac00-8042-42e0-a4ff-f684daae9b42",
+  "night": "https://img.recraft.ai/FaoEc5Pa5Ho1lJT3oDXEc2kN113PcFJmWtsj1NTs6tc/raw:1/plain/abs://prod/images/e18b2e90-0b07-4213-98b4-72e8ddde37ef"
+ },
+ "junks": {
+  "day": "https://img.recraft.ai/5GF-eF5k1Kg_R_IYV1Y9-8Ipd2rdUcOHaMBZi83mUlM/raw:1/plain/abs://prod/images/9d9462f3-705f-4538-8956-58ad54eca5cb",
+  "night": "https://img.recraft.ai/TKX4ymEmNJsQvOb8MeTGFJ6Sy9Pf1qmHjHeaMvKy0pI/raw:1/plain/abs://prod/images/2482ce09-8033-4ffd-84a1-7de3c7ec35d8"
+ },
+ "rio": {
+  "day": "https://img.recraft.ai/TWytHa5kVfF65SAEy3L-uMKQHqnhmPXXFbrAmCrqGRE/raw:1/plain/abs://prod/images/fdb9c065-25ff-4898-9103-a0a0a48651d0",
+  "night": "https://img.recraft.ai/-JgiqrmjAutKLK2Iez2DRU0ZwXMIWXRfvoFpq78mLUI/raw:1/plain/abs://prod/images/1eacb88f-cdbd-4233-b330-b464b18b2681"
+ },
+ "pacific": {
+  "day": "https://img.recraft.ai/kMzNsaF4WF-i3bwpepQklneFiYCxN0fSUjMZssuuV4k/raw:1/plain/abs://prod/images/d8d715e6-da68-480d-8dc1-5367a1bc50a5",
+  "night": "https://img.recraft.ai/-Lwn9fjuTmDVCqT4ZJC2Ap3RAmsqjvj081xehce5SM4/raw:1/plain/abs://prod/images/1eb86d51-181d-4cbc-8f41-34df2b2ec4d0"
+ },
+ "dakar": {
+  "day": "https://img.recraft.ai/d3tgZ4pARIwQ70r1E9O1G91JYkRTAFpmVLB9nRKUFx8/raw:1/plain/abs://prod/images/c30e3856-151c-4979-a27d-846cae8e428d",
+  "night": "https://img.recraft.ai/RYa2-8z53hADPTIDrmMb7Igrvd1SWcgnTAnQePQ0g0I/raw:1/plain/abs://prod/images/f8e00048-18ab-495b-88e5-b187a0067ea5"
+ },
+ "creole": {
+  "day": "https://img.recraft.ai/clJpkr1sGoBXvxZ_vLVLVl1ZZHZZ_zfSeQ5WAv1QJdY/raw:1/plain/abs://prod/images/4d4c1b5b-1aef-46ed-bb10-5776299d29c4",
+  "night": "https://img.recraft.ai/s9w76RacrPdpzT13wB6aqRmCYZt5-1Y5LBaV-PGUWOw/raw:1/plain/abs://prod/images/67525e9f-d82c-4277-ad5a-bae5aa0bf23e"
+ },
+ "cruise": {
+  "day": "https://img.recraft.ai/75zFXaX59vPmPUi832u4O6LqNYj-WKHNBrdVxOvsf4k/raw:1/plain/abs://prod/images/2bcc6778-7c2b-4a44-9832-b674ef2093e8",
+  "night": "https://img.recraft.ai/wCLlnPIs9Gj6faoyOFHLhh1h_EV6kk5ucucAB7kHrZM/raw:1/plain/abs://prod/images/dfd8b6bc-83da-4bc2-be2c-50970cc2e7d5"
+ },
+ "camping": {
+  "day": "https://img.recraft.ai/a-h_y8l0HvgOHA9Qv4Dp683WYkaJC2iw4p7UAzLBE24/raw:1/plain/abs://prod/images/e4a1ef38-9a58-4f94-bd33-026982791192",
+  "night": "https://img.recraft.ai/jMAc2B1gCE1c6QhH8FUFhz6m3ZSa3GE8S245R-hQ-34/raw:1/plain/abs://prod/images/1f717c67-72df-4442-85d6-f1e4d6f6ade9"
+ },
+ "celebration": {
+  "day": "https://img.recraft.ai/_b5esT7xCm_Jhru_ojlfE7A7fBXYYzOR60AgnXREnIE/raw:1/plain/abs://prod/images/b06c7ef7-c7c3-42a8-b126-b48a2fa2ff53",
+  "night": "https://img.recraft.ai/eHK7iiAmo1pqYUTqOQ1gPUoBZNzLLE7l5IFYLPnNSVg/raw:1/plain/abs://prod/images/39633318-a6c6-4ef1-9317-18e34e9c0d29"
+ },
+ "festival": {
+  "day": "https://img.recraft.ai/K4G7fQ6YNn7-MzHpJcQclGVEDmZgIYq-8iXS-c0NdE0/raw:1/plain/abs://prod/images/c7c3a376-0a60-437a-8915-8fefae8881d5",
+  "night": "https://img.recraft.ai/9rnwEGzwjyhtR9tR55ZBxltneNT7bolvNHOI2iwcbzM/raw:1/plain/abs://prod/images/a963b1c1-e6dd-4414-827f-be92d78e76e8"
+ },
+ "welcome": {
+  "day": "https://img.recraft.ai/19DhrJO8sZSPjfaNnnRG7mHVhqr3lhyS6LWaVJf4nMM/raw:1/plain/abs://prod/images/3eb20c00-66da-4001-a688-1c4c65cab4f3",
+  "night": "https://img.recraft.ai/wXOq-wA54YPUrXcrItL_mtQqhORhzJOR5mLOojnGqyU/raw:1/plain/abs://prod/images/a0f3abdf-9acc-4642-aca8-4e6d101d3bb0"
+ },
+ "no-trips": {
+  "day": "https://img.recraft.ai/bznsWFJpGTuskkiGWP9QgP4twQ1hx1mhYsySXfT08Pk/raw:1/plain/abs://prod/images/ef02f875-370d-4e74-bc84-3ef2b929a163",
+  "night": "https://img.recraft.ai/9jD5sFhwwZX2mT62k0vT5gZU6w3B0n4vppClNa9eHZ8/raw:1/plain/abs://prod/images/cbd338e2-7124-40eb-a78d-33e807491df8"
+ },
+ "empty-trip": {
+  "day": "https://img.recraft.ai/miGysM6if5wc4VMtT2rzuktx15kg_Ak3L0uzh8fK0Ak/raw:1/plain/abs://prod/images/996c8966-bd64-4ca4-af9d-5a5be9449c83",
+  "night": "https://img.recraft.ai/EJapTKHwNMyESiBk9Ft18Py00NEJr7GcipFPfrBYbrc/raw:1/plain/abs://prod/images/b38ce04e-2c63-45cf-8b8f-cab35e32f398"
+ },
+ "compare-empty": {
+  "day": "https://img.recraft.ai/qJJw6ItXLPMpS6EG1BPZBBimvRIHM4SoJY4EnDPOsDE/raw:1/plain/abs://prod/images/bc83f97b-7584-472f-bae5-121685172e36",
+  "night": "https://img.recraft.ai/Nc6yDYQ5s_KzXlPmiIAkwfxxMB_cPRAakS--b8TocIY/raw:1/plain/abs://prod/images/35e4f922-75b7-41bd-9711-d3486d1df8ea"
+ },
+ "settled": {
+  "day": "https://img.recraft.ai/Dc7-jXuGoQz5JZQIeZn0fRCJZ_yi2COOyyscUvQbV_s/raw:1/plain/abs://prod/images/e646bb39-e5d8-4f52-9779-3dc7b885eaa8",
+  "night": "https://img.recraft.ai/bKPC0NsUeLaSqpz-tCjEUbC6SbsPHd2NUs7iFI9rsYc/raw:1/plain/abs://prod/images/b905f467-5c73-4729-a0ce-a53d592e0ff2"
+ }
+}

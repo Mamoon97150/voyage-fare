@@ -32,6 +32,8 @@ import {
 import { listSomeday, listTrips, type SomedayIdea, type TripCard } from '../lib/trips'
 import { formatDates, plural } from '../lib/tripText'
 import { Icon } from '../components/Icon'
+import { TripPicture } from '../components/TripPicture'
+import { tripPicture } from '../lib/pictures'
 
 /**
  * "Your trips" as a shelf of notebooks (mockup trips-welcome-v5, 15 Nov): the next trip big, with
@@ -311,6 +313,7 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
   const here = now ? placeOn(t, now.day) : null
   const sortOut = toSortOut(t)
   const owes = settleLines(t)
+  const picture = tripPicture(t, t.places)
   const link = here ? `/trips/${t.id}#place-${here.id}` : `/trips/${t.id}`
   return (
     <Link to={link} className="big-trip-link" aria-label={tr('{0}: open', t.name)}>
@@ -321,38 +324,43 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
           </span>
           <Avatars travellers={t.travellers} />
         </div>
-        <h2 className="big-trip__name">{t.name}</h2>
-        <p className="big-trip__dates">
-          {[
-            formatDates(t.start_date, t.end_date),
-            !travelling && nights(t) ? plural(nights(t), 'night') : null,
-            plural(t.travellers.length, 'traveller'),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-        {t.places.length > 0 && (
-          <p className="route-words">
-            {t.home_city && !travelling && (
-              <>
-                <span className="route-words__home">{t.home_city}</span>
-                <i aria-hidden="true">→</i>
-              </>
+        <div className="big-trip__head">
+          <div>
+            <h2 className="big-trip__name">{t.name}</h2>
+            <p className="big-trip__dates">
+              {[
+                formatDates(t.start_date, t.end_date),
+                !travelling && nights(t) ? plural(nights(t), 'night') : null,
+                plural(t.travellers.length, 'traveller'),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            {t.places.length > 0 && (
+              <p className="route-words">
+                {t.home_city && !travelling && (
+                  <>
+                    <span className="route-words__home">{t.home_city}</span>
+                    <i aria-hidden="true">→</i>
+                  </>
+                )}
+                {t.places.map((p, i) => (
+                  <span key={p.id}>
+                    {i > 0 && <i aria-hidden="true">→</i>}
+                    {p.id === here?.id ? <b className="route-words__today">{p.name} ●</b> : p.name}
+                  </span>
+                ))}
+                {t.home_city && !travelling && (
+                  <>
+                    <i aria-hidden="true">→</i>
+                    <span className="route-words__home">{tr('home')}</span>
+                  </>
+                )}
+              </p>
             )}
-            {t.places.map((p, i) => (
-              <span key={p.id}>
-                {i > 0 && <i aria-hidden="true">→</i>}
-                {p.id === here?.id ? <b className="route-words__today">{p.name} ●</b> : p.name}
-              </span>
-            ))}
-            {t.home_city && !travelling && (
-              <>
-                <i aria-hidden="true">→</i>
-                <span className="route-words__home">{tr('home')}</span>
-              </>
-            )}
-          </p>
-        )}
+          </div>
+          {picture && <TripPicture name={picture} />}
+        </div>
 
         {travelling && (t.today?.length || owes.length > 0) ? (
           <div className="todo-lines">
@@ -429,9 +437,11 @@ function Share({ trip: t }: { trip: TripCard }) {
 /** A trip to come or a dream: its name, a line, your share, a small bar. */
 function SmallTrip({ trip: t, seed, children }: { trip: TripCard; seed: number; children: ReactNode }) {
   const total = t.shareConfirmed + t.shareEstimated
+  const picture = tripPicture(t, t.places)
   return (
     <Link to={`/trips/${t.id}`} className="small-trip-link">
-      <SketchBox weight="light" className="small-trip" seed={seed}>
+      <SketchBox weight="light" className={picture ? 'small-trip small-trip--pictured' : 'small-trip'} seed={seed}>
+        {picture && <TripPicture name={picture} small />}
         <span className="small-trip__main">
           <b className="small-trip__name">{t.name}</b>
           {children}
@@ -465,9 +475,15 @@ function SmallTrip({ trip: t, seed, children }: { trip: TripCard; seed: number; 
 function PastTrip({ trip: t, seed }: { trip: TripCard; seed: number }) {
   const total = t.shareConfirmed + t.shareEstimated
   const owes = settleLines(t)
+  const picture = tripPicture(t, t.places)
   return (
     <Link to={`/trips/${t.id}`} className="small-trip-link">
-      <SketchBox weight="light" className="small-trip small-trip--past" seed={seed}>
+      <SketchBox
+        weight="light"
+        className={picture ? 'small-trip small-trip--past small-trip--pictured' : 'small-trip small-trip--past'}
+        seed={seed}
+      >
+        {picture && <TripPicture name={picture} small />}
         <span className="small-trip__main">
           <b className="small-trip__name">{t.name}</b>
           <span className="small-trip__meta">

@@ -524,7 +524,6 @@ a {
 /* Dark mode: a sketch can't melt into dark paper; it stays on its own light paper, glued in. */
 /* At night the drawings are chalk on the page (29 Nov): no bright paper behind them. */
 :root[data-theme='dark'] .sketch {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85);
   mix-blend-mode: screen;
 }
 

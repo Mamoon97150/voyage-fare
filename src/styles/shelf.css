@@ -319,3 +319,53 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
+
+/* A picture for each trip (29 Nov). */
+.sketch.trip-picture {
+  margin: 0;
+  width: 100%;
+  height: auto;
+}
+
+.big-trip__head:has(.trip-picture) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 38%);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.sketch-box.small-trip--pictured {
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+}
+
+.cover .sketch.trip-picture {
+  width: clamp(13rem, 20vw, 22rem);
+}
+
+.picture-picker .trip-picture {
+  max-width: 20rem;
+}
+
+.picture-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.picture-picker__one {
+  display: block;
+  padding: var(--space-1);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.picture-picker__one[aria-checked='true'] {
+  border-color: var(--pen);
+  color: var(--ink);
+}
