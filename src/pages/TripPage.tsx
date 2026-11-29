@@ -12,6 +12,9 @@ import { localToday } from '../lib/tripText'
 import { ItemRow } from '../components/trip/ItemRow'
 import { PlacesWeLoved, ToTryForm, ToTryList } from '../components/trip/ToTry'
 import { DayPrompts, WhereWeSleep } from '../components/trip/PlacePrompts'
+import { DayMoments } from '../components/trip/DayMoments'
+import { WhatWeDo, WhereWeEat } from '../components/trip/QuickAdd'
+import { momentDays, momentsOn } from '../lib/moments'
 import { DayMap } from '../components/trip/DayMap'
 import { dayMap, kmText } from '../lib/dayMap'
 import { PlaceForm } from '../components/trip/PlaceForm'
@@ -58,7 +61,14 @@ export function TripPage() {
   const { detail, loadError, load } = useTrip(tripId)
   const viewer = useViewer(detail, session?.user.id)
   const [mode, setMode] = useState<Mode>('mine')
-  const [adding, setAdding] = useState<string | null>(null) // a place id, 'trip', or nothing
+  // "Price, time and more" from a quick form: the full one, with its name.
+  const [moreName, setMoreName] = useState<string | null>(null)
+  const [adding, setAddingTo] = useState<string | null>(null)
+  const setAdding = (to: string | null) => {
+    setMoreName(null)
+    setAddingTo(to)
+  }
+  //  // a place id, 'trip', or nothing
   const [editingPlace, setEditingPlace] = useState<string | null>(null)
   // Day maps opened (maps-v6): closed by default, so the page doesn't get longer.
   const [openMaps, setOpenMaps] = useState<Set<string>>(new Set())
@@ -213,10 +223,26 @@ export function TripPage() {
                 placeDays={ownDays}
                 startKind={kind}
                 startDay={day}
+                startName={moreName ?? ''}
                 onAdded={added}
                 onCancel={() => setAdding(null)}
               />
             )
+            // Days (28 Nov): a short form, once the database has moments.
+            const quickAdd = (kind: 'activity' | 'restaurant', day: number) => {
+              if (!detail.moments || moreName !== null) return inlineAdd(kind, day)
+              const Form = kind === 'activity' ? WhatWeDo : WhereWeEat
+              return (
+                <Form
+                  detail={detail}
+                  place={place}
+                  day={day}
+                  onAdded={added}
+                  onCancel={() => setAdding(null)}
+                  onMore={setMoreName}
+                />
+              )
+            }
             return (
               <Fragment key={place.id}>
                 <section aria-labelledby={`place-${place.id}`}>
@@ -271,96 +297,113 @@ export function TripPage() {
                       ) : (
                         <WhereWeSleep onAdd={() => addHere('housing')} />
                       ))}
-                    {groupPlaceItems(placeItems, trip.start_date, readOnly ? [] : ownDays, detail.options).map(
-                      (group) => {
-                        const view = group.day !== undefined ? dayMap(detail, place, group.day, group.items) : null
-                        const mapKey = `${place.id}:${group.day}`
-                        const mapOpen =
-                          view !== null && view.stops.length > 0 && (wide ? focusDay === mapKey : openMaps.has(mapKey))
-                        const pinOf = (it: (typeof group.items)[number]) =>
-                          !mapOpen || it.status === 'dropped'
-                            ? undefined
-                            : (view.stops.find((s) => s.item.id === it.id)?.n ??
-                              (view.unplaced.includes(it) ? ('?' as const) : undefined))
-                        return (
-                          <div key={group.key} className="item-group">
-                            <p className="item-group__label">
-                              {group.label}
-                              {group.key === 'to-try' && <span className="hand item-group__note">no day yet</span>}
-                              {view && view.stops.length > 0 && (
-                                <button
-                                  type="button"
-                                  className="map-toggle"
-                                  aria-expanded={mapOpen}
-                                  aria-label={`Map of ${group.label}`}
-                                  onClick={() =>
-                                    wide ? setFocusDay((f) => (f === mapKey ? null : mapKey)) : toggleMap(mapKey)
-                                  }
-                                >
-                                  ⌖ {mapOpen ? (wide ? 'on the map →' : 'Map ▴') : `Map · ${view.stops.length}`}
-                                </button>
+                    {groupPlaceItems(
+                      placeItems,
+                      trip.start_date,
+                      readOnly ? momentDays(detail, place.id) : ownDays.concat(momentDays(detail, place.id)),
+                      detail.options,
+                    ).map((group) => {
+                      const view = group.day !== undefined ? dayMap(detail, place, group.day, group.items) : null
+                      const mapKey = `${place.id}:${group.day}`
+                      const mapOpen =
+                        view !== null && view.stops.length > 0 && (wide ? focusDay === mapKey : openMaps.has(mapKey))
+                      const pinOf = (it: (typeof group.items)[number]) =>
+                        !mapOpen || it.status === 'dropped'
+                          ? undefined
+                          : (view.stops.find((s) => s.item.id === it.id)?.n ??
+                            (view.unplaced.includes(it) ? ('?' as const) : undefined))
+                      const dayMoments = group.day !== undefined ? momentsOn(detail, place.id, group.day) : []
+                      const inMoment = new Set(dayMoments.flatMap((m) => m.picked.map((it) => it.id)))
+                      const loose = group.items.filter((it) => !inMoment.has(it.id))
+                      const row = (it: (typeof group.items)[number]) => (
+                        <ItemRow
+                          key={it.id}
+                          detail={detail}
+                          item={it}
+                          viewer={viewer}
+                          mode={shownMode}
+                          kinds={KINDS_FOR_PLACE}
+                          days={days}
+                          onChanged={reload}
+                          onOpen={opened}
+                          showDays={group.key === 'stay' || group.key === 'around' || group.key === 'ideas'}
+                          pin={pinOf(it)}
+                        />
+                      )
+                      return (
+                        <div key={group.key} className="item-group">
+                          <p className="item-group__label">
+                            {group.label}
+                            {group.key === 'to-try' && <span className="hand item-group__note">no day yet</span>}
+                            {view && view.stops.length > 0 && (
+                              <button
+                                type="button"
+                                className="map-toggle"
+                                aria-expanded={mapOpen}
+                                aria-label={`Map of ${group.label}`}
+                                onClick={() =>
+                                  wide ? setFocusDay((f) => (f === mapKey ? null : mapKey)) : toggleMap(mapKey)
+                                }
+                              >
+                                ⌖ {mapOpen ? (wide ? 'on the map →' : 'Map ▴') : `Map · ${view.stops.length}`}
+                              </button>
+                            )}
+                          </p>
+                          {mapOpen && !wide && (
+                            <>
+                              <DayMap view={view} label={`Map of ${group.label}`} />
+                              {view.km !== null && (
+                                <p className="hand day-map__note">
+                                  {view.stay ? '⌂ → ' : ''}
+                                  {view.stops.map((s) => s.n).join(' → ')} · {kmText(view.km)}
+                                </p>
                               )}
-                            </p>
-                            {mapOpen && !wide && (
-                              <>
-                                <DayMap view={view} label={`Map of ${group.label}`} />
-                                {view.km !== null && (
-                                  <p className="hand day-map__note">
-                                    {view.stay ? '⌂ → ' : ''}
-                                    {view.stops.map((s) => s.n).join(' → ')} · {kmText(view.km)}
-                                  </p>
-                                )}
-                              </>
-                            )}
-                            {group.key === 'to-try' ? (
-                              <ToTryList detail={detail} items={group.items} onChanged={reload} />
-                            ) : (
-                              <ul className="item-list">
-                                {group.items.map((it) => (
-                                  <ItemRow
-                                    key={it.id}
-                                    detail={detail}
-                                    item={it}
-                                    viewer={viewer}
-                                    mode={shownMode}
-                                    kinds={KINDS_FOR_PLACE}
-                                    days={days}
-                                    onChanged={reload}
-                                    onOpen={opened}
-                                    showDays={group.key === 'stay' || group.key === 'around' || group.key === 'ideas'}
-                                    pin={pinOf(it)}
-                                  />
-                                ))}
-                              </ul>
-                            )}
-                            {group.day !== undefined &&
-                              !readOnly &&
-                              (addingHere('activity', group.day) ? (
-                                inlineAdd('activity', group.day)
-                              ) : addingHere('restaurant', group.day) ? (
-                                inlineAdd('restaurant', group.day)
-                              ) : addingHere('cash', group.day) ? (
-                                <CashForm
+                            </>
+                          )}
+                          {group.key === 'to-try' ? (
+                            <ToTryList detail={detail} items={group.items} onChanged={reload} />
+                          ) : (
+                            <>
+                              {dayMoments.length > 0 && (
+                                <DayMoments
                                   detail={detail}
-                                  placeId={place.id}
-                                  day={group.day}
-                                  viewer={viewer}
-                                  onDone={added}
-                                  onCancel={() => setAdding(null)}
+                                  moments={dayMoments}
+                                  days={ownDays}
+                                  readOnly={readOnly}
+                                  row={row}
+                                  onChanged={reload}
                                 />
-                              ) : (
-                                <DayPrompts
-                                  items={placeItems}
-                                  placeId={place.id}
-                                  day={group.day}
-                                  onAdd={(kind) => addHere(kind, group.day)}
-                                  cash={started}
-                                />
-                              ))}
-                          </div>
-                        )
-                      },
-                    )}
+                              )}
+                              <ul className="item-list">{loose.map(row)}</ul>
+                            </>
+                          )}
+                          {group.day !== undefined &&
+                            !readOnly &&
+                            (addingHere('activity', group.day) ? (
+                              quickAdd('activity', group.day)
+                            ) : addingHere('restaurant', group.day) ? (
+                              quickAdd('restaurant', group.day)
+                            ) : addingHere('cash', group.day) ? (
+                              <CashForm
+                                detail={detail}
+                                placeId={place.id}
+                                day={group.day}
+                                viewer={viewer}
+                                onDone={added}
+                                onCancel={() => setAdding(null)}
+                              />
+                            ) : (
+                              <DayPrompts
+                                items={placeItems}
+                                placeId={place.id}
+                                day={group.day}
+                                onAdd={(kind) => addHere(kind, group.day)}
+                                cash={started}
+                              />
+                            ))}
+                        </div>
+                      )
+                    })}
                     <EstimateRows
                       detail={detail}
                       placeId={place.id}

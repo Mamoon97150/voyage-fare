@@ -44,7 +44,22 @@ const extras = (input: OptionInput) => ({
  * currencies arrive (rate 1).
  */
 export async function addOption(detail: TripDetail, itemId: string, input: OptionInput): Promise<string> {
-  const siblings = detail.options.filter((o) => o.item_id === itemId)
+  let siblings = detail.options.filter((o) => o.item_id === itemId)
+  // La Cevichería + Carmen (28 Nov): a line that is a place stays, as the first option.
+  const line = detail.items.find((i) => i.id === itemId)
+  if (
+    siblings.length === 0 &&
+    detail.moments &&
+    line &&
+    (line.kind === 'activity' || line.kind === 'restaurant') &&
+    (line.latitude !== null || line.google_place_id || line.moment_id)
+  ) {
+    const kept = await supabase.rpc('keep_line_as_option', { p_item_id: itemId })
+    if (kept.error) throw kept.error
+    const now = await supabase.from('options').select('*').eq('item_id', itemId)
+    if (now.error) throw now.error
+    siblings = now.data
+  }
   const { data, error } = await supabase
     .from('options')
     .insert({

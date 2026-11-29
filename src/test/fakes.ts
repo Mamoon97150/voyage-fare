@@ -103,6 +103,13 @@ export const data = {
   addCash: vi.fn(),
   deletePayment: vi.fn(),
   setItemDue: vi.fn(),
+  addMoment: vi.fn(),
+  addToMoment: vi.fn(),
+  pickInMoment: vi.fn(),
+  putInMoment: vi.fn(),
+  updateMoment: vi.fn(),
+  deleteMoment: vi.fn(),
+  setItemPlace: vi.fn(),
 }
 
 export const supabaseModule = {
@@ -220,5 +227,12 @@ export const tripsModule = {
   addCash: data.addCash,
   deletePayment: data.deletePayment,
   setItemDue: data.setItemDue,
+  addMoment: data.addMoment,
+  addToMoment: data.addToMoment,
+  pickInMoment: data.pickInMoment,
+  putInMoment: data.putInMoment,
+  updateMoment: data.updateMoment,
+  deleteMoment: data.deleteMoment,
+  setItemPlace: data.setItemPlace,
   joinLink: (token: string) => `https://voyagefare.test/join/${token}`,
 }

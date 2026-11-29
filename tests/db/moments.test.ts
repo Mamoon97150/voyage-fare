@@ -57,6 +57,24 @@ describe('a moment to fill', () => {
     await expect(moment('  ')).rejects.toThrow('Give it a name.')
   })
 
+  it('several providers: unpicked then picked again, the one chosen comes back', async () => {
+    const m = await moment('Morning')
+    const a = await add(m, 'Palenque', 'activity')
+    await db.query(
+      `insert into options (trip_id, item_id, name, amount, currency) values ($1, $2, 'A', 45, 'EUR'), ($1, $2, 'B', 38, 'EUR')`,
+      [ids.trip, a],
+    )
+    const chosen = () => rows(db, 'select name from options where item_id = $1 and is_chosen', [a])
+    await pick(a)
+    expect(await chosen()).toEqual([])
+    await db.query(`update options set is_chosen = true where item_id = $1 and name = 'B'`, [a])
+    await pick(a, false)
+    expect(await chosen()).toEqual([])
+    await pick(a, false)
+    await pick(a)
+    expect(await chosen()).toEqual([{ name: 'B' }])
+  })
+
   it('booked or with payments: not unpicked by accident', async () => {
     const m = await moment('Morning')
     const fort = await add(m, 'Fort', 'activity', 10, true)

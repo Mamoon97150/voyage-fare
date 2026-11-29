@@ -59,6 +59,7 @@ export function AddItem({
   placeDays,
   startKind,
   startDay,
+  startName = '',
   onAdded,
   onCancel,
 }: {
@@ -71,6 +72,7 @@ export function AddItem({
   /** From the place card: "Where we sleep", "+ What we do", "+ Where we eat" on a day. */
   startKind?: ItemKind
   startDay?: number
+  startName?: string
   onAdded: () => void
   onCancel: () => void
 }) {
@@ -111,7 +113,7 @@ export function AddItem({
       kind={kind}
       onKind={setKind}
       title={title}
-      initial={startDay ? { ...EMPTY, kind, day: String(startDay) } : undefined}
+      initial={startDay ? { ...EMPTY, kind, day: String(startDay), name: startName } : undefined}
       adding={placeId !== null}
       submitLabel="Add"
       onSubmit={async ({ covers, details, toTry, ...v }) => {

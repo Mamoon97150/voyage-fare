@@ -152,7 +152,7 @@ export function groupPlaceItems(
   // with no day are ideas.
   const toTry = rest.filter((i) => isToTry(i, options))
   if (toTry.length) groups.push({ key: 'to-try', label: 'To try', items: toTry })
-  const ideas = rest.filter((i) => !i.day_number && !toTry.includes(i))
+  const ideas = rest.filter((i) => !i.day_number && !i.moment_id && !toTry.includes(i))
   if (ideas.length) groups.push({ key: 'ideas', label: 'Ideas, no day yet', items: ideas })
   return groups
 }

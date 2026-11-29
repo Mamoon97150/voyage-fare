@@ -543,6 +543,7 @@ export type Database = {
           food_kind: string | null
           from_place: string | null
           google_place_id: string | null
+          moment_id: string | null
           id: string
           located_at: string | null
           insurance_included: boolean | null
@@ -586,6 +587,7 @@ export type Database = {
           food_kind?: string | null
           from_place?: string | null
           google_place_id?: string | null
+          moment_id?: string | null
           id?: string
           located_at?: string | null
           insurance_included?: boolean | null
@@ -629,6 +631,7 @@ export type Database = {
           food_kind?: string | null
           from_place?: string | null
           google_place_id?: string | null
+          moment_id?: string | null
           id?: string
           located_at?: string | null
           insurance_included?: boolean | null
@@ -818,6 +821,42 @@ export type Database = {
             referencedColumns: ["item_id", "trip_id"]
           },
         ]
+      }
+      moments: {
+        Row: {
+          created_at: string
+          day_number: number
+          id: string
+          kind: string
+          meal: string | null
+          name: string
+          place_id: string
+          position: number
+          trip_id: string
+        }
+        Insert: {
+          created_at?: string
+          day_number: number
+          id?: string
+          kind: string
+          meal?: string | null
+          name: string
+          place_id: string
+          position?: number
+          trip_id: string
+        }
+        Update: {
+          created_at?: string
+          day_number?: number
+          id?: string
+          kind?: string
+          meal?: string | null
+          name?: string
+          place_id?: string
+          position?: number
+          trip_id?: string
+        }
+        Relationships: []
       }
       pay_groups: {
         Row: {
@@ -1875,6 +1914,25 @@ export type Database = {
         }
         Returns: string
       }
+      add_moment: {
+        Args: { p_day: number; p_kind: string; p_meal?: string; p_name?: string; p_place_id: string }
+        Returns: string
+      }
+      add_to_moment: {
+        Args: {
+          p_amount?: number
+          p_kind: string
+          p_link?: string
+          p_moment_id: string
+          p_name: string
+          p_note?: string
+          p_pick?: boolean
+        }
+        Returns: string
+      }
+      keep_line_as_option: { Args: { p_item_id: string }; Returns: undefined }
+      pick_in_moment: { Args: { p_item_id: string; p_picked: boolean }; Returns: undefined }
+      put_in_moment: { Args: { p_item_id: string; p_moment_id: string; p_pick?: boolean }; Returns: undefined }
       add_to_try: {
         Args: {
           p_amount?: number

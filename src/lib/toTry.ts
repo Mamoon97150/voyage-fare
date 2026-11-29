@@ -40,12 +40,13 @@ export function sourceOf(link: string | null): (Source & { handle: string | null
  * place's other ideas.
  */
 export const isToTry = (
-  i: Pick<Item, 'id' | 'kind' | 'place_id' | 'day_number' | 'status'>,
+  i: Pick<Item, 'id' | 'kind' | 'place_id' | 'day_number' | 'status'> & { moment_id?: string | null },
   options: { item_id: string }[] = [],
 ) =>
   (i.kind === 'restaurant' || i.kind === 'activity') &&
   i.place_id !== null &&
   !i.day_number &&
+  !i.moment_id && // an idea for a moment waits there
   i.status === 'idea' &&
   // Several options compared: a decision, not an idea kept for later.
   options.filter((o) => o.item_id === i.id).length <= 1
@@ -85,7 +86,7 @@ export function plannedOn(detail: Pick<TripDetail, 'items'>, placeId: string, da
 /** A restaurant on a day with no price: its cost is in the place's (or the trip's) food daily estimate. */
 export function inFoodBudget(detail: Pick<TripDetail, 'dailyEstimates' | 'options'>, item: Item): boolean {
   if (item.kind !== 'restaurant' || !item.day_number) return false
-  if (detail.options.some((o) => o.item_id === item.id && o.is_chosen)) return false
+  if (detail.options.some((o) => o.item_id === item.id && o.is_chosen && o.amount !== null)) return false
   return (detail.dailyEstimates ?? []).some(
     (d) => d.category === 'food' && (d.place_id === item.place_id || d.place_id === null),
   )

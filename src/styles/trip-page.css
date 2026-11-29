@@ -717,3 +717,75 @@
   white-space: nowrap;
   padding: 0 var(--space-1);
 }
+
+/* Days (28 Nov): a moment on the trip page, what's picked under its name. */
+.moment {
+  padding-top: var(--space-3);
+}
+
+.moment__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.moment__name {
+  font-family: var(--font-title);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.moment__empty {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.moment__empty .ghost-line__go {
+  color: var(--pen);
+  font-size: var(--text-sm);
+}
+
+.moment__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+}
+
+.what-is-it {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.what-is-it__choice {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+}
+
+.what-is-it__choice small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.what-is-it__choice[aria-checked='true'] {
+  border-color: var(--pen);
+  background: var(--pen-wash);
+}
+
+.quick-add__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}

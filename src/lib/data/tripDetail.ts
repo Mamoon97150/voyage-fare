@@ -6,6 +6,7 @@ import type { Trip, Traveller, Place } from './trips'
 import type { TripMoney } from './money'
 
 export type Item = Tables<'items'>
+export type Moment = Tables<'moments'>
 export type TripOption = Tables<'options'>
 export type Room = Tables<'rooms'>
 export type RoomOccupant = Tables<'room_occupants'>
@@ -30,6 +31,8 @@ export type TripDetail = {
   places: Place[]
   items: Item[]
   options: TripOption[]
+  /** Days (28 Nov): moments to fill and meals. Missing: the database doesn't have them yet. */
+  moments?: Moment[]
   legs: Leg[]
   amounts: ItemAmount[]
   shares: ItemShare[]
@@ -82,6 +85,7 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
     files,
     mails,
     bills,
+    moments,
   ] = await Promise.all([
     supabase.from('trips').select('*').eq('id', id).maybeSingle(),
     supabase.from('travellers').select('*').eq('trip_id', id).order('position'),
@@ -110,6 +114,7 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
       .eq('status', 'new')
       .order('received_at', { ascending: false }),
     supabase.from('v_item_bills').select('*').eq('trip_id', id),
+    supabase.from('moments').select('*').eq('trip_id', id).order('position'),
   ])
   for (const r of [
     trip,
@@ -137,6 +142,8 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
   ]) {
     if (r.error) throw r.error
   }
+  // Not installed yet (the app is ahead of the database): the trip opens without them.
+  if (moments.error && moments.error.code !== 'PGRST205' && moments.error.code !== '42P01') throw moments.error
   if (!trip.data) return null
   return {
     trip: trip.data,
@@ -161,5 +168,6 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
     files: files.data ?? [],
     mails: mails.data ?? [],
     bills: bills.data ?? [],
+    moments: moments.error ? undefined : (moments.data ?? []),
   }
 }

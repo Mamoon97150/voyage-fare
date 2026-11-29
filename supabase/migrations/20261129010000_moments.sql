@@ -25,6 +25,9 @@ alter table public.items add constraint items_moment_fk
   foreign key (moment_id, trip_id) references public.moments (id, trip_id) on delete set null (moment_id);
 create index on public.items (moment_id);
 
+-- Unpicking keeps in mind which provider was chosen, so picking again brings it back.
+alter table public.options add column was_chosen boolean not null default false;
+
 alter table public.moments enable row level security;
 revoke all on public.moments from anon, authenticated;
 grant select on public.moments to anon;
@@ -134,6 +137,9 @@ begin
   if v_item.package_id is not null then
     raise exception '% is in a package: change it on the trip page first.', v_item.name using errcode = 'P0001';
   end if;
+  if exists (select 1 from public.options where item_id = p_item_id and is_chosen) then
+    update public.options set was_chosen = is_chosen where item_id = p_item_id and was_chosen <> is_chosen;
+  end if;
   update public.options set is_chosen = false where item_id = p_item_id and is_chosen;
   update public.items set day_number = null, end_day_number = null, meal = null, verdict = null where id = p_item_id;
 end $$;
@@ -170,8 +176,10 @@ begin
       meal = case when kind = 'restaurant' then m.meal end,
       status = case when status = 'dropped' then 'idea' else status end
   where id = p_item_id;
-  if (select count(*) from public.options where item_id = p_item_id) = 1 then
-    update public.options set is_chosen = true where item_id = p_item_id and not is_chosen;
+  if not exists (select 1 from public.options where item_id = p_item_id and is_chosen) then
+    update public.options set is_chosen = true
+    where item_id = p_item_id
+      and (was_chosen or (select count(*) from public.options where item_id = p_item_id) = 1);
   end if;
 end $$;
 
