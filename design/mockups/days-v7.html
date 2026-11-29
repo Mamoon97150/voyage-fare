@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Days: the trip and Compare (v7, 28 Nov)</title>
+    <script>
+      const only = new URLSearchParams(location.search).get('only')
+      addEventListener('DOMContentLoaded', () => only && document.querySelectorAll('.row').forEach((r) => r.id !== only && r.remove()))
+      document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || 'light'
+    </script>
+    <script type="module">
+      import '/src/index.css'
+      import './v4.css'
+    </script>
+    <style>
+      body { background: color-mix(in srgb, var(--paper) 88%, var(--ink)); margin: 0; padding: 24px; }
+      .row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+      figure { margin: 0; width: 375px; }
+      .ph { background: var(--paper); border-radius: 22px; padding: 18px 16px 22px; box-shadow: var(--shadow-2); color: var(--ink); }
+      figcaption { text-align: left; }
+      .top { display: flex; align-items: baseline; justify-content: space-between; }
+      .top h2 { font: 600 1.35rem var(--font-title); }
+      .hand { font-family: var(--font-hand); color: var(--ink-soft); font-size: 1.1rem; line-height: 1.2; }
+      .tabs { display: flex; gap: 4px; margin: 12px 0 0; }
+      .tabs span { flex: 1; text-align: center; padding: 8px 2px; border-radius: 8px 8px 0 0; font-size: .8125rem; color: var(--ink-soft); background: color-mix(in srgb, var(--line) 55%, transparent); }
+      .tabs .on { background: var(--paper-raised); color: var(--ink); font-weight: 700; }
+      .sh { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 12px; }
+      .tabs + .sh { margin-top: 0; border-radius: 0 0 10px 10px; }
+      .days { display: flex; gap: 6px; margin-bottom: 4px; }
+      .days span { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; font-size: .75rem; border: 1px solid var(--line); color: var(--ink-soft); }
+      .days .on { border-color: var(--pen); color: var(--pen); font-weight: 700; background: var(--pen-wash); }
+      .kick { font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 0 4px; }
+      .sec { padding-top: 14px; }
+      .sec + .sec { border-top: 1px dashed var(--line); margin-top: 10px; }
+      .sec h3 { font: 600 1.1rem var(--font-title); display: flex; align-items: center; gap: 8px; }
+      .sec h3 b { margin-left: auto; font: 600 .875rem var(--font-text); font-variant-numeric: tabular-nums; }
+      .sec h3 + p { font-size: .75rem; color: var(--ink-soft); }
+      .l { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; font-size: .9375rem; }
+      .l small { display: block; font-size: .75rem; color: var(--ink-soft); }
+      .l > b, .l > span:last-child { font-variant-numeric: tabular-nums; font-size: .875rem; }
+      .l.no { color: var(--ink-soft); }
+      .ck, .ra { width: 20px; height: 20px; border: 1.6px solid var(--ink-soft); display: grid; place-items: center; font-size: 13px; line-height: 1; font-weight: 800; }
+      .ck { border-radius: 5px; } .ra { border-radius: 50%; }
+      .y .ck { background: var(--pen); border-color: var(--pen); color: var(--paper-raised); }
+      .y .ra { border-color: var(--pen); } .y .ra::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--pen); }
+      .y .nm { font-weight: 600; }
+      .add { color: var(--pen); font-size: .875rem; min-height: 40px; display: flex; align-items: center; gap: 14px; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; justify-self: center; }
+      .act { background: var(--cat-activity); } .food { background: var(--cat-food); }
+      .best { font-size: .6875rem; color: var(--confirmed); font-weight: 700; }
+      .see { border: 1.5px dashed var(--line); border-radius: 8px; padding: 10px 12px; font-size: .875rem; color: var(--ink-soft); display: flex; justify-content: space-between; margin-top: 4px; }
+      .see b { color: var(--pen); font-weight: 600; }
+      .pr { display: flex; gap: 8px; margin-top: 12px; }
+      .pr span { flex: 1; text-align: center; border: 1.5px solid var(--pen); color: var(--pen); border-radius: 8px; padding: 10px 0; font-size: .875rem; font-weight: 600; }
+      .fl { font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); margin: 14px 0 4px; }
+      .in { border: 1px solid var(--ink-soft); border-radius: 8px; padding: 11px 12px; font-size: 1rem; }
+      .sg { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: .875rem; margin-top: 4px; }
+      .sg small { color: var(--ink-soft); }
+      .q { margin-top: 12px; border-radius: 10px; background: var(--pen-wash); padding: 12px; }
+      .q .c { border: 1.5px solid var(--line); background: var(--paper-raised); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: .9375rem; font-weight: 600; }
+      .q .c small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .75rem; }
+      .q .c.on { border-color: var(--pen); }
+      .bt { background: var(--pen); color: var(--paper-raised); border-radius: 8px; padding: 12px; text-align: center; font-weight: 700; margin-top: 12px; }
+      .put { border: 1.5px solid var(--ink); border-radius: 6px; padding: 5px 8px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+      /* computer */
+      .wide { width: 1180px; max-width: 100%; background: var(--paper); border-radius: 14px; padding: 22px; box-sizing: border-box; color: var(--ink); box-shadow: var(--shadow-2); }
+      .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 230px; gap: 14px; align-items: start; margin-top: 14px; }
+      .cols .sh { margin: 0; }
+      .sh h3, .sh h4 { margin: 0; }
+      .sec .l { padding: 4px 0; }
+      figcaption { max-width: none !important; }
+      .cols h4 { font: 600 1.2rem var(--font-title); } .cols h4 small { font: 400 .75rem var(--font-text); color: var(--ink-soft); margin-left: 6px; }
+      .wrapcap { width: 1180px; max-width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div class="row" id="phones">
+      <figure>
+        <div class="ph">
+          <div class="top"><h2>Cartagena</h2><span class="hand">Trip · what we're doing</span></div>
+          <div class="sh">
+            <p class="kick" style="padding-top:0"><span>Day 2</span><span>58 €</span></p>
+            <div class="sec"><h3>Morning in Cartagena<b>10 €</b></h3>
+              <div class="l"><i class="dot act"></i><span>Castillo San Felipe<small>booked · 09:00</small></span><b>10 €</b></div>
+              <div class="l"><i class="dot act"></i><span>Walk on the walls</span><span>free</span></div>
+              <p class="add">1 more idea · open in Compare ›</p></div>
+            <div class="sec"><h3>Lunch<b>10 €</b></h3>
+              <div class="l"><i class="dot food"></i><span>La Cevichería<small>13:00</small></span><b>10 €</b></div></div>
+            <div class="sec"><h3>Palenque<b>38 €</b></h3>
+              <div class="l"><i class="dot act"></i><span>with Provider B<small>3 providers compared</small></span><b>38 €</b></div></div>
+            <div class="sec"><h3>Evening in Cartagena</h3><div class="see"><span>nothing picked yet</span><b>see 2 ideas ›</b></div></div>
+            <div class="pr"><span>+ What we do</span><span>+ Where we eat</span></div>
+          </div>
+        </div>
+        <figcaption><b>1 · The trip.</b> Only what's picked, under its moment. A moment with nothing picked opens Compare at the right spot.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="ph">
+          <div class="top"><h2>Cartagena</h2><span class="hand">Compare · what we could do</span></div>
+          <div class="tabs"><span>Travel</span><span>Stay</span><span>Around</span><span class="on">Days</span></div>
+          <div class="sh">
+            <div class="days"><span>Day 1</span><span class="on">Day 2</span><span>Day 3</span><span>Day 4</span><span>No day</span></div>
+            <div class="sec"><h3>Morning in Cartagena<b>10 €</b></h3><p>tick as many as you like</p>
+              <div class="l y"><i class="ck">✓</i><span class="nm">Castillo San Felipe</span><b>10 €</b></div>
+              <div class="l y"><i class="ck">✓</i><span class="nm">Walk on the walls</span><span>free</span></div>
+              <div class="l no"><i class="ck"></i><span>Palacio de la Inquisición</span><span>8 €</span></div>
+              <p class="add">+ Add an idea</p></div>
+            <div class="sec"><h3>Lunch<b>10 €</b></h3><p>pick one</p>
+              <div class="l y"><i class="ra"></i><span class="nm">La Cevichería<small>also an idea for Day 4, dinner</small></span><b>10 €</b></div>
+              <div class="l no"><i class="ra"></i><span>Carmen</span><span>25 €</span></div>
+              <p class="add">+ Add a place</p></div>
+            <div class="sec"><h3>Palenque<b>38 €</b></h3><p>same outing, pick one provider</p>
+              <div class="l y"><i class="ra"></i><span class="nm">Provider B <span class="best">cheapest</span></span><b>38 €</b></div>
+              <div class="l no"><i class="ra"></i><span>Provider A</span><span>45 €</span></div>
+              <div class="l no"><i class="ra"></i><span>Provider C</span><span>52 €</span></div>
+              <p class="add">+ Add a provider</p></div>
+            <div class="sec"><h3>Evening in Cartagena</h3><p>to fill</p>
+              <div class="l no"><i class="ck"></i><span>Sunset on a boat</span><span>30 €</span></div>
+              <div class="l no"><i class="ck"></i><span>Salsa class</span><span>15 €</span></div>
+              <p class="add">+ Add an idea</p></div>
+            <div class="pr"><span>+ What we do</span><span>+ Where we eat</span></div>
+          </div>
+        </div>
+        <figcaption><b>2 · Compare, the same day.</b> Food and activities together. <b>Squares</b>: tick several. <b>Circles</b>: pick one.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="ph">
+          <div class="top"><h2>What we do</h2><span class="hand">Day 2, Cartagena</span></div>
+          <div class="sh">
+            <p class="fl" style="margin-top:0">A place, or your own words</p><div class="in">Morning in Cartagena</div>
+            <div class="q"><p style="font-weight:600;font-size:.9375rem">What is it?</p>
+              <div class="c on">A moment to fill<small>add ideas, tick several</small></div>
+              <div class="c">One thing to do<small>it's picked straight away</small></div>
+              <div class="c">One thing, several providers<small>compare the prices, pick one</small></div></div>
+            <div class="bt">Add to Day 2</div>
+          </div>
+          <p class="hand" style="margin:16px 0 0">picked from the list instead? no question asked:</p>
+          <div class="sh" style="margin-top:6px"><div class="in">Castillo San Fel</div><div class="sg">Castillo San Felipe de Barajas<br /><small>sight · Cartagena</small></div><p class="hand" style="margin-top:8px">one tap: it's on Day 2, already picked</p></div>
+        </div>
+        <figcaption><b>3 · “What we do”.</b> A place from the list is picked straight away. Your own words: it asks once.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="ph">
+          <div class="top"><h2>Where we eat</h2><span class="hand">Day 2, Cartagena</span></div>
+          <div class="sh">
+            <p class="fl" style="margin-top:0">Which meal</p>
+            <div class="days"><span>Breakfast</span><span class="on">Lunch</span><span>Dinner</span><span>Other</span></div>
+            <p class="fl">Where</p><div class="in">La Cevichería</div><div class="sg">La Cevichería<br /><small>restaurant · San Diego, Cartagena</small></div>
+            <div class="bt">Add to lunch, picked</div>
+            <p class="add" style="justify-content:center">I don't know yet: just add the meal</p>
+          </div>
+          <p class="kick" style="margin-top:8px"><span>Compare · No day yet</span></p>
+          <div class="l"><i class="dot food"></i><span>Alquímico</span><span class="put">Put on… ▾</span></div>
+          <div class="l"><i class="dot food"></i><span>Candé</span><span class="put">Put on… ▾</span></div>
+          <div class="l"><i class="dot act"></i><span>Rosario islands</span><span class="put">Put on… ▾</span></div>
+          <div class="sg" style="box-shadow:var(--shadow-2)"><small>Put Rosario islands on</small><br />Day 2 · Morning in Cartagena<br />Day 2 · Evening in Cartagena<br />Day 3 · by itself<br /><span style="color:var(--pen)">a new moment…</span></div>
+        </div>
+        <figcaption><b>4 · “Where we eat”, and ideas with no day.</b> To try lives in Compare. Each idea goes to a moment, a meal, or a day by itself.</figcaption>
+      </figure>
+    </div>
+
+    <div class="row" id="computer" style="margin-top:32px">
+      <div class="wide">
+        <div class="top"><h2>Compare · Cartagena</h2><span class="hand">the days side by side</span></div>
+        <div class="tabs" style="max-width:460px"><span>Travel</span><span>Stay</span><span>Around</span><span class="on">Days</span></div>
+        <div class="cols">
+          <div class="sh"><h4>Day 1<small>arrival</small></h4>
+            <div class="sec"><h3>Dinner</h3><p>pick one</p><div class="l no"><i class="ra"></i><span>Celele</span><span>35 €</span></div><div class="l no"><i class="ra"></i><span>Candé</span><span>28 €</span></div><p class="add">+ Add a place</p></div>
+            <div class="pr"><span>+ What we do</span><span>+ Where we eat</span></div></div>
+          <div class="sh"><h4>Day 2<small>58 € picked</small></h4>
+            <div class="sec"><h3>Morning in Cartagena<b>10 €</b></h3><p>tick as many as you like</p><div class="l y"><i class="ck">✓</i><span class="nm">Castillo San Felipe</span><b>10 €</b></div><div class="l y"><i class="ck">✓</i><span class="nm">Walk on the walls</span><span>free</span></div><div class="l no"><i class="ck"></i><span>Palacio de la Inquisición</span><span>8 €</span></div><p class="add">+ Add an idea</p></div>
+            <div class="sec"><h3>Lunch<b>10 €</b></h3><p>pick one</p><div class="l y"><i class="ra"></i><span class="nm">La Cevichería</span><b>10 €</b></div><div class="l no"><i class="ra"></i><span>Carmen</span><span>25 €</span></div><p class="add">+ Add a place</p></div>
+            <div class="sec"><h3>Palenque<b>38 €</b></h3><p>same outing, pick one provider</p><div class="l y"><i class="ra"></i><span class="nm">Provider B <span class="best">cheapest</span></span><b>38 €</b></div><div class="l no"><i class="ra"></i><span>Provider A</span><span>45 €</span></div><p class="add">+ Add a provider</p></div>
+            <div class="pr"><span>+ What we do</span><span>+ Where we eat</span></div></div>
+          <div class="sh"><h4>Day 3<small>nothing yet</small></h4><div class="see" style="margin-top:12px"><span>an empty day, for now</span></div><div class="pr"><span>+ What we do</span><span>+ Where we eat</span></div></div>
+          <div class="sh"><h4>No day yet</h4><p class="hand">ideas waiting</p><div class="l"><i class="dot food"></i><span>Alquímico</span><span class="put">Put on ▾</span></div><div class="l"><i class="dot food"></i><span>Candé</span><span class="put">Put on ▾</span></div><div class="l"><i class="dot act"></i><span>Rosario islands</span><span class="put">Put on ▾</span></div><p class="add">+ Add an idea</p></div>
+        </div>
+      </div>
+      <figcaption class="wrapcap"><b>5 · Compare on a computer.</b> The days side by side, the ideas with no day on the right. Prices are examples.</figcaption>
+    </div>
+  </body>
+</html>
