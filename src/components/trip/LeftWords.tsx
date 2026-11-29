@@ -30,10 +30,10 @@ export function LeftWords({
   if (line.dueIn === null || line.dueIn > 7) return null
   const text =
     line.dueIn < 0
-      ? `balance late by ${plural(-line.dueIn, 'day')}`
+      ? tr('balance late by {0}', plural(-line.dueIn, 'day'))
       : line.dueIn === 0
         ? tr('balance due today')
-        : `balance due in ${plural(line.dueIn, 'day')}`
+        : tr('balance due in {0}', plural(line.dueIn, 'day'))
   return (
     <span className="item-row__soon">
       <span className="dot-todo" aria-hidden="true" />

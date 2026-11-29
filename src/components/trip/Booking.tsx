@@ -38,7 +38,9 @@ export function BookingMarks({ detail, item }: { detail: TripDetail; item: Item 
 }
 
 const size = (bytes: number) =>
-  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
+  bytes >= 1024 * 1024
+    ? tr('{0} MB', (bytes / 1024 / 1024).toFixed(1))
+    : tr('{0} KB', Math.max(1, Math.round(bytes / 1024)))
 
 const kindOf = (mime: string) => (mime === 'application/pdf' ? 'PDF' : 'IMG')
 
@@ -60,7 +62,7 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
   const who = (f: ItemFile) => {
     if (f.added_by && f.added_by === session?.user.id) return tr('added by you')
     const t = detail.travellers.find((x) => x.user_id && x.user_id === f.added_by)
-    return t ? `added by ${t.name}` : null
+    return t ? tr('added by {0}', t.name) : null
   }
 
   async function save() {

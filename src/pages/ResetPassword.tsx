@@ -31,7 +31,7 @@ export function ResetPassword() {
     return (
       <AuthSheet
         title={tr('This link has expired')}
-        intro="Reset links work once, for a short time. Ask for a new one."
+        intro={tr('Reset links work once, for a short time. Ask for a new one.')}
       >
         <p className="auth__switch">
           <Link to="/forgot-password">{tr('Send me a new link')}</Link>
@@ -81,7 +81,7 @@ export function ResetPassword() {
             autoFocus
           />
         </SketchBox>
-        <SubmitButton busy={busy} label={tr('Save the new password')} busyLabel="Saving…" />
+        <SubmitButton busy={busy} label={tr('Save the new password')} busyLabel={tr('Saving…')} />
       </form>
     </AuthSheet>
   )

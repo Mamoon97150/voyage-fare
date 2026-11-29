@@ -747,10 +747,10 @@ function priceHint({
   day: string
   endDay: string
 }): string {
-  if (typed !== null && pricedEach) return `× ${people} travellers = ${formatWhole(whole, currency)}`
+  if (typed !== null && pricedEach) return tr('× {0} travellers = {1}', people, formatWhole(whole, currency))
   if (typed !== null && rental) {
     const n = rentalDays(day ? Number(day) : null, endDay ? Number(endDay) : null)
-    if (n && n > 1) return `${n} days · ≈ ${formatWhole(typed / n, currency)} a day`
+    if (n && n > 1) return tr('{0} days · ≈ {1} a day', n, formatWhole(typed / n, currency))
   }
   if (pricedEach) return tr('Per person, your best guess. No price yet? Leave it empty: it stays an idea.')
   return tr('The whole price, your best guess. No price yet? Leave it empty: it stays an idea.')

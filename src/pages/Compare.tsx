@@ -417,7 +417,7 @@ function ItemOptions({
               <StaysMap
                 pins={pins}
                 focused={focused}
-                label={`Map of the places to stay${subject.place ? tr(' in {0}', subject.place.name) : ''}`}
+                label={tr('Map of the places to stay') + (subject.place ? tr(' in {0}', subject.place.name) : '')}
                 onPick={setFocused}
               />
               <p className="hand stays-map__note">{tr('hover a column: its price lights up')}</p>
@@ -431,7 +431,7 @@ function ItemOptions({
               <StaysMap
                 pins={pins}
                 focused={focused}
-                label={`Map of the places to stay${subject.place ? tr(' in {0}', subject.place.name) : ''}`}
+                label={tr('Map of the places to stay') + (subject.place ? tr(' in {0}', subject.place.name) : '')}
                 onPick={(optionId) => {
                   setFocused(optionId)
                   document.getElementById(`opt-${optionId}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })

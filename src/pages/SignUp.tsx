@@ -76,7 +76,7 @@ export function SignUp() {
   return (
     <AuthSheet
       title={tr('Create your account')}
-      intro="Plan the trip, and know what it really costs."
+      intro={tr('Plan the trip, and know what it really costs.')}
       drawing="welcome"
     >
       <form onSubmit={submit} noValidate className="form">
@@ -118,7 +118,7 @@ export function SignUp() {
             )}
           </p>
         </SketchBox>
-        <SubmitButton busy={busy} label={tr('Create account')} busyLabel="Creating your account…" />
+        <SubmitButton busy={busy} label={tr('Create account')} busyLabel={tr('Creating your account…')} />
       </form>
       <p className="auth__switch">
         {tr('Already have an account?')}{' '}

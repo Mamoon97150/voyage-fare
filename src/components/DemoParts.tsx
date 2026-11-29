@@ -69,5 +69,5 @@ export function YourTurn({ detail }: { detail: TripDetail }) {
 /** In the demo, a name instead of "you": "Ana’s share". */
 export function demoShare(detail: TripDetail, viewer: string | null): string | undefined {
   const name = detail.travellers.find((t) => t.id === viewer)?.name
-  return name ? `${name}’s share` : undefined
+  return name ? tr('{0}’s share', name) : undefined
 }

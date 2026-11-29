@@ -242,7 +242,7 @@ export function EstimateForm({
   return (
     <form onSubmit={submit} noValidate className="add-item estimate-form">
       <FormTitle
-        title={estimate ? tr('Daily estimate') : `Daily estimate · ${place ? place.name : tr('whole trip')}`}
+        title={estimate ? tr('Daily estimate') : tr('Daily estimate · {0}', place ? place.name : tr('whole trip'))}
         note={tr('for what you won’t plan line by line')}
       />
       {formError && <FormMessage tone="error">{formError}</FormMessage>}

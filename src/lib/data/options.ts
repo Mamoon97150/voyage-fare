@@ -1,5 +1,6 @@
 // Options: compare, choose, coup de cœur (build 3), rooms (build 4).
 import type { Json } from '../database.types'
+import { trServer } from '../i18n'
 import { supabase } from '../supabase'
 import { addItem, type ItemKind } from './items'
 import type { TripDetail } from './tripDetail'
@@ -193,7 +194,7 @@ export async function previewLink(url: string): Promise<LinkPreview> {
   if (error) {
     const context = (error as { context?: Response }).context
     const said = context ? await context.json().catch(() => null) : null
-    throw new Error(said?.error ?? 'The link couldn’t be read. Type the details instead.')
+    throw new Error(trServer(said?.error ?? 'The link couldn’t be read. Type the details instead.'))
   }
   return data as LinkPreview
 }

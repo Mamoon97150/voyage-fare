@@ -78,7 +78,7 @@ export function RouteGap({
               ? tr('Included in the round trip')
               : tr('⇄ Round trip')
             : MODES[leg.mode as TicketMode]?.label,
-          leg.via && `via ${leg.via}`,
+          leg.via && tr('via {0}', leg.via),
         ]
           .filter(Boolean)
           .join(' · ')

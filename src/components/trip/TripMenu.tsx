@@ -413,7 +413,7 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
   const { busy, run } = useSaving()
   const me = detail.travellers.find((t) => t.user_id && t.user_id === session?.user.id) ?? null
   const others = detail.travellers.filter((t) => t.id !== me?.id)
-  const [name, setName] = useState(`${detail.trip.name} again`)
+  const [name, setName] = useState(tr('{0} again', detail.trip.name))
   const [coming, setComing] = useState<string[]>(others.map((t) => t.id))
   const [allOptions, setAllOptions] = useState(true)
   const [error, setError] = useState<string>()

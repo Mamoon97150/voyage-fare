@@ -30,7 +30,7 @@ export function CityField({
   search = searchPlaces,
   known: knownFor = rememberedPlaces,
   readLinks = false,
-  looking: lookingWord = 'looking for it on the map…',
+  looking: lookingWord = tr('looking for it on the map…'),
   google,
   naming = false,
   plain = false,

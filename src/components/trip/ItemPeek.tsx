@@ -1,11 +1,11 @@
-import { tr } from '../../lib/i18n'
+import { tr, trIn } from '../../lib/i18n'
 import { formatWhole } from '../../lib/money'
 import type { Item, TripDetail } from '../../lib/trips'
 import { shortDay } from '../../lib/tripText'
 import { priceOf } from './itemShared'
 
 const KIND: Record<string, string> = {
-  deposit: tr('Deposit'),
+  deposit: trIn('payment', 'Deposit'),
   balance: tr('Balance'),
   instalment: tr('Instalment'),
   payment: tr('Paid'),
@@ -26,11 +26,14 @@ export function ItemPeek({ detail, item }: { detail: TripDetail; item: Item }) {
 
   const paid = payments.length
     ? payments
-        .map(
-          (p) =>
-            `${KIND[p.kind] ?? tr('Paid')} ${formatWhole(Number(p.amount) * Number(p.rate), currency)} by ${
-              p.paid_each ? 'each' : name(p.paid_by)
-            }, ${shortDay(p.paid_on)}`,
+        .map((p) =>
+          tr(
+            '{0} {1} by {2}, {3}',
+            KIND[p.kind] ?? tr('Paid'),
+            formatWhole(Number(p.amount) * Number(p.rate), currency),
+            p.paid_each ? tr('each') : name(p.paid_by),
+            shortDay(p.paid_on),
+          ),
         )
         .join(' · ')
     : item.status === 'paid'
@@ -55,7 +58,7 @@ export function ItemPeek({ detail, item }: { detail: TripDetail; item: Item }) {
           <>
             <dt>{tr('Who it’s for')}</dt>
             <dd>
-              {everyone ? 'everyone' : sharers.map((s) => name(s.traveller_id)).join(', ')}
+              {everyone ? tr('everyone') : sharers.map((s) => name(s.traveller_id)).join(', ')}
               {equal && price !== null && !item.package_id
                 ? tr(', {0} each', formatWhole(price * Number(sharers[0].fraction), currency))
                 : ''}

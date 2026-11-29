@@ -1,3 +1,4 @@
+import { plural } from '../../lib/tripText'
 import { tr } from '../../lib/i18n'
 import { formatMoney, formatWhole } from '../../lib/money'
 import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
@@ -60,16 +61,16 @@ export function OptionCard({
   const price = details.prices
     ? `${formatMoney(details.prices[0], own)} + ${formatMoney(details.prices[1], own)}`
     : whole !== null
-      ? `${formatMoney(foreign ? Number(option.amount) : whole, own)} for ${travellers}`
+      ? tr('{0} for {1}', formatMoney(foreign ? Number(option.amount) : whole, own), travellers)
       : tr('No price yet')
   const meta = [
     price,
     foreign && whole !== null ? `≈ ${formatWhole(whole, currency)}` : null,
     item.kind === 'transport' ? `${MODES[mode].icon} ${MODES[mode].label}` : null,
-    rooms.length ? `${rooms.length} rooms` : null,
-    item.kind === 'housing' && details.type ? details.type : null,
+    rooms.length ? tr('{0} rooms', rooms.length) : null,
+    item.kind === 'housing' && details.type ? tr(details.type) : null,
     item.kind === 'housing' && whole !== null && place?.nights
-      ? `${formatWhole(whole / place.nights, currency)} a night`
+      ? tr('{0} a night', formatWhole(whole / place.nights, currency))
       : null,
   ]
     .filter(Boolean)
@@ -168,12 +169,7 @@ export function OptionCard({
 function WayLine({ label, way, fast = false }: { label: string; way?: Way; fast?: boolean }) {
   if (!way?.leaves && !way?.arrives && !way?.stops && !way?.via) return null
   const minutes = wayMinutes(way)
-  const stops =
-    way.stops === undefined
-      ? null
-      : way.stops === 0
-        ? tr('Direct')
-        : `${way.stops} ${way.stops === 1 ? 'stop' : 'stops'}`
+  const stops = way.stops === undefined ? null : way.stops === 0 ? tr('Direct') : plural(way.stops, 'stop')
   return (
     <span className="opt__way num">
       <span className="opt__way-label">{label}</span>
@@ -184,7 +180,7 @@ function WayLine({ label, way, fast = false }: { label: string; way?: Way; fast?
       </span>
       <span className={`opt__dur${fast ? ' opt__fast' : ''}`}>{formatMinutes(minutes)}</span>
       {(stops || way.via) && (
-        <span className="opt__stops">{[stops, way.via && `via ${way.via}`].filter(Boolean).join(' · ')}</span>
+        <span className="opt__stops">{[stops, way.via && tr('via {0}', way.via)].filter(Boolean).join(' · ')}</span>
       )}
     </span>
   )

@@ -75,7 +75,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
   const [aiError, setAiError] = useState<unknown>(null)
   const [readByAi, setReadByAi] = useState(false)
   const back = target ? `/trips/${target.trip.id}` : '/trips/new'
-  const title = target ? `Add to ${target.trip.name}` : tr('Bring it from my AI')
+  const title = target ? tr('Add to {0}', target.trip.name) : tr('Bring it from my AI')
 
   if (parsed)
     return (
@@ -87,7 +87,8 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
     setAiError(null)
     try {
       const found = parseAiAnswer(await readTrip(answer))
-      if (!found) throw new AiError('nothing', 'We couldn’t find a trip in this text: places, nights, hotels or ideas.')
+      if (!found)
+        throw new AiError('nothing', tr('We couldn’t find a trip in this text: places, nights, hotels or ideas.'))
       setReadByAi(true)
       setParsed(found)
     } catch (e) {
@@ -302,7 +303,14 @@ function PreviewStep({
         await pinPlaces(target.trip.id, found()).catch(() => {}) // off the map is fine
         navigate(`/trips/${target.trip.id}`, {
           state: {
-            note: `Added from your AI: ${preview.newPlaces ? `${plural(preview.newPlaces, 'place')}, ` : ''}${plural(preview.newLines, 'line')}. ${ESTIMATED}`,
+            note: preview.newPlaces
+              ? tr(
+                  'Added from your AI: {0}, {1}. {2}',
+                  plural(preview.newPlaces, 'place'),
+                  plural(preview.newLines, 'line'),
+                  ESTIMATED,
+                )
+              : tr('Added from your AI: {0}. {1}', plural(preview.newLines, 'line'), ESTIMATED),
           },
         })
         return
@@ -345,7 +353,7 @@ function PreviewStep({
   const button = target
     ? nothingNew
       ? tr('Nothing new to add')
-      : `Add ${[preview?.newLines ? plural(preview.newLines, 'line') : null, preview?.newPlaces ? plural(preview.newPlaces, 'place') : null].filter(Boolean).join(' and ')}`
+      : `${tr('Add')} ${[preview?.newLines ? plural(preview.newLines, 'line') : null, preview?.newPlaces ? plural(preview.newPlaces, 'place') : null].filter(Boolean).join(tr(' and '))}`
     : tr('Create the trip')
 
   return (
@@ -368,7 +376,7 @@ function PreviewStep({
             <p className="import__meta">
               {[
                 formatDates(parsed.trip.start, parsed.trip.end) ?? tr('no dates yet'),
-                parsed.trip.from ? `from ${parsed.trip.from}` : null,
+                parsed.trip.from ? tr('from {0}', parsed.trip.from) : null,
                 [me, ...others].join(', '),
               ]
                 .filter(Boolean)
@@ -383,11 +391,11 @@ function PreviewStep({
               <p className="import__counts">
                 <span>
                   <b>{preview.newPlaces}</b>
-                  {preview.newPlaces === 1 ? 'place' : 'places'}
+                  {countWord(preview.newPlaces, 'place')}
                 </span>
                 <span>
                   <b>{preview.newLines}</b>
-                  {preview.newLines === 1 ? 'line' : 'lines'}
+                  {countWord(preview.newLines, 'line')}
                 </span>
                 {preview.each !== null && (
                   <span>
@@ -461,7 +469,7 @@ function PreviewStep({
             {parsed.skipped.length > 0 && (
               <p className="form-message form-message--error">
                 {plural(parsed.skipped.length, 'line')} {tr('couldn’t be read and')}{' '}
-                {parsed.skipped.length === 1 ? 'is' : 'are'} {tr('left out:')}{' '}
+                {parsed.skipped.length === 1 ? tr('is left out:') : tr('are left out:')}{' '}
                 {parsed.skipped.map((s) => `“${s.what}” (${s.why})`).join(', ')}.
               </p>
             )}
@@ -508,3 +516,6 @@ function Lines({ lines, showTags }: { lines: Preview['tickets']; showTags: boole
     </ul>
   )
 }
+
+/** "places", next to its number drawn big. */
+const countWord = (n: number, one: string) => plural(n, one).replace(/^\S+ /, '')

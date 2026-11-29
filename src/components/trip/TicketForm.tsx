@@ -69,9 +69,9 @@ export function TicketForm({
   }
 
   const gapLabel = (gap: string) => {
-    if (gap === START) return places[0] ? `Before ${places[0].name} (the start)` : tr('At the start')
+    if (gap === START) return places[0] ? tr('Before {0} (the start)', places[0].name) : tr('At the start')
     const i = places.findIndex((p) => p.id === gap)
-    return i === places.length - 1 ? `After ${places[i].name} (the end)` : `After ${places[i].name}`
+    return i === places.length - 1 ? tr('After {0} (the end)', places[i].name) : tr('After {0}', places[i].name)
   }
   const gaps = [START, ...places.map((p) => p.id)]
 

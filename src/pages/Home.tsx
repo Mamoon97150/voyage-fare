@@ -92,7 +92,7 @@ export function Home() {
                       {initial}
                     </span>
                     <b className="num">{amount}</b>
-                    {name}
+                    {name === 'you' ? tr('you') : name}
                   </span>
                 ))}
               </div>

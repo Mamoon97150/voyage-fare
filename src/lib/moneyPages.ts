@@ -1,5 +1,6 @@
 // Budget and Who paid (build 4, mockups budget-v4 / who-paid-v4): what each card says, worked out
 // from the trip and its money. The database does the sums (BR-13); this file only picks and words.
+import { plural } from './tripText'
 import { tr } from './i18n'
 import { formatMoney, num } from './money'
 import { shortDay } from './tripText'
@@ -30,8 +31,8 @@ export type MoneyLine = {
 /** "67 € confirmed · 255 € estimated", "18 € estimated", "" */
 function split(confirmed: number, estimated: number, currency: string): string {
   return [
-    confirmed > 0 ? `${formatMoney(Math.round(confirmed), currency)} confirmed` : null,
-    estimated > 0 ? `${formatMoney(Math.round(estimated), currency)} estimated` : null,
+    confirmed > 0 ? tr('{0} confirmed', formatMoney(Math.round(confirmed), currency)) : null,
+    estimated > 0 ? tr('{0} estimated', formatMoney(Math.round(estimated), currency)) : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -72,7 +73,7 @@ export function categoryLines(detail: TripDetail, money: TripMoney, viewer: stri
     const meta = [
       key === 'package' ? packageCovers(detail) : names,
       split(confirmed, estimated, currency) || null,
-      missing ? `${missing} without a price` : null,
+      missing ? tr('{0} without a price', missing) : null,
     ]
       .filter(Boolean)
       .join(' · ')
@@ -97,7 +98,7 @@ export function placeLines(
         : detail.placeTotals.find((r) => r.place_id === p.id)
       const confirmed = num(row?.confirmed) ?? 0
       const estimated = num(row?.estimated) ?? 0
-      const nights = p.nights ? `${p.nights} ${p.nights === 1 ? 'night' : 'nights'}` : null
+      const nights = p.nights ? plural(p.nights, 'night') : null
       const covered = detail.items.filter((i) => i.place_id === p.id && i.package_id && i.status !== 'dropped')
       return {
         key: p.id,
@@ -140,9 +141,9 @@ export function everyoneLines(detail: TripDetail, viewer: string | null) {
     const only = splitItems.filter((i) => on(i) && sharedBy(i) === 1 && n > 1).map((i) => itemTitle(detail, i).title)
     const you = t.id === viewer
     const meta = [
-      you ? 'you' : null,
-      only.length ? `just ${you ? 'yours' : 'theirs'}: ${only.slice(0, 2).join(', ')}` : null,
-      notIn.length ? `not in: ${notIn.slice(0, 2).join(', ')}` : null,
+      you ? tr('you') : null,
+      only.length ? tr(you ? 'just yours: {0}' : 'just theirs: {0}', only.slice(0, 2).join(', ')) : null,
+      notIn.length ? tr('not in: {0}', notIn.slice(0, 2).join(', ')) : null,
     ]
       .filter(Boolean)
       .join(' · ')
@@ -206,7 +207,7 @@ function partyOf(detail: TripDetail, travellerId: string | null): Party | undefi
 function partyWords(party: Party | undefined, viewer: string | null): string {
   if (!party) return tr('Someone')
   if (viewer && party.members.includes(viewer)) {
-    return party.members.length === 1 ? 'you' : party.members.length === 2 ? tr('you two') : tr('your group')
+    return party.members.length === 1 ? tr('you') : party.members.length === 2 ? tr('you two') : tr('your group')
   }
   return party.name
 }
@@ -226,10 +227,16 @@ export function headline(detail: TripDetail, money: TripMoney, viewer: string | 
   const who = grouped ? (mine!.members.length === 2 ? tr('You two') : tr('Your group')) : tr('You')
   const words =
     Math.abs(balance) < 0.5
-      ? `${who === 'You' ? 'You’re' : `${who} are`} all square`
+      ? grouped
+        ? tr('{0} are all square', who)
+        : tr('You’re all square')
       : balance > 0
-        ? `${who} are owed`
-        : `${who} owe`
+        ? grouped
+          ? tr('{0} are owed', who)
+          : tr('You are owed')
+        : grouped
+          ? tr('{0} owe', who)
+          : tr('You owe')
   return {
     words,
     amount: Math.abs(balance) < 0.5 ? null : Math.abs(balance),
@@ -255,22 +262,25 @@ export function settleWords(
   const toParty = groups?.to ? parties(detail).find((p) => p.groupId === groups.to) : partyOf(detail, to)
   const f = partyWords(fromParty, viewer)
   const t = partyWords(toParty, viewer)
-  const plural = f.startsWith('you') || (fromParty?.members.length ?? 1) > 1
-  return `${capital(f)} ${plural ? 'pay' : 'pays'} ${t}`
+  const self = (p: Party | undefined) => viewer !== null && p?.members.length === 1 && p.members[0] === viewer
+  const many = (fromParty?.members.length ?? 1) > 1
+  if (self(fromParty)) return tr('You pay {0}', t)
+  if (self(toParty)) return many ? tr('{0} pay you', capital(f)) : tr('{0} pays you', capital(f))
+  return many ? tr('{0} pay {1}', capital(f), t) : tr('{0} pays {1}', capital(f), t)
 }
 
 export function balanceLines(detail: TripDetail, money: TripMoney) {
   const currency = detail.trip.currency
   const words = (paid: number, share: number, repaid = 0, received = 0) =>
     [
-      `paid ${formatMoney(Math.round(paid), currency)}`,
-      `share ${formatMoney(Math.round(share), currency)}`,
-      repaid ? `paid back ${formatMoney(Math.round(repaid), currency)}` : null,
-      received ? `got back ${formatMoney(Math.round(received), currency)}` : null,
+      tr('paid {0}', formatMoney(Math.round(paid), currency)),
+      tr('share {0}', formatMoney(Math.round(share), currency)),
+      repaid ? tr('paid back {0}', formatMoney(Math.round(repaid), currency)) : null,
+      received ? tr('got back {0}', formatMoney(Math.round(received), currency)) : null,
     ]
       .filter(Boolean)
       .join(' · ')
-  const tagOf = (balance: number) => (Math.abs(balance) < 0.5 ? 'settled' : balance > 0 ? tr('is owed') : 'owes')
+  const tagOf = (balance: number) => (Math.abs(balance) < 0.5 ? 'settled' : balance > 0 ? 'is owed' : 'owes')
   // Groups settle as one: one row per group (build 10).
   if (hasGroups(detail) && money.parties) {
     return parties(detail).map((p) => {
@@ -285,7 +295,7 @@ export function balanceLines(detail: TripDetail, money: TripMoney) {
         members: p.members,
         meta: words(num(row?.paid) ?? 0, num(row?.share_of_paid) ?? 0),
         balance,
-        tag: p.members.length > 1 && tag !== 'settled' ? (tag === 'is owed' ? tr('are owed') : 'owe') : tag,
+        tag: p.members.length > 1 && tag !== 'settled' ? (tag === 'is owed' ? 'are owed' : 'owe') : tag,
       }
     })
   }
@@ -333,19 +343,21 @@ export function betweenLines(detail: TripDetail, money: TripMoney, viewer: strin
     const [from, to] = value > 0 ? [a, b] : [b, a]
     const words =
       from === viewer
-        ? `You owe ${name(to)}`
+        ? tr('You owe {0}', name(to))
         : to === viewer
-          ? `${name(from)} owes you`
-          : `${name(from)} owes ${name(to)}`
+          ? tr('{0} owes you', name(from))
+          : tr('{0} owes {1}', name(from), name(to))
     const items = why.get(key) ?? []
-    const paidBy = to === viewer ? 'you' : name(to)
+    const paidBy = to === viewer ? tr('you') : name(to)
     return [
       {
         from,
         to,
         amount: Math.round(Math.abs(value) * 100) / 100,
         words,
-        why: items.length ? `${paidBy} paid ${items.slice(0, 2).join(', ')}${items.length > 2 ? '…' : ''}` : '',
+        why: items.length
+          ? tr('{0} paid {1}', paidBy, items.slice(0, 2).join(', ') + (items.length > 2 ? '…' : ''))
+          : '',
       },
     ]
   })
@@ -363,15 +375,15 @@ export function paidLines(detail: TripDetail, viewer: string | null) {
         ? tr('each paid their own share')
         : i.paid_by === viewer
           ? tr('paid by you')
-          : `paid by ${nameOf(detail, i.paid_by)}`
-      const when = i.paid_on && !i.paid_each ? ` on ${shortDay(i.paid_on)}` : ''
+          : tr('paid by {0}', nameOf(detail, i.paid_by))
+      const when = i.paid_on && !i.paid_each ? tr(' on {0}', shortDay(i.paid_on)) : ''
       const own =
         i.actual_currency && i.actual_currency !== detail.trip.currency
           ? formatMoney(num(i.actual_amount), i.actual_currency)
           : null
       const meta = [
-        `${i.is_cash ? 'cash, ' : ''}${who}${when}`,
-        sharedBy && sharedBy < n ? `split between ${sharedBy}` : null,
+        `${i.is_cash ? tr('cash, ') : ''}${who}${when}`,
+        sharedBy && sharedBy < n ? tr('split between {0}', sharedBy) : null,
         own,
       ]
         .filter(Boolean)

@@ -1,6 +1,7 @@
 // Options: the candidates for one item, side by side on Compare (mockups 2 and 10).
 // The database keeps their kind-specific details in options.details; this file reads them,
 // works out durations, shares and the order, and groups items into Compare's pages.
+import { plural } from './tripText'
 import { tr } from './i18n'
 import { tripBase } from './demo'
 import type { Item, ItemKind, Place, RoomInput, TicketMode, TripDetail, TripOption } from './trips'
@@ -219,7 +220,7 @@ export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
     key: place.id,
     title: place.name,
     note: [
-      place.nights ? `${place.nights} ${place.nights === 1 ? 'night' : 'nights'}` : tr('nights not set'),
+      place.nights ? plural(place.nights, 'night') : tr('nights not set'),
       start && place.nights
         ? formatShortDates(
             addDays(start, offset.get(place.id) ?? 0),

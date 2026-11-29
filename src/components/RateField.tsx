@@ -4,7 +4,7 @@ import type { RateState } from '../lib/rates'
 import { CURRENCIES } from '../lib/tripText'
 
 /** The currency beside a price: a small picker in place of the unit. */
-export function CurrencyPicker({ id, rate, label = 'Currency' }: { id: string; rate: RateState; label?: string }) {
+export function CurrencyPicker({ id, rate, label = tr('Currency') }: { id: string; rate: RateState; label?: string }) {
   const codes = CURRENCIES.includes(rate.currency as (typeof CURRENCIES)[number])
     ? CURRENCIES
     : [rate.currency, ...CURRENCIES]

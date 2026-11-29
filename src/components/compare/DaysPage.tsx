@@ -278,7 +278,7 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
             <i className={`cat-dot cat-dot--${item.kind}`} aria-hidden="true" /> {title}
           </span>
           {(chosen || asked || item.note) && (
-            <small>{[asked, chosen && `with ${chosen.name}`, item.note].filter(Boolean).join(' · ')}</small>
+            <small>{[asked, chosen && tr('with {0}', chosen.name), item.note].filter(Boolean).join(' · ')}</small>
           )}
         </button>
         {price && <span className="pick__price num">{price}</span>}

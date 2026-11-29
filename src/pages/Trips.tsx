@@ -123,7 +123,7 @@ export function Trips() {
                 </Group>
               )}
               {shelf.dreams.length > 0 && (
-                <Group label={tr('Still a dream')} aside="no dates yet">
+                <Group label={tr('Still a dream')} aside={tr('no dates yet')}>
                   {shelf.dreams.map((t, i) => (
                     <SmallTrip key={t.id} trip={t} seed={80 + i}>
                       <span className="small-trip__meta">
@@ -310,7 +310,7 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
       <SketchBox tape={travelling ? 'green' : 'mustard'} className="big-trip" seed={61}>
         <div className="big-trip__kicker">
           <span className={`countdown${travelling ? ' countdown--now' : ''}`}>
-            {now ? `Day ${now.day}${now.of ? tr(' of {0}', now.of) : ''}` : countdown(daysTo(t, today) ?? 0)}
+            {now ? tr('Day {0}', now.day) + (now.of ? tr(' of {0}', now.of) : '') : countdown(daysTo(t, today) ?? 0)}
           </span>
           <Avatars travellers={t.travellers} />
         </div>

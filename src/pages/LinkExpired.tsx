@@ -56,7 +56,7 @@ export function LinkExpired() {
   return (
     <AuthSheet
       title={tr('This link has expired')}
-      intro="Links in our emails work once, for an hour. No problem: we’ll send you a fresh one."
+      intro={tr('Links in our emails work once, for an hour. No problem: we’ll send you a fresh one.')}
     >
       <form onSubmit={submit} noValidate className="form">
         {state === 'error' && (
@@ -74,7 +74,7 @@ export function LinkExpired() {
             autoFocus
           />
         </SketchBox>
-        <SubmitButton busy={busy} label={tr('Send me a new link')} busyLabel="Sending…" />
+        <SubmitButton busy={busy} label={tr('Send me a new link')} busyLabel={tr('Sending…')} />
       </form>
       <p className="auth__switch">
         {kind === 'recovery' ? tr('Remember it after all?') : tr('Already confirmed?')}{' '}

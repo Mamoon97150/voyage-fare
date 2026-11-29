@@ -1,3 +1,4 @@
+import { plural } from '../lib/tripText'
 import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { FormMessage } from '../components/AuthForm'
@@ -67,11 +68,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
 
       <Card
         title={tr('To settle up')}
-        small={
-          money.settlement.length
-            ? `${money.settlement.length} ${money.settlement.length === 1 ? 'payment' : 'payments'}`
-            : undefined
-        }
+        small={money.settlement.length ? plural(money.settlement.length, 'payment') : undefined}
         seed={81}
       >
         {money.settlement.length === 0 ? (
@@ -113,7 +110,9 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
                     ? formatWhole(0, currency)
                     : `${b.balance > 0 ? '+' : '−'}${formatWhole(Math.abs(b.balance), currency)}`}
                 </b>
-                <span className={`line__tag${b.tag === 'owes' ? ' line__tag--owe' : ' line__tag--ok'}`}>{b.tag}</span>
+                <span className={`line__tag${b.tag === 'owes' ? ' line__tag--owe' : ' line__tag--ok'}`}>
+                  {tr(b.tag)}
+                </span>
               </span>
             </li>
           ))}
@@ -123,7 +122,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
       {between.length > 0 && (
         <Card
           title={groupSize === 2 ? tr('Between you two') : tr('Inside your group')}
-          small="only your group sees this"
+          small={tr('only your group sees this')}
           seed={86}
         >
           <ul className="lines">
@@ -183,7 +182,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
         <RepaymentForm page={{ detail, money, viewer, reload }} />
       </Card>
 
-      <Card title={tr('Booked, not paid yet')} small="not in the balances" dashed seed={85}>
+      <Card title={tr('Booked, not paid yet')} small={tr('not in the balances')} dashed seed={85}>
         {booked.length === 0 ? (
           <p className="card__note">{tr('nothing: everything booked is paid')}</p>
         ) : (

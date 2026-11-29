@@ -51,7 +51,7 @@ export function RoutePage() {
   const via = (afterPlaceId: string | null) =>
     legsAfter(detail, afterPlaceId)
       .filter((l) => l.leg.via)
-      .map((l) => `${MODES[l.leg.mode as TicketMode]?.icon ?? '•'} via ${l.leg.via}`)
+      .map((l) => `${MODES[l.leg.mode as TicketMode]?.icon ?? '•'} ${tr('via {0}', l.leg.via)}`)
 
   return (
     <Shell tripId={tripId}>

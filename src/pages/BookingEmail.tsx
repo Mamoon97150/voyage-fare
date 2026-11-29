@@ -172,10 +172,10 @@ const placeOf = (detail: TripDetail, item: Item) => detail.places.find((p) => p.
 function optionNote(detail: TripDetail, item: Item, name: string | null): string {
   const options = detail.options.filter((o) => o.item_id === item.id)
   const chosen = options.find((o) => o.is_chosen)
-  if (chosen) return options.length > 1 ? `${chosen.name} (chosen)` : item.status
+  if (chosen) return options.length > 1 ? tr('{0} (chosen)', chosen.name) : item.status
   const same = name ? options.find((o) => o.name.trim().toLowerCase() === name.trim().toLowerCase()) : undefined
-  if (same) return `books ${same.name}`
-  return options.length ? `adds ${name ?? 'it'} as an option` : item.status
+  if (same) return tr('books {0}', same.name)
+  return options.length ? (name ? tr('adds {0} as an option', name) : tr('adds it as an option')) : item.status
 }
 
 function Found({
@@ -241,7 +241,13 @@ function Found({
     (before.currency !== currency || Math.abs(before.amount - found.price) >= 0.01)
   )
     notes.push(
-      `The price was ${formatMoney(before.amount, before.currency)}${item.status === 'chosen' || !item.actual_amount ? ' (estimated)' : ''}. The email says ${formatMoney(found.price, currency)}: it takes the email’s.`,
+      tr(
+        item.status === 'chosen' || !item.actual_amount
+          ? 'The price was {0} (estimated). The email says {1}: it takes the email’s.'
+          : 'The price was {0}. The email says {1}: it takes the email’s.',
+        formatMoney(before.amount, before.currency),
+        formatMoney(found.price, currency),
+      ),
     )
   if (paid) notes.push(tr('This line is already paid: it stays paid. Only the confirmation number and link are added.'))
 
@@ -264,7 +270,9 @@ function Found({
       })
       if (mailId) await markTripMail(mailId, 'done')
       navigate(`/trips/${detail.trip.id}`, {
-        state: { note: `From the email: ${item?.name ?? plan.name} is ${paid ? 'paid' : 'booked'}.` },
+        state: {
+          note: tr(paid ? 'From the email: {0} is paid.' : 'From the email: {0} is booked.', item?.name ?? plan.name),
+        },
       })
     }, setSaveError)
   }

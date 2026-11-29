@@ -123,7 +123,7 @@ export function ResendLink({
   email,
   kind,
   next = '/trips',
-  label = 'Send the link again',
+  label = tr('Send the link again'),
 }: {
   email: string
   kind: 'signup' | 'recovery'

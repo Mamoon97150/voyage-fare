@@ -75,7 +75,7 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
           ) : l.details.out.stops === 0 ? (
             tr('Direct')
           ) : (
-            `${l.details.out.stops}${l.details.out.via ? ` · via ${l.details.out.via}` : ''}`
+            `${l.details.out.stops}${l.details.out.via ? ` · ${tr('via {0}', l.details.out.via)}` : ''}`
           ),
       },
       { label: tr('Bag'), cell: (l) => yesNo(l.details.bag, tr('Checked bag'), tr('No')) },

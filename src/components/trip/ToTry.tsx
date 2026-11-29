@@ -204,7 +204,7 @@ function DayPicker({
               type="button"
               className={`day-chip${planned ? ' day-chip--busy' : ''}`}
               aria-pressed={day === d}
-              aria-label={`Day ${d}${planned ? tr(', {0} already', planned) : ''}`}
+              aria-label={tr('Day {0}', d) + (planned ? tr(', {0} already', planned) : '')}
               onClick={() => setDay(d)}
             >
               <b>{d}</b>
@@ -555,7 +555,9 @@ export function PlacesWeLoved({ detail }: { detail: TripDetail }) {
                 <span className="loved-card__meta">
                   {[
                     placeName(i.place_id),
-                    [i.meal, i.day_number ? `day ${i.day_number}` : null].filter(Boolean).join(', '),
+                    [i.meal && tr(i.meal), i.day_number ? tr('Day {0}', i.day_number).toLowerCase() : null]
+                      .filter(Boolean)
+                      .join(', '),
                   ]
                     .filter(Boolean)
                     .join(' · ')}

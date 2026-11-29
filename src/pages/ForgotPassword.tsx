@@ -59,7 +59,7 @@ export function ForgotPassword() {
   return (
     <AuthSheet
       title={tr('Forgot your password?')}
-      intro="Enter your email and we’ll send you a link to choose a new one."
+      intro={tr('Enter your email and we’ll send you a link to choose a new one.')}
     >
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
@@ -75,7 +75,7 @@ export function ForgotPassword() {
             autoFocus
           />
         </SketchBox>
-        <SubmitButton busy={busy} label={tr('Send the link')} busyLabel="Sending…" />
+        <SubmitButton busy={busy} label={tr('Send the link')} busyLabel={tr('Sending…')} />
       </form>
       <p className="auth__switch">
         <Link to="/sign-in">{tr('Back to sign in')}</Link>

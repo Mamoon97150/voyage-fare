@@ -1,3 +1,4 @@
+import { plural } from '../lib/tripText'
 import { tr } from '../lib/i18n'
 import { tripBase } from '../lib/demo'
 import { Link } from 'react-router'
@@ -95,7 +96,7 @@ export function Budget() {
             {!solo && (
               <Card
                 title={tr('Everyone’s share')}
-                small="the whole trip"
+                small={tr('the whole trip')}
                 total={formatWhole(
                   detail.budget?.current_total === null || detail.budget?.current_total === undefined
                     ? null
@@ -122,7 +123,7 @@ export function Budget() {
             )}
 
             {missing.length > 0 && (
-              <Card title={tr('Not counted yet')} small={`${missing.length} without a price`} dashed seed={74}>
+              <Card title={tr('Not counted yet')} small={tr('{0} without a price', missing.length)} dashed seed={74}>
                 <p className="card__note">{missing.join(' · ')}</p>
                 <Link to={`${tripBase(detail.trip)}/compare`} className="quiet-link">
                   {tr('Price them in Compare ›')}
@@ -152,7 +153,7 @@ function LeftToPayCard({
         <p>{tr('Still to pay')}</p>
         <b className="num">{formatWhole(left.total, currency)}</b>
         <span>
-          {tr('on')} {left.lines.length} {left.lines.length === 1 ? 'line' : 'lines'}
+          {tr('on')} {plural(left.lines.length, 'line')}
           {left.late ? tr(' · {0} late', left.late) : ''}
         </span>
       </div>

@@ -101,14 +101,16 @@ function FoundList({ found }: { found: LinkPreview }) {
     [
       found.latitude !== null,
       found.latitude !== null
-        ? `where it is${found.place ? `: ${found.place}` : ''}, pinned`
+        ? found.place
+          ? tr('where it is: {0}, pinned', found.place)
+          : tr('where it is, pinned')
         : tr('where it is: search it below'),
     ],
     [
       found.price !== null,
       found.price !== null
-        ? `the price: ${found.price} ${found.currency}`
-        : `the price: ${found.site ?? tr('the site')} doesn’t show it to us, type it`,
+        ? tr('the price: {0} {1}', found.price, found.currency)
+        : tr('the price: {0} doesn’t show it to us, type it', found.site ?? tr('the site')),
     ],
   ]
   return (

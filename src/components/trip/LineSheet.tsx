@@ -1,3 +1,4 @@
+import { plural } from '../../lib/tripText'
 import { tr } from '../../lib/i18n'
 import { DeleteLine } from './DeleteLine'
 import { useState, type ReactNode } from 'react'
@@ -171,7 +172,7 @@ export function LineSheet({
         <button
           type="button"
           className="line-track"
-          aria-label={`Where it stands: ${step >= 0 ? STEPS[step][1] : tr('not chosen yet')}. Change it`}
+          aria-label={tr('Where it stands: {0}. Change it', step >= 0 ? STEPS[step][1] : tr('not chosen yet'))}
           disabled={!chosen}
           onClick={() => setPane('status')}
         >
@@ -302,10 +303,10 @@ function whoText(detail: TripDetail, item: Item): string | null {
   const ids = detail.shares.filter((s) => s.item_id === item.id && Number(s.fraction) > 0).map((s) => s.traveller_id)
   if (!ids.length || ids.length === detail.travellers.length) return tr('everyone')
   const names = detail.travellers.filter((t) => ids.includes(t.id)).map((t) => t.name)
-  return names.length <= 2 ? names.join(' & ') : `${names.length} people`
+  return names.length <= 2 ? names.join(' & ') : tr('{0} people', names.length)
 }
 
 function filesText(detail: TripDetail, item: Item): string | null {
   const n = (detail.files ?? []).filter((f) => f.item_id === item.id).length
-  return n ? `${n} ${n === 1 ? 'file' : 'files'}` : null
+  return n ? plural(n, 'file') : null
 }

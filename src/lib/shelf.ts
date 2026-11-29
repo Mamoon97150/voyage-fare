@@ -3,7 +3,7 @@
 import { locale, tr } from './i18n'
 import type { TripCard } from './trips'
 import { formatWhole } from './money'
-import { shortDay } from './tripText'
+import { plural, shortDay } from './tripText'
 
 export type Shelf = {
   /** The trip you're on right now, or else the next one: shown big. */
@@ -54,8 +54,8 @@ export function countdown(n: number, short = false): string {
   if (!short || n <= 60) return tr('In {0} days', n)
   const months = Math.round(n / 30.4)
   return months >= 12 && months % 12 === 0
-    ? `In ${months / 12} ${months === 12 ? 'year' : 'years'}`
-    : `In ${months} ${months === 1 ? 'month' : 'months'}`
+    ? tr('In {0}', plural(months / 12, 'year'))
+    : tr('In {0}', plural(months, 'month'))
 }
 
 /** While travelling: which day it is (1 = the first), and how many there are. */
@@ -80,7 +80,7 @@ export const nights = (t: TripCard) => t.places.reduce((sum, p) => sum + p.night
 
 /** The hand note under the title: "Hi Djamina, 148 days to Lisbon" · "Day 6, enjoy Medellín!" */
 export function greeting(shelf: Shelf, name: string | null, today: string): string {
-  const hi = name ? `Hi ${name}` : tr('Hi')
+  const hi = name ? tr('Hi {0}', name) : tr('Hi')
   const t = shelf.featured
   if (!t) return name ? tr('{0}, where to next?', hi) : tr('Where to next?')
   if (shelf.travelling) {
@@ -97,8 +97,10 @@ export function greeting(shelf: Shelf, name: string | null, today: string): stri
 export function toSortOut(t: TripCard): { lines: string[]; count: number } {
   const lines: string[] = []
   if (t.nextDue)
-    lines.push(`${t.nextDue.name}, ${formatWhole(t.nextDue.left, t.currency)} · due ${shortDay(t.nextDue.dueOn)}`)
-  if (t.undecided) lines.push(`${t.undecided.name}: ${t.undecided.options} options, none chosen`)
+    lines.push(
+      tr('{0}, {1} · due {2}', t.nextDue.name, formatWhole(t.nextDue.left, t.currency), shortDay(t.nextDue.dueOn)),
+    )
+  if (t.undecided) lines.push(tr('{0}: {1} options, none chosen', t.undecided.name, t.undecided.options))
   return { lines, count: (t.nextDue ? 1 : 0) + t.undecidedCount }
 }
 

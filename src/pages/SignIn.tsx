@@ -48,7 +48,7 @@ export function SignIn() {
   }
 
   return (
-    <AuthSheet title={tr('Sign in')} intro="Welcome back. Your trips are where you left them." drawing="welcome">
+    <AuthSheet title={tr('Sign in')} intro={tr('Welcome back. Your trips are where you left them.')} drawing="welcome">
       <form onSubmit={submit} noValidate className="form">
         {params.get('reset') === 'done' && (
           <FormMessage tone="info">{tr('Your password is changed. Sign in with the new one.')}</FormMessage>
@@ -88,7 +88,7 @@ export function SignIn() {
             <Link to="/forgot-password">{tr('Forgot your password?')}</Link>
           </p>
         </SketchBox>
-        <SubmitButton busy={busy} label={tr('Sign in')} busyLabel="Signing in…" />
+        <SubmitButton busy={busy} label={tr('Sign in')} busyLabel={tr('Signing in…')} />
       </form>
       <p className="auth__switch">
         {tr('New here?')}{' '}

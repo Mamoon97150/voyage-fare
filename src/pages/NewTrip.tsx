@@ -231,7 +231,7 @@ export function NewTrip() {
                     <button
                       type="button"
                       className="people__remove"
-                      aria-label={tr('Remove {0}', other.trim() || 'this traveller')}
+                      aria-label={tr('Remove {0}', other.trim() || tr('this traveller'))}
                       onClick={() => setOthers((list) => (list.length > 1 ? list.filter((_, j) => j !== i) : ['']))}
                     >
                       ✕

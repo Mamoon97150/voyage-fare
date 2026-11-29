@@ -271,7 +271,7 @@ export function OptionForm({
   const yesNo = (key: string, label: string, value: boolean | undefined, set: (v: boolean | undefined) => void) => (
     <div className="yesno" role="radiogroup" aria-label={label}>
       <span className="yesno__label">{label}</span>
-      {([tr('Yes'), tr('No')] as const).map((answer) => {
+      {(['Yes', 'No'] as const).map((answer) => {
         const v = answer === 'Yes'
         return (
           <button
@@ -282,7 +282,7 @@ export function OptionForm({
             onClick={() => set(value === v ? undefined : v)}
             id={`${id}-${key}-${answer}`}
           >
-            {answer}
+            {tr(answer)}
           </button>
         )
       })}

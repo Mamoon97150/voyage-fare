@@ -1,4 +1,4 @@
-import { tr } from './i18n'
+import { tr, trServer } from './i18n'
 // Checks and messages for the account forms (cahier des charges §6.6:
 // errors shown per field, and they say what happened and what to do).
 
@@ -47,7 +47,7 @@ export function explainAuthError(error: { message?: string; code?: string; statu
 } {
   const code = error.code ?? ''
   // Our own database rules explain themselves ("Bea has paid or owes money…"): show them as they are.
-  if (code === 'P0001' && error.message) return { message: error.message }
+  if (code === 'P0001' && error.message) return { message: trServer(error.message) }
   const text = (error.message ?? '').toLowerCase()
 
   if (code === 'invalid_credentials' || text.includes('invalid login credentials')) {

@@ -1,3 +1,4 @@
+import { plural } from '../../lib/tripText'
 import { tr } from '../../lib/i18n'
 import { formatMoney } from '../../lib/money'
 import { roomsTotal, type RoomDraft } from '../../lib/rooms'
@@ -67,7 +68,7 @@ export function RoomsEditor({
                   type="button"
                   className="chip"
                   aria-pressed={on}
-                  aria-label={tr('{0} sleeps in {1}', t.name, room.name || `room ${i + 1}`)}
+                  aria-label={tr('{0} sleeps in {1}', t.name, room.name || tr('Room {0}', i + 1).toLowerCase())}
                   onClick={() =>
                     set(i, { occupants: on ? room.occupants.filter((x) => x !== t.id) : [...room.occupants, t.id] })
                   }
@@ -101,7 +102,7 @@ export function RoomsEditor({
       {error && <p className="field__error">{error}</p>}
       <p className="rooms__total num">
         <span>
-          {tr('The stay,')} {rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}
+          {tr('The stay,')} {plural(rooms.length, 'room')}
         </span>
         <b>{total === null ? '—' : formatMoney(total, currency)}</b>
       </p>

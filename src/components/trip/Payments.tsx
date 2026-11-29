@@ -1,4 +1,4 @@
-import { tr } from '../../lib/i18n'
+import { tr, trIn } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { explainAuthError } from '../../lib/authForm'
 import { formatMoney, parseAmount } from '../../lib/money'
@@ -11,12 +11,12 @@ import { CurrencyPicker, RateField } from '../RateField'
 import { useSaving } from '../../lib/useSaving'
 
 const KINDS: { key: PaymentKind; label: string }[] = [
-  { key: 'deposit', label: tr('Deposit') },
+  { key: 'deposit', label: trIn('payment', 'Deposit') },
   { key: 'balance', label: tr('Balance') },
   { key: 'instalment', label: tr('Instalment') },
 ]
 const KIND_WORD: Record<string, string> = {
-  deposit: tr('Deposit'),
+  deposit: trIn('payment', 'Deposit'),
   balance: tr('Balance'),
   instalment: tr('Instalment'),
   payment: tr('Paid'),
@@ -203,7 +203,11 @@ function OwnBills({
                   type="button"
                   className="small-button"
                   disabled={busy}
-                  aria-label={`${you ? tr('I paid my') : tr('{0} paid their', name(b.traveller_id))} bill: ${formatMoney(left, currency)}`}
+                  aria-label={
+                    you
+                      ? tr('I paid my bill: {0}', formatMoney(left, currency))
+                      : tr('{0} paid their bill: {1}', name(b.traveller_id), formatMoney(left, currency))
+                  }
                   onClick={() =>
                     void run(async () => {
                       await addPayment({

@@ -34,7 +34,7 @@ export function WhoFor({ detail, item, onChanged }: { detail: TripDetail; item: 
         <p className="field__hint">
           {tr('Split by room:')}{' '}
           {rooms
-            .map((r) => (r.occupants.length ? r.occupants.map(name).join(' & ') : `${r.name}: everyone`))
+            .map((r) => (r.occupants.length ? r.occupants.map(name).join(' & ') : tr('{0}: everyone', r.name)))
             .join(' · ')}
           . {link && <Link to={link}>{tr('Change the rooms in Compare ›')}</Link>}
         </p>

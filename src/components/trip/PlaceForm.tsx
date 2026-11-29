@@ -57,7 +57,11 @@ export function PlaceForm({
   }
 
   const goesWith =
-    itemCount === 0 ? tr('nothing else') : itemCount === 1 ? tr('the 1 thing in it') : `the ${itemCount} things in it`
+    itemCount === 0
+      ? tr('nothing else')
+      : itemCount === 1
+        ? tr('the 1 thing in it')
+        : tr('the {0} things in it', itemCount)
 
   return (
     <form onSubmit={submit} noValidate className="add-item">
