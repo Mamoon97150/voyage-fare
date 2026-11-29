@@ -9,13 +9,17 @@ import { Loading } from '../lib/auth'
 import { getMoney, type TripDetail, type TripMoney } from '../lib/trips'
 import { tripSubtitle } from '../lib/tripText'
 import { budgetView, isSolo, type Mode } from '../lib/tripView'
+import { keep, recall } from '../lib/tripCache'
 import { FormMessage } from './AuthForm'
+import { Columns } from './Columns'
 import { SketchBox } from './Sketch'
 import { TripTopBar } from './trip/TripTopBar'
 import { TripBudget } from './TripBudget'
 import { TripNav } from './TripNav'
 import { TripWideFrame } from './trip/TripWideFrame'
 import { useWide } from '../lib/useWide'
+
+type Data = { detail: TripDetail | null; money: TripMoney | null }
 
 export type MoneyPage = {
   detail: TripDetail
@@ -35,7 +39,8 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   const tripId = useTripId()
   const demo = useDemo()
   const { session } = useAuth()
-  const [data, setData] = useState<{ detail: TripDetail | null; money: TripMoney | null } | undefined>(undefined)
+  const key = `money:${demo?.base ?? ''}:${tripId}`
+  const [data, setData] = useState<Data | undefined>(() => recall<Data>(key))
   const [error, setError] = useState<string>()
   const [mode, setMode] = useState<Mode>('mine')
   const viewer = useViewer(data?.detail, session?.user.id)
@@ -50,16 +55,23 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   useEffect(() => {
     let active = true
     fetchAll()
-      .then((d) => active && setData(d))
-      .catch((e) => active && setError(explainAuthError(e).message))
+      .then((d) => {
+        if (!active) return
+        keep(key, d.detail ? d : undefined)
+        setData(d)
+      })
+      .catch((e) => active && !recall(key) && setError(explainAuthError(e).message))
     return () => {
       active = false
     }
-  }, [fetchAll])
+  }, [fetchAll, key])
 
   const reload = () =>
     void fetchAll()
-      .then(setData)
+      .then((d) => {
+        keep(key, d.detail ? d : undefined)
+        setData(d)
+      })
       .catch((e) => setError(explainAuthError(e).message))
 
   if (error) {
@@ -101,10 +113,10 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
           mineLabel={detail.trip.is_demo ? demoShare(detail, viewer) : undefined}
           solo={solo}
         />
-        <div className="cards cards--wide">
+        <Columns className="cards cards--wide">
           {children({ detail, money, viewer, mode: shownMode, solo, reload })}
           <YourTurn detail={detail} />
-        </div>
+        </Columns>
       </TripWideFrame>
     )
   return (

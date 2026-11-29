@@ -255,14 +255,19 @@
 
   /* Budget and Who paid: the same cards, in two columns that fill like a notebook spread. */
   .cards.cards--wide {
-    display: block;
-    columns: 26rem;
-    column-gap: var(--space-6);
     padding: var(--space-3) 0 var(--space-6);
   }
 
-  .cards--wide > * {
-    break-inside: avoid;
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+    grid-auto-rows: 4px;
+    gap: 0 var(--space-6);
+    align-items: start;
+  }
+
+  .columns > * {
+    min-width: 0;
     margin-bottom: var(--space-4);
   }
 
@@ -476,17 +481,6 @@
   }
 
   /* Trip settings: its sheets side by side, like a notebook spread. */
-  .wide-page .settings-page .screen__body {
-    display: block;
-    columns: 2;
-    column-gap: var(--space-6);
-  }
-
-  .wide-page .settings-page .screen__body > * {
-    break-inside: avoid;
-    margin-bottom: var(--space-4);
-  }
-
   .wide-page > .settings-page {
     max-width: 64rem;
   }
@@ -622,15 +616,6 @@
   .cover .sketch {
     display: none;
   }
-}
-
-/* At night the drawing is chalk on the page: no bright paper behind it. */
-:root[data-theme='dark'] .cover .sketch {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  filter: invert(1) hue-rotate(180deg) brightness(0.85);
-  mix-blend-mode: screen;
 }
 
 .home-end {
@@ -805,10 +790,5 @@
 
   .compare-wide--map {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cards.cards--wide,
-  .wide-page .settings-page .screen__body {
-    columns: 1;
   }
 }

@@ -7,11 +7,15 @@ import { fr, frServer } from '../../src/lang/fr'
 
 afterEach(() => setTexts('en'))
 
+// A group is a « vous »: said in its own texts, its name sometimes left out.
+const GROUP = ['{0} are owed', '{0} owe', '{0} are all square', '{0} paid {1} · your share of it is {2}']
+const group = (en: string) => en.includes('§') || GROUP.includes(en)
+
 const slots = (s: string) => [...s.matchAll(/\{\d+\}/g)].map((m) => m[0]).sort()
 
 describe('the French texts', () => {
   it('every one keeps its values: {0}, {1}…', () => {
-    const wrong = Object.entries(fr).filter(([en, said]) => slots(en).join() !== slots(said).join())
+    const wrong = Object.entries(fr).filter(([en, said]) => !group(en) && slots(en).join() !== slots(said).join())
     expect(wrong).toEqual([])
   })
   it('none is empty; straight apostrophes are typed as curly ones, like the English', () => {
@@ -22,12 +26,12 @@ describe('the French texts', () => {
     const ends = (s: string) => [/^ (?![:;!?])/.test(s), s.endsWith(' ')].join()
     expect(Object.entries(fr).filter(([en, said]) => ends(en) !== ends(said))).toEqual([])
   })
-  it('« tu »: nobody is vouvoyé', () => {
-    expect(
-      Object.values(fr).filter((s) =>
-        /\b(vous(?! deux)|votre|vos|\p{L}+ez)\b/iu.test(s.replace(/entre vous|assez|chez/g, '')),
-      ),
-    ).toEqual([])
+  it('« tu »: nobody is vouvoyé (a group is a « vous », said in its own texts)', () => {
+    const vous = /\b(vous(?! deux)|votre|vos|\p{L}+ez)\b/iu
+    const wrong = Object.entries(fr).filter(
+      ([en, s]) => !group(en) && vous.test(s.replace(/entre vous|assez|chez/g, '')),
+    )
+    expect(wrong).toEqual([])
   })
 })
 

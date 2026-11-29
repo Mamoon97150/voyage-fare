@@ -72,7 +72,8 @@ export function tr(text: string, ...values: unknown[]): string {
 }
 
 /** The same English said two ways in French: trIn('payment', 'Deposit') is « Acompte », not « Caution ». */
-export const trIn = (where: string, text: string) => (has(`${text}§${where}`) ? texts[`${text}§${where}`] : tr(text))
+export const trIn = (where: string, text: string, ...values: unknown[]) =>
+  tr(has(`${text}§${where}`) ? `${text}§${where}` : text, ...values)
 
 /** "1 night", "4 nights"; French has its own pair ("nuit|nuits"), and says 0 and 1.5 in the singular. */
 export function countOf(n: number, one: string, many: string): string {

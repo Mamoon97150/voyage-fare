@@ -1,7 +1,7 @@
 // Budget and Who paid (build 4, mockups budget-v4 / who-paid-v4): what each card says, worked out
 // from the trip and its money. The database does the sums (BR-13); this file only picks and words.
 import { plural } from './tripText'
-import { tr } from './i18n'
+import { tr, trIn } from './i18n'
 import { formatMoney, num } from './money'
 import { shortDay } from './tripText'
 import type { Item, TripDetail, TripMoney } from './trips'
@@ -241,12 +241,18 @@ export function headline(detail: TripDetail, money: TripMoney, viewer: string | 
     words,
     amount: Math.abs(balance) < 0.5 ? null : Math.abs(balance),
     owed: balance > 0,
-    sub: tr(
-      '{0} paid {1} · your share of it is {2}',
-      who.toLowerCase(),
-      formatMoney(Math.round(paid), currency),
-      formatMoney(Math.round(share), currency),
-    ),
+    sub: grouped
+      ? tr(
+          '{0} paid {1} · your share of it is {2}',
+          who.toLowerCase(),
+          formatMoney(Math.round(paid), currency),
+          formatMoney(Math.round(share), currency),
+        )
+      : tr(
+          'you paid {0} · your share of it is {1}',
+          formatMoney(Math.round(paid), currency),
+          formatMoney(Math.round(share), currency),
+        ),
   }
 }
 
@@ -264,9 +270,12 @@ export function settleWords(
   const t = partyWords(toParty, viewer)
   const self = (p: Party | undefined) => viewer !== null && p?.members.length === 1 && p.members[0] === viewer
   const many = (fromParty?.members.length ?? 1) > 1
+  const mine = (p: Party | undefined) => viewer !== null && Boolean(p?.members.includes(viewer))
   if (self(fromParty)) return tr('You pay {0}', t)
   if (self(toParty)) return many ? tr('{0} pay you', capital(f)) : tr('{0} pays you', capital(f))
-  return many ? tr('{0} pay {1}', capital(f), t) : tr('{0} pays {1}', capital(f), t)
+  // "You two" in French are a « vous »: the verb changes, not only the name.
+  const where = mine(fromParty) ? 'from us' : mine(toParty) ? 'to us' : ''
+  return many ? trIn(where, '{0} pay {1}', capital(f), t) : trIn(where, '{0} pays {1}', capital(f), t)
 }
 
 export function balanceLines(detail: TripDetail, money: TripMoney) {
@@ -348,7 +357,6 @@ export function betweenLines(detail: TripDetail, money: TripMoney, viewer: strin
           ? tr('{0} owes you', name(from))
           : tr('{0} owes {1}', name(from), name(to))
     const items = why.get(key) ?? []
-    const paidBy = to === viewer ? tr('you') : name(to)
     return [
       {
         from,
@@ -356,7 +364,9 @@ export function betweenLines(detail: TripDetail, money: TripMoney, viewer: strin
         amount: Math.round(Math.abs(value) * 100) / 100,
         words,
         why: items.length
-          ? tr('{0} paid {1}', paidBy, items.slice(0, 2).join(', ') + (items.length > 2 ? '…' : ''))
+          ? to === viewer
+            ? tr('you paid {0}', items.slice(0, 2).join(', ') + (items.length > 2 ? '…' : ''))
+            : tr('{0} paid {1}', name(to), items.slice(0, 2).join(', ') + (items.length > 2 ? '…' : ''))
           : '',
       },
     ]

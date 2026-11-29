@@ -1,3 +1,4 @@
+import { Columns } from '../components/Columns'
 import { tr } from '../lib/i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -120,7 +121,7 @@ function Screen({ tripId, name, children }: { tripId: string; name?: string; chi
         <h1 className="screen__title">{tr('Trip settings')}</h1>
       </header>
       {name && <p className="screen__meta">{name}</p>}
-      <div className="screen__body">{children}</div>
+      <Columns className="screen__body">{children}</Columns>
     </div>
   )
 }

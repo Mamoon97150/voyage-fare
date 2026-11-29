@@ -42,6 +42,6 @@ it('Oui saves yes', async () => {
       ],
     } as never).map((l) => l.tag),
   ).toEqual(['is owed', 'owes'])
-  expect(settleWords(d, 'b', 'a', 'a')).toBe('Bea te paie')
-  expect(settleWords(d, 'b', 'a', 'b')).toBe('Tu paies Ana')
+  expect(settleWords(d, 'b', 'a', 'a')).toBe('Bea te doit')
+  expect(settleWords(d, 'b', 'a', 'b')).toBe('Tu dois à Ana')
 })

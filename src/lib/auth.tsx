@@ -1,21 +1,32 @@
+import { tr } from './i18n'
 import { tellWorker } from './pwa'
-import { useEffect, useState, type ReactNode } from 'react'
+import { forgetTrips } from './tripCache'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { AuthContext, useAuth, type AuthState } from './authContext'
 import { safeNext } from './authForm'
 import { supabase } from './supabase'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ session: undefined })
+  const [state, setState] = useState<AuthState>(() => {
+    forgetTrips()
+    return { session: undefined }
+  })
+  const user = useRef<string | undefined>(undefined)
 
   useEffect(() => {
     let active = true
     supabase.auth.getSession().then(({ data }) => {
-      if (active) setState({ session: data.session })
+      if (!active) return
+      user.current = data.session?.user.id
+      setState({ session: data.session })
     })
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       // Signed out: the trips kept on this phone for offline reading go too (build 10).
       if (event === 'SIGNED_OUT') tellWorker({ type: 'forget-trips' })
+      // Someone else on this phone: nothing of the previous account stays in memory.
+      if (event === 'SIGNED_OUT' || (user.current && user.current !== session?.user.id)) forgetTrips()
+      user.current = session?.user.id
       setState({ session })
     })
     return () => {
@@ -31,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function Loading() {
   return (
     <p className="loading" role="status">
-      Opening your notebook…
+      {tr('Opening your notebook…')}
     </p>
   )
 }
