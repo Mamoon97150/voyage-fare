@@ -318,14 +318,16 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
   return (
     <Link to={link} className="big-trip-link" aria-label={tr('{0}: open', t.name)}>
       <SketchBox tape={travelling ? 'green' : 'mustard'} className="big-trip" seed={61}>
-        <div className="big-trip__kicker">
-          <span className={`countdown${travelling ? ' countdown--now' : ''}`}>
-            {now ? tr('Day {0}', now.day) + (now.of ? tr(' of {0}', now.of) : '') : countdown(daysTo(t, today) ?? 0)}
-          </span>
-          <Avatars travellers={t.travellers} />
-        </div>
         <div className="big-trip__head">
-          <div>
+          <div className="big-trip__words">
+            <div className="big-trip__kicker">
+              <span className={`countdown${travelling ? ' countdown--now' : ''}`}>
+                {now
+                  ? tr('Day {0}', now.day) + (now.of ? tr(' of {0}', now.of) : '')
+                  : countdown(daysTo(t, today) ?? 0)}
+              </span>
+              <Avatars travellers={t.travellers} />
+            </div>
             <h2 className="big-trip__name">{t.name}</h2>
             <p className="big-trip__dates">
               {[
