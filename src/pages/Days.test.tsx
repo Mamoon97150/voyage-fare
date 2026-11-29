@@ -355,6 +355,23 @@ describe('Compare’s Days', () => {
     expect(await screen.findByRole('button', { name: /^Change Provider A/ })).toBeInTheDocument()
   })
 
+  it('a line that asks (several options, no moment): its own title, its options in sight', async () => {
+    await onCompare(day2({ options: [opt('a', 'alone', 'Gold Museum', 5), opt('b', 'alone', 'Art Museum', 8, true)] }))
+    const asked = within(screen.getByRole('region', { name: 'Museum' }))
+    expect(screen.getAllByText('pick one')).toHaveLength(2) // the lunch, and this one
+    expect(screen.getByRole('heading', { name: 'Museum' })).toBeInTheDocument()
+    expect(asked.queryByText('Day 2')).toBeNull()
+    expect(asked.getByRole('button', { name: /^Change Gold Museum/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Anytime' })).toBeNull()
+  })
+
+  it('one option with its own name: that name, the question under it', async () => {
+    await onCompare(day2({ options: [opt('a', 'alone', 'Gold Museum', 5, true)] }))
+    const any = within(screen.getByRole('region', { name: 'Anytime' }))
+    expect(any.getByText('Gold Museum')).toBeInTheDocument()
+    expect(any.getByText('Museum')).toBeInTheDocument()
+  })
+
   it('the demo: everything shows, nothing can be changed', async () => {
     const d = day2()
     await onCompare({ ...d, trip: { ...d.trip, is_demo: true } })

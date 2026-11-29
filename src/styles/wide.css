@@ -4,13 +4,15 @@
    pay. A line or a form opens in a panel on the right. Drawn in pencil, no side bars. */
 
 @media (min-width: 760px) {
+  /* On a big screen (28 Nov): the bar stays on the left edge, the page is centred in what's left. */
   .screen.trip-wide {
-    max-width: 84rem;
+    --spare: max(0px, calc((100vw - 84rem) / 2));
+    max-width: none;
     display: grid;
     grid-template-columns: 13.5rem minmax(0, 1fr) 23.5rem;
     gap: var(--space-8);
     align-items: start;
-    padding: 0 var(--space-6) var(--space-12) 0;
+    padding: 0 calc(var(--space-6) + var(--spare)) var(--space-12) 0;
   }
 
   .trip-wide__side {
@@ -67,6 +69,7 @@
 
   .trip-wide__main {
     min-width: 0;
+    margin-left: var(--spare);
     padding-top: var(--space-6);
   }
 
@@ -151,7 +154,7 @@
     position: fixed;
     z-index: 30;
     top: 5.5rem;
-    right: max(var(--space-6), calc((100vw - 84rem) / 2 + var(--space-6)));
+    right: calc(var(--space-6) + var(--spare));
     bottom: var(--space-6);
     width: 26rem;
     margin: 0;
@@ -169,7 +172,7 @@
     position: fixed !important;
     z-index: 30;
     top: 5.5rem;
-    right: max(var(--space-6), calc((100vw - 84rem) / 2 + var(--space-6)));
+    right: calc(var(--space-6) + var(--spare));
     bottom: var(--space-6);
     width: 26rem;
     margin: 0;
@@ -183,7 +186,7 @@
     position: fixed;
     z-index: 31;
     top: 5.5rem;
-    right: max(var(--space-6), calc((100vw - 84rem) / 2 + var(--space-6)));
+    right: calc(var(--space-6) + var(--spare));
     bottom: var(--space-6);
     width: 26rem;
     background: var(--ink);
@@ -199,7 +202,7 @@
     position: fixed;
     z-index: 31;
     top: 5.5rem;
-    right: max(var(--space-6), calc((100vw - 84rem) / 2 + var(--space-6)));
+    right: calc(var(--space-6) + var(--spare));
     bottom: var(--space-6);
     width: 26rem;
     background: var(--ink);

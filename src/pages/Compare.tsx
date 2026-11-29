@@ -173,6 +173,7 @@ export function Compare() {
                     item={item}
                     subject={subject}
                     showName={false}
+                    cards
                     viewer={viewer}
                     mode={shownMode}
                     onChanged={() => void load()}
@@ -253,17 +254,20 @@ function ItemOptions({
   showName,
   viewer,
   mode,
+  cards = false,
   onChanged,
 }: {
   detail: TripDetail
   item: Item
   subject: Subject
   showName: boolean
+  /** Inside a day's column: always the cards, there's no room for the table. */
+  cards?: boolean
   viewer: string | null
   mode: Mode
   onChanged: () => void
 }) {
-  const wide = useWide()
+  const wide = useWide() && !cards
   const [sort, setSort] = useState<Sort>('cheapest')
   // The demo: look at the options and which one is circled, but no circling another (build 7).
   const readOnly = detail.trip.is_demo
@@ -294,7 +298,9 @@ function ItemOptions({
   // The group's label, like the trip page's "DAY 1": its day, the decision, who it's for, what's left.
   const sharedBy = detail.shares.filter((x) => x.item_id === item.id).length
   const label: { text: string; tone?: 'what' | 'todo' | 'dropped' }[] = [
-    daysText(item, detail.trip.start_date) ? { text: daysText(item, detail.trip.start_date) as string } : null,
+    !cards && daysText(item, detail.trip.start_date)
+      ? { text: daysText(item, detail.trip.start_date) as string }
+      : null,
     showName ? { text: item.name, tone: 'what' as const } : null,
     sharedBy > 0 && sharedBy < detail.travellers.length ? { text: `for ${sharedBy}` } : null,
     item.status === 'dropped'

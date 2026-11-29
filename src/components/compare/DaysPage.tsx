@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { isReadOnly, tripBase } from '../../lib/demo'
 import { nearOf } from '../../lib/itemDetails'
@@ -7,7 +7,7 @@ import { formatWhole, parseAmount } from '../../lib/money'
 import { optionCount } from '../../lib/options'
 import { emptyCity, rememberedSpots, searchSpots, type CityValue } from '../../lib/places'
 import { isToTry, placeDays } from '../../lib/toTry'
-import { dayLabel } from '../../lib/tripView'
+import { dayLabel, itemTitle } from '../../lib/tripView'
 import {
   addToMoment,
   pickInMoment,
@@ -118,9 +118,20 @@ function Day({ ctx, day }: { ctx: Ctx; day: number }) {
   return (
     <>
       {sections.length === 0 && <p className="hand form-note">an empty day, for now</p>}
-      {sections.map((s) => (
-        <Section key={s.key} ctx={ctx} section={s} />
-      ))}
+      {sections.map((s) => {
+        if (s.kind === 'moment') return <Section key={s.key} ctx={ctx} section={s} />
+        // A line with several options is a question of its own ("Saturday dinner"): its options show.
+        const asked = s.items.filter((i) => optionCount(detail, i) >= 2)
+        const plain = s.items.filter((i) => !asked.includes(i))
+        return (
+          <Fragment key={s.key}>
+            {asked.map((i) => (
+              <Asked key={i.id} ctx={ctx} item={i} />
+            ))}
+            {plain.length > 0 && <Section ctx={ctx} section={{ ...s, items: plain }} />}
+          </Fragment>
+        )
+      })}
       {!readOnly &&
         (adding ? (
           <Form
@@ -216,6 +227,8 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
   const picked = item.day_number !== null
   const several = optionCount(detail, item) >= 2
   const chosen = several ? detail.options.find((o) => o.item_id === item.id && o.is_chosen) : undefined
+  // "At the hotel", for the line "First dinner": what was chosen is what it's called.
+  const { title, decision: asked } = several ? { title: item.name, decision: null } : itemTitle(detail, item)
   const price = priceText(detail, item)
 
   async function toggle() {
@@ -252,10 +265,10 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
           onClick={() => setOpen((o) => !o)}
         >
           <span>
-            <i className={`cat-dot cat-dot--${item.kind}`} aria-hidden="true" /> {item.name}
+            <i className={`cat-dot cat-dot--${item.kind}`} aria-hidden="true" /> {title}
           </span>
-          {(chosen || item.note) && (
-            <small>{[chosen && `with ${chosen.name}`, item.note].filter(Boolean).join(' · ')}</small>
+          {(chosen || asked || item.note) && (
+            <small>{[asked, chosen && `with ${chosen.name}`, item.note].filter(Boolean).join(' · ')}</small>
           )}
         </button>
         {price && <span className="pick__price num">{price}</span>}
@@ -430,9 +443,23 @@ function IdeaForm({ ctx, moment, onDone }: { ctx: Ctx; moment: Moment; onDone: (
   )
 }
 
+/** A line that is a question ("Saturday dinner"): its options, pick one. */
+function Asked({ ctx, item }: { ctx: Ctx; item: Item }) {
+  return (
+    <div className="moment">
+      <header className="moment__head">
+        <h3 className="moment__name">{item.name}</h3>
+        <small className="moment__hint">pick one</small>
+      </header>
+      {ctx.decision(item)}
+      {!ctx.readOnly && <PutOn ctx={ctx} item={item} />}
+    </div>
+  )
+}
+
 /** Ideas with no day (To try), and decisions not on a day yet. */
 function NoDay({ ctx }: { ctx: Ctx }) {
-  const { detail, place, readOnly, decision, onChanged } = ctx
+  const { detail, place, readOnly, onChanged } = ctx
   const [adding, setAdding] = useState(false)
   const none = detail.items.filter(
     (i) =>
@@ -453,13 +480,7 @@ function NoDay({ ctx }: { ctx: Ctx }) {
         ))}
       </ul>
       {others.map((i) => (
-        <section key={i.id} className="moment" aria-label={i.name}>
-          <header className="moment__head">
-            <h3 className="moment__name">{i.name}</h3>
-          </header>
-          {decision(i)}
-          {!readOnly && <PutOn ctx={ctx} item={i} />}
-        </section>
+        <Asked key={i.id} ctx={ctx} item={i} />
       ))}
       {!readOnly &&
         (adding ? (
