@@ -266,6 +266,11 @@
   padding-block: var(--space-2);
 }
 
+/* Two things can be deleted: one button a line, readable on a phone. */
+.confirm-delete .add-item__actions--stack {
+  flex-direction: column;
+}
+
 /* Review 13 Nov: rows say "tap me", and small controls get a 44 px touch area. */
 .item-row__chev {
   align-self: center;

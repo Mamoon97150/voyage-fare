@@ -8,6 +8,7 @@ import { OptionCard } from '../components/compare/OptionCard'
 import { OptionForm } from '../components/compare/OptionForm'
 import { StaysMap, type PricePin } from '../components/compare/StaysMap'
 import { nearOf } from '../lib/itemDetails'
+import { DeleteLine } from '../components/trip/DeleteLine'
 import { Sketch, SketchBox } from '../components/Sketch'
 import { TripTopBar } from '../components/trip/TripTopBar'
 import { TripWideFrame } from '../components/trip/TripWideFrame'
@@ -25,6 +26,7 @@ import {
   addItemWithOption,
   addOption,
   chooseOption,
+  deleteItem,
   deleteOption,
   setFavourite,
   updateOption,
@@ -306,6 +308,15 @@ function ItemOptions({
               }
             : undefined
         }
+        onDeleteLine={
+          option && lines.length === 1
+            ? async () => {
+                await deleteItem(item.id)
+                setEditing(null)
+                onChanged()
+              }
+            : undefined
+        }
         onCancel={() => setEditing(null)}
       />
     </SketchBox>
@@ -423,6 +434,7 @@ function ItemOptions({
           {item.kind === 'transport' ? 'Add a travel option' : 'Add an option'}
         </button>
       )}
+      {lines.length === 0 && !readOnly && editing === null && <DeleteLine item={item} onDeleted={onChanged} />}
     </section>
   )
 }

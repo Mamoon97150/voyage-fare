@@ -1,11 +1,10 @@
+import { DeleteLine } from './DeleteLine'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { compareLink, optionCount } from '../../lib/options'
-import { deleteItem, type Item, type TripDetail } from '../../lib/trips'
+import { type Item, type TripDetail } from '../../lib/trips'
 import { leftLine } from '../../lib/tripView'
-import { useSaving } from '../../lib/useSaving'
 import { useWide } from '../../lib/useWide'
-import { FormMessage } from '../AuthForm'
 import { BookingPart } from './Booking'
 import { DropControl } from './DropControl'
 import { PartOfPackage } from './Packages'
@@ -288,43 +287,6 @@ function Pane({ title, onDone, children }: { title: string; onDone: () => void; 
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" onClick={onDone}>
           Done
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/** Delete, from More: it asks once, and says it can't be undone. */
-function DeleteLine({ item, onDeleted }: { item: Item; onDeleted: () => void }) {
-  const [asking, setAsking] = useState(false)
-  const { busy, run } = useSaving()
-  const [error, setError] = useState<string>()
-  if (!asking)
-    return (
-      <button type="button" className="link-button add-item__delete" onClick={() => setAsking(true)}>
-        Delete this line
-      </button>
-    )
-  return (
-    <div className="confirm-delete" role="group" aria-label="Delete">
-      {error && <FormMessage tone="error">{error}</FormMessage>}
-      <p className="field__hint">{item.name} goes, with its options and payments. This can’t be undone.</p>
-      <div className="add-item__actions">
-        <button type="button" className="button button--quiet" disabled={busy} onClick={() => setAsking(false)}>
-          Keep it
-        </button>
-        <button
-          type="button"
-          className="button button--danger"
-          disabled={busy}
-          onClick={() =>
-            void run(async () => {
-              await deleteItem(item.id)
-              onDeleted()
-            }, setError)
-          }
-        >
-          {busy ? 'Deleting…' : `Yes, delete ${item.name}`}
         </button>
       </div>
     </div>

@@ -188,6 +188,76 @@ describe('Compare', () => {
     )
   })
 
+  const eat = (options: object[]) =>
+    detail({
+      places: [cartagena],
+      items: [
+        {
+          id: 'r',
+          place_id: 'p1',
+          kind: 'restaurant',
+          name: 'Our dinner',
+          status: 'idea',
+          day_number: null,
+          position: 1,
+        },
+      ],
+      options,
+    } as never)
+  const opt = (id: string, name: string) => ({
+    id,
+    item_id: 'r',
+    name,
+    amount: null,
+    rate: 1,
+    currency: 'EUR',
+    is_chosen: false,
+    is_favourite: false,
+    position: 1,
+    note: null,
+    details: {},
+  })
+
+  it('an empty section can be deleted, after asking', async () => {
+    data.getTrip.mockResolvedValue(eat([]))
+    open('/trips/t1/compare?tab=food&page=p1')
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete this line' }))
+    expect(data.deleteItem).not.toHaveBeenCalled()
+    click('Yes, delete Our dinner')
+    await waitFor(() => expect(data.deleteItem).toHaveBeenCalledWith('r'))
+  })
+
+  it('a line’s only option: the whole line, or only the option', async () => {
+    data.getTrip.mockResolvedValue(eat([opt('o1', 'Carmen')]))
+    open('/trips/t1/compare?tab=food&page=p1')
+    fireEvent.click(await screen.findByRole('button', { name: /^Change Carmen/ }))
+    expect(screen.queryByRole('button', { name: 'Delete this line' })).toBeNull()
+    click('Delete')
+    click('Delete the whole line')
+    await waitFor(() => expect(data.deleteItem).toHaveBeenCalledWith('r'))
+    expect(data.deleteOption).not.toHaveBeenCalled()
+  })
+
+  it('only the option: the line stays', async () => {
+    data.getTrip.mockResolvedValue(eat([opt('o1', 'Carmen')]))
+    open('/trips/t1/compare?tab=food&page=p1')
+    fireEvent.click(await screen.findByRole('button', { name: /^Change Carmen/ }))
+    click('Delete')
+    click('Delete only the option')
+    await waitFor(() => expect(data.deleteOption).toHaveBeenCalledWith('o1'))
+    expect(data.deleteItem).not.toHaveBeenCalled()
+  })
+
+  it('one option of several goes alone', async () => {
+    data.getTrip.mockResolvedValue(eat([opt('o1', 'Carmen'), opt('o2', 'Celele')]))
+    open('/trips/t1/compare?tab=food&page=p1')
+    fireEvent.click(await screen.findByRole('button', { name: /^Change Carmen/ }))
+    click('Delete')
+    expect(screen.queryByRole('button', { name: 'Delete the whole line' })).toBeNull()
+    click('Yes, delete Carmen')
+    await waitFor(() => expect(data.deleteOption).toHaveBeenCalledWith('o1'))
+  })
+
   it('on the trip page, an item with options says so, sends to Compare, and keeps its price', async () => {
     data.getTrip.mockResolvedValue(
       detail({

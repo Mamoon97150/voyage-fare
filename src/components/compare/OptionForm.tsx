@@ -32,6 +32,7 @@ export function OptionForm({
   onSubmit,
   onCancel,
   onDelete,
+  onDeleteLine,
   travellers = [],
   initialRooms = [],
   near = null,
@@ -46,6 +47,8 @@ export function OptionForm({
   onSubmit: (input: OptionInput) => Promise<void>
   onCancel: () => void
   onDelete?: () => Promise<void>
+  /** The line's only option: the whole line can go instead of staying empty (28 Nov). */
+  onDeleteLine?: () => Promise<void>
   /** For a stay by room: who can sleep where, and the option's rooms so far. */
   travellers?: Traveller[]
   initialRooms?: RoomInput[]
@@ -522,6 +525,12 @@ export function OptionForm({
         onCancel={onCancel}
         onDelete={onDelete}
         deleteName={initial?.name}
+        deleteNote={
+          onDeleteLine
+            ? 'It’s the only option. Delete the whole line, with its payments, or only the option: the line stays, to decide. This can’t be undone.'
+            : undefined
+        }
+        deleteMore={onDeleteLine ? { label: 'Delete the whole line', onDelete: onDeleteLine } : undefined}
       />
     </form>
   )

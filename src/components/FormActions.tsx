@@ -13,6 +13,7 @@ export function FormActions({
   onDelete,
   deleteName,
   deleteNote,
+  deleteMore,
 }: {
   busy: boolean
   submitLabel: string
@@ -20,17 +21,19 @@ export function FormActions({
   onDelete?: () => Promise<void>
   deleteName?: string
   deleteNote?: string
+  /** A second thing that can go instead ("Delete the whole line"): the person chooses, never the app. */
+  deleteMore?: { label: string; onDelete: () => Promise<void> }
 }) {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string>()
 
-  async function remove() {
-    if (!onDelete) return
+  async function remove(action = onDelete) {
+    if (!action) return
     setDeleting(true)
     setError(undefined)
     try {
-      await onDelete()
+      await action()
     } catch (e) {
       setDeleting(false)
       setError(explainAuthError(e as { message?: string }).message)
@@ -42,7 +45,7 @@ export function FormActions({
       <div className="confirm-delete" role="group" aria-label="Delete">
         {error && <FormMessage tone="error">{error}</FormMessage>}
         <p className="field__hint">{deleteNote ?? 'This can’t be undone.'}</p>
-        <div className="add-item__actions">
+        <div className={`add-item__actions${deleteMore ? ' add-item__actions--stack' : ''}`}>
           <button
             type="button"
             className="button button--quiet"
@@ -54,12 +57,22 @@ export function FormActions({
           <button
             type="button"
             className="button button--danger"
-            onClick={remove}
+            onClick={() => void remove()}
             disabled={deleting}
             aria-busy={deleting || undefined}
           >
-            {deleting ? 'Deleting…' : `Yes, delete ${deleteName ?? 'it'}`}
+            {deleting ? 'Deleting…' : deleteMore ? 'Delete only the option' : `Yes, delete ${deleteName ?? 'it'}`}
           </button>
+          {deleteMore && (
+            <button
+              type="button"
+              className="button button--danger"
+              onClick={() => void remove(deleteMore.onDelete)}
+              disabled={deleting}
+            >
+              {deleteMore.label}
+            </button>
+          )}
         </div>
       </div>
     )
