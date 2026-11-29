@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { forgetTrips, keep, recall } from './tripCache'
+import { forget, forgetTrips, keep, reading, recall, TRIPS } from './tripCache'
 import { useTrip } from './useTrip'
 
 const loadTrip = vi.hoisted(() => vi.fn())
@@ -67,9 +67,35 @@ describe('a trip opened a moment ago', () => {
     expect(await screen.findByText(/^error/)).toBeInTheDocument()
   })
   it('only the last few are kept, and the account leaving forgets them all', () => {
-    for (let i = 0; i < 9; i++) keep(`k${i}`, i)
-    expect([recall('k0'), recall('k8')]).toEqual([undefined, 8])
+    for (let i = 0; i < 13; i++) keep(`k${i}`, i)
+    expect([recall('k0'), recall('k12')]).toEqual([undefined, 12])
     forgetTrips()
-    expect(recall('k8')).toBeUndefined()
+    expect(recall('k12')).toBeUndefined()
+  })
+  it('left before it was read: the next page opens with it all the same', async () => {
+    let answer: (v: unknown) => void = () => {}
+    loadTrip.mockReturnValueOnce(new Promise((r) => (answer = r)))
+    const first = render(<Page id="t" />)
+    first.unmount()
+    await act(async () => answer(trip('Japan')))
+    loadTrip.mockReturnValue(new Promise(() => {}))
+    render(<Page id="t" />)
+    expect(screen.getByText('Japan')).toBeInTheDocument()
+  })
+  it('an older reading never replaces a newer one, nor comes back after it was forgotten', () => {
+    const [older, newer] = [reading('t'), reading('t')]
+    newer('new')
+    older('old')
+    expect(recall('t')).toBe('new')
+    const list = reading(TRIPS)
+    forget(TRIPS)
+    list(['deleted'])
+    expect(recall(TRIPS)).toBeUndefined()
+  })
+  it('read for an account that left meanwhile: not kept', () => {
+    const late = reading('t')
+    forgetTrips()
+    late('theirs')
+    expect(recall('t')).toBeUndefined()
   })
 })

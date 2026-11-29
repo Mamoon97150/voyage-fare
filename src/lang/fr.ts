@@ -1555,6 +1555,8 @@ export const fr: Record<string, string> = {
   'you paid {0} · your share of it is {1}': 'tu as payé {0} · ta part : {1}',
   'you paid {0}': 'tu as payé {0}',
   'Opening your notebook…': 'J’ouvre ton carnet…',
+  'One moment…': 'Un instant…',
+  'Looking for your trips…': 'Je cherche tes voyages…',
 
   // ── The same English, another meaning: text§where
   '{0} pay {1}§from us': 'Vous devez à {1}',

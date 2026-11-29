@@ -9,7 +9,7 @@ import { Loading } from '../lib/auth'
 import { getMoney, type TripDetail, type TripMoney } from '../lib/trips'
 import { tripSubtitle } from '../lib/tripText'
 import { budgetView, isSolo, type Mode } from '../lib/tripView'
-import { keep, recall } from '../lib/tripCache'
+import { reading, recall, tripKey } from '../lib/tripCache'
 import { FormMessage } from './AuthForm'
 import { Columns } from './Columns'
 import { SketchBox } from './Sketch'
@@ -19,7 +19,8 @@ import { TripNav } from './TripNav'
 import { TripWideFrame } from './trip/TripWideFrame'
 import { useWide } from '../lib/useWide'
 
-type Data = { detail: TripDetail | null; money: TripMoney | null }
+/** money: undefined while it's still being read (the notebook itself is already open). */
+type Data = { detail: TripDetail | null; money: TripMoney | null | undefined }
 
 export type MoneyPage = {
   detail: TripDetail
@@ -40,24 +41,35 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   const demo = useDemo()
   const { session } = useAuth()
   const key = `money:${demo?.base ?? ''}:${tripId}`
-  const [data, setData] = useState<Data | undefined>(() => recall<Data>(key))
+  const [data, setData] = useState<Data | undefined>(() => {
+    const before = recall<Data>(key)
+    // Coming from Trip or Compare: the notebook is open already, only the amounts are missing.
+    const detail = recall<TripDetail>(tripKey(demo?.base, tripId))
+    return before ?? (detail && { detail, money: undefined })
+  })
   const [error, setError] = useState<string>()
   const [mode, setMode] = useState<Mode>('mine')
   const viewer = useViewer(data?.detail, session?.user.id)
 
   const fetchAll = useCallback(async () => {
-    const detail = await loadTrip(demo, tripId)
-    // A share link never shows who paid what: no money side.
-    if (demo?.share) return { detail, money: detail?.shared?.money ?? null }
-    return { detail, money: detail ? await getMoney(tripId) : null }
-  }, [demo, tripId])
+    const keepTrip = reading(tripKey(demo?.base, tripId))
+    const keepPage = reading(key)
+    const trip = loadTrip(demo, tripId).then((t) => {
+      keepTrip(t ?? undefined)
+      return t
+    })
+    // Read at the same time, not one after the other. A share link never shows who paid what: no money side.
+    const [detail, money] = await Promise.all([trip, demo?.share ? null : getMoney(tripId)])
+    const d: Data = { detail, money: !detail ? null : demo?.share ? (detail.shared?.money ?? null) : money }
+    keepPage(d.detail ? d : undefined)
+    return d
+  }, [demo, tripId, key])
 
   useEffect(() => {
     let active = true
     fetchAll()
       .then((d) => {
         if (!active) return
-        keep(key, d.detail ? d : undefined)
         setData(d)
       })
       .catch((e) => active && !recall(key) && setError(explainAuthError(e).message))
@@ -68,10 +80,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
 
   const reload = () =>
     void fetchAll()
-      .then((d) => {
-        keep(key, d.detail ? d : undefined)
-        setData(d)
-      })
+      .then(setData)
       .catch((e) => setError(explainAuthError(e).message))
 
   if (error) {
@@ -84,9 +93,9 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
       </div>
     )
   }
-  if (data === undefined) return <Loading />
+  if (data === undefined) return <Loading what="notebook" />
   const { detail, money } = data
-  if (!detail || !money) {
+  if (!detail || money === null) {
     return (
       <div className="screen">
         <TripTopBar title={tr('Voyage Fare')} />
@@ -114,7 +123,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
           solo={solo}
         />
         <Columns className="cards cards--wide">
-          {children({ detail, money, viewer, mode: shownMode, solo, reload })}
+          {money ? children({ detail, money, viewer, mode: shownMode, solo, reload }) : <Loading />}
           <YourTurn detail={detail} />
         </Columns>
       </TripWideFrame>
@@ -139,7 +148,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
         solo={solo}
       />
       <div className="cards">
-        {children({ detail, money, viewer, mode: shownMode, solo, reload })}
+        {money ? children({ detail, money, viewer, mode: shownMode, solo, reload }) : <Loading />}
         <YourTurn detail={detail} />
       </div>
       <TripNav tripId={detail.trip.id} solo={solo} />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { explainAuthError } from './authForm'
 import { loadTrip, useDemo } from './demo'
-import { keep, recall } from './tripCache'
+import { reading, recall, tripKey } from './tripCache'
 import type { TripDetail } from './trips'
 
 /**
@@ -11,33 +11,33 @@ import type { TripDetail } from './trips'
  */
 export function useTrip(tripId: string) {
   const demo = useDemo()
-  const key = `trip:${demo?.base ?? ''}:${tripId}`
+  const key = tripKey(demo?.base, tripId)
   const [state, setState] = useState<{ key: string; detail: TripDetail | null | undefined }>(() => ({
     key,
     detail: recall<TripDetail>(key),
   }))
   const [loadError, setLoadError] = useState<string>()
 
-  const got = useCallback(
-    (detail: TripDetail | null) => {
-      keep(key, detail ?? undefined)
-      setState({ key, detail })
-    },
-    [key],
-  )
+  const got = useCallback((detail: TripDetail | null) => setState({ key, detail }), [key])
 
-  const load = useCallback(
-    () =>
-      loadTrip(demo, tripId)
-        .then(got)
-        .catch((e) => setLoadError(explainAuthError(e).message)),
-    [demo, tripId, got],
-  )
+  const load = useCallback(() => {
+    const keepIt = reading(key)
+    return loadTrip(demo, tripId)
+      .then((d) => {
+        keepIt(d ?? undefined)
+        got(d)
+      })
+      .catch((e) => setLoadError(explainAuthError(e).message))
+  }, [demo, tripId, key, got])
 
   useEffect(() => {
     let active = true
+    const keepIt = reading(key)
     loadTrip(demo, tripId)
-      .then((d) => active && got(d))
+      .then((d) => {
+        keepIt(d ?? undefined)
+        if (active) got(d)
+      })
       // No signal, but the trip was just on screen: it stays.
       .catch((e) => active && !recall(key) && setLoadError(explainAuthError(e).message))
     return () => {

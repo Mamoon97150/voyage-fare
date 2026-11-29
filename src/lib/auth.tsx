@@ -46,10 +46,14 @@ function tellLanguage(known: string | undefined, signedIn: boolean) {
 }
 
 /** A calm placeholder while the session is being read: never flash the wrong page. */
-export function Loading() {
+export function Loading({ what = 'page' }: { what?: 'notebook' | 'trips' | 'page' }) {
   return (
     <p className="loading" role="status">
-      {tr('Opening your notebook…')}
+      {what === 'notebook'
+        ? tr('Opening your notebook…')
+        : what === 'trips'
+          ? tr('Looking for your trips…')
+          : tr('One moment…')}
     </p>
   )
 }

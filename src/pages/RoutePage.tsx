@@ -45,7 +45,7 @@ export function RoutePage() {
       </Shell>
     )
   }
-  if (detail === undefined || !route) return <Loading />
+  if (detail === undefined || !route) return <Loading what="notebook" />
 
   const currency = detail.trip.currency
   const via = (afterPlaceId: string | null) =>

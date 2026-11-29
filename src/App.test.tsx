@@ -111,7 +111,7 @@ describe('pages that need an account', () => {
   it('never shows the page before knowing who is there', () => {
     fake.auth.getSession.mockImplementationOnce(() => new Promise(() => {}))
     open('/trips')
-    expect(screen.getByRole('status')).toHaveTextContent(/Opening/)
+    expect(screen.getByRole('status')).toHaveTextContent(/One moment/)
     expect(screen.queryByRole('heading', { name: 'Your trips' })).not.toBeInTheDocument()
   })
 

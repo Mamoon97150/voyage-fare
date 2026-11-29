@@ -1,4 +1,5 @@
 // Invitations (build 6).
+import { forget, TRIPS } from '../tripCache'
 import type { Tables } from '../database.types'
 import { supabase } from '../supabase'
 
@@ -73,6 +74,7 @@ export async function getMyWelcome(tripId: string, userId: string): Promise<{ in
 export async function leaveTrip(tripId: string): Promise<void> {
   const { error } = await supabase.rpc('leave_trip', { p_trip_id: tripId })
   if (error) throw error
+  forget(TRIPS)
 }
 
 /** The address someone opens to join: the app's own address + the secret. */

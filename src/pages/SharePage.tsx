@@ -55,7 +55,7 @@ export function SharePage() {
       <main className="share-page">
         {loadError && <FormMessage tone="error">{loadError}</FormMessage>}
         {offline && <NoConnection onRetry={() => setAttempt((n) => n + 1)} />}
-        {!loadError && !offline && trips === undefined && <Loading />}
+        {!loadError && !offline && trips === undefined && <Loading what="trips" />}
         {trips && ordered.length === 0 && (
           <SketchBox tape="mustard" className="share-sheet" seed={23}>
             <h1 className="share-sheet__title">{tr('To try')}</h1>

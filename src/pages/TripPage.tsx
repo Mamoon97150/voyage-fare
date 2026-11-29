@@ -119,7 +119,7 @@ export function TripPage() {
       </div>
     )
   }
-  if (detail === undefined) return <Loading />
+  if (detail === undefined) return <Loading what="notebook" />
   if (detail === null) {
     return (
       <div className="screen">

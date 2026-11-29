@@ -53,7 +53,7 @@ export function SharedTrip() {
       </div>
     )
   if (detail === null) return <LinkOff />
-  if (!value) return <Loading />
+  if (!value) return <Loading what="notebook" />
   return (
     <DemoContext.Provider value={value}>
       <Routes>

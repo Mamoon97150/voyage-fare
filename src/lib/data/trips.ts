@@ -1,4 +1,5 @@
 // Trips: create, list, settings, travellers.
+import { forget, TRIPS } from '../tripCache'
 import type { Tables } from '../database.types'
 import { supabase } from '../supabase'
 import { removeTripFiles } from './bookings'
@@ -62,6 +63,7 @@ export async function createTrip(trip: NewTrip): Promise<string> {
     p_target_scope: trip.targetScope,
   })
   if (error) throw error
+  forget(TRIPS)
   return data
 }
 
@@ -141,6 +143,7 @@ export async function deleteTrip(id: string): Promise<void> {
   await removeTripFiles(id).catch(() => {})
   const { error } = await supabase.from('trips').delete().eq('id', id)
   if (error) throw error
+  forget(TRIPS)
 }
 
 export async function addTraveller(tripId: string, name: string, position: number): Promise<void> {

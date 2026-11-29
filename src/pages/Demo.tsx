@@ -40,7 +40,7 @@ export function Demo() {
         <Link to="/">{tr('Back to the welcome page')}</Link>
       </div>
     )
-  if (!value) return <Loading />
+  if (!value) return <Loading what="notebook" />
   return (
     <DemoContext.Provider value={value}>
       <Routes>

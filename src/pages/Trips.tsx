@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { HomeNav } from '../components/HomeNav'
 import { useWide } from '../lib/useWide'
+import { reading, recall, TRIPS } from '../lib/tripCache'
 import { FormMessage } from '../components/AuthForm'
 import { HandBar } from '../components/HandBar'
 import { InstallCard, NoConnection } from '../components/PhoneApp'
@@ -38,7 +39,7 @@ import { formatDates, plural } from '../lib/tripText'
  */
 export function Trips() {
   const { session } = useAuth()
-  const [trips, setTrips] = useState<TripCard[]>()
+  const [trips, setTrips] = useState<TripCard[] | undefined>(() => recall<TripCard[]>(TRIPS))
   // On a computer: every way to start and a peek at Someday, in a column on the right (desktop-v6).
   const wide = useWide()
   const [error, setError] = useState<string>()
@@ -47,8 +48,10 @@ export function Trips() {
 
   useEffect(() => {
     let active = true
+    const keepIt = reading(TRIPS)
     listTrips()
       .then((t) => {
+        keepIt(t)
         if (!active) return
         setTrips(t)
         setError(undefined)
@@ -58,7 +61,8 @@ export function Trips() {
         if (!active) return
         // Opened with no connection: "No connection" and Try again, not an error message.
         if (!navigator.onLine) setOffline(true)
-        else setError(explainAuthError(e).message)
+        // Seen a moment ago: the shelf stays, a hiccup behind it isn't worth an error.
+        else if (!recall(TRIPS)) setError(explainAuthError(e).message)
       })
     return () => {
       active = false
@@ -88,7 +92,7 @@ export function Trips() {
           {trips && trips.length > 0 && <NeedsYou needs={needsYou(trips, today)} />}
           {error && <FormMessage tone="error">{error}</FormMessage>}
           {offline && trips === undefined && <NoConnection onRetry={() => setAttempt((n) => n + 1)} />}
-          {!error && !offline && trips === undefined && <Loading />}
+          {!error && !offline && trips === undefined && <Loading what="trips" />}
           {trips?.length === 0 && (
             <SketchBox tape="green" className="empty">
               <Sketch name="no-trips" width={240} />
