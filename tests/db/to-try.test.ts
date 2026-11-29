@@ -93,6 +93,17 @@ describe('the pool', () => {
     await expect(db.query(`update items set verdict = 'meh' where id = $1`, [id])).rejects.toThrow()
   })
 
+  it('an activity can be changed too', async () => {
+    const { id } = await one<{ id: string }>(db, `select add_to_try($1, 'Boat', null, null, 30, 'activity') as id`, [
+      ids.porto,
+    ])
+    await db.query('select update_to_try($1, $2, $3, null, $4, 40)', [id, ids.porto, 'Sunset boat', 'book early'])
+    expect(await one(db, 'select name, note from items where id = $1', [id])).toEqual({
+      name: 'Sunset boat',
+      note: 'book early',
+    })
+  })
+
   it('change it: name, place, note, price (still not counting)', async () => {
     const before = await total()
     const id = await add('Taberna')

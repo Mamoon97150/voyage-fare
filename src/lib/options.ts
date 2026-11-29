@@ -144,7 +144,7 @@ export function optionLines(
 
 // ── Compare's pages: a tab per category, a page per journey or place ─────────
 
-export type Tab = 'travel' | 'stay' | 'around' | 'activities' | 'food'
+export type Tab = 'travel' | 'stay' | 'around' | 'activities' | 'food' | 'days'
 
 export const TABS: { key: Tab; label: string; kinds: ItemKind[] }[] = [
   { key: 'travel', label: 'Travel', kinds: ['transport'] },
@@ -153,6 +153,16 @@ export const TABS: { key: Tab; label: string; kinds: ItemKind[] }[] = [
   { key: 'activities', label: 'Activities', kinds: ['activity'] },
   { key: 'food', label: 'Food', kinds: ['restaurant'] },
 ]
+
+/** Days (28 Nov) takes the place of Activities and Food, once the database has moments. */
+export const tabsFor = (detail: Pick<TripDetail, 'moments'>) =>
+  detail.moments ? [...TABS.filter((t) => t.key !== 'activities' && t.key !== 'food'), DAYS] : TABS
+const DAYS: (typeof TABS)[number] = { key: 'days', label: 'Days', kinds: ['activity', 'restaurant'] }
+/** The tab asked for; an old link to Activities or Food lands on Days. */
+export function tabOr(detail: Pick<TripDetail, 'moments'>, key: string | null): Tab {
+  const asked = detail.moments && (key === 'activities' || key === 'food') ? 'days' : key
+  return tabsFor(detail).find((t) => t.key === asked)?.key ?? 'travel'
+}
 
 export type Subject = {
   key: string
@@ -178,7 +188,9 @@ const tabOf = (item: Item): Tab | null => {
  * The other tabs: one page per place, then the whole trip when it has something.
  */
 export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
-  const items = detail.items.filter((i) => tabOf(i) === tab)
+  const items = detail.items.filter((i) =>
+    tab === 'days' ? i.kind === 'activity' || i.kind === 'restaurant' : tabOf(i) === tab,
+  )
   if (tab === 'travel') {
     const ordered = [null, ...detail.places.map((p) => p.id)].flatMap((gap) =>
       legsAfter(detail, gap)
@@ -221,6 +233,20 @@ export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
 
 /** A tab gets a mustard dot when something in it is still to decide: an item with no chosen option. */
 export function tabToDecide(detail: TripDetail, tab: Tab): boolean {
+  if (tab === 'days') {
+    // Several options and none chosen, or a moment with nothing picked.
+    const open = detail.items.some(
+      (i) =>
+        i.status !== 'dropped' &&
+        (i.kind === 'activity' || i.kind === 'restaurant') &&
+        (i.day_number !== null || !i.moment_id) &&
+        optionCount(detail, i) >= 2 &&
+        !detail.options.some((o) => o.item_id === i.id && o.is_chosen),
+    )
+    const empty = (m: { id: string }) =>
+      !detail.items.some((i) => i.moment_id === m.id && i.day_number !== null && i.status !== 'dropped')
+    return open || (detail.moments ?? []).some(empty)
+  }
   return detail.items.some(
     (i) => i.status !== 'dropped' && tabOf(i) === tab && !detail.options.some((o) => o.item_id === i.id && o.is_chosen),
   )
@@ -231,10 +257,11 @@ export const optionCount = (detail: Pick<TripDetail, 'options'>, item: Item) =>
 
 /** Where an item lives on Compare: its tab and its page (for "Open in Compare" links). */
 export function compareLink(detail: TripDetail, item: Item): string | null {
-  const tab = tabOf(item)
-  if (!tab) return null
+  const own = tabOf(item)
+  if (!own) return null
+  const tab = detail.moments && (own === 'activities' || own === 'food') ? 'days' : own
   const page = subjectsFor(detail, tab).find((s) => s.items.some((i) => i.id === item.id))
-  return `${tripBase(detail.trip)}/compare?tab=${tab}${page ? `&page=${page.key}` : ''}`
+  return `${tripBase(detail.trip)}/compare?tab=${tab}${page ? `&page=${page.key}` : ''}${tab === 'days' && item.day_number ? `&day=${item.day_number}` : ''}`
 }
 
 /** A stay option's rooms (SR-4), in order, with who sleeps in each. None: one price, split equally. */

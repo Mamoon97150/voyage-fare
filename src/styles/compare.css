@@ -547,3 +547,159 @@
 .screen__top:has(.screen__heading) .avatars {
   margin-top: 0.3rem;
 }
+
+/* Days (28 Nov): squares pick several, circles pick one. */
+.days-chips {
+  padding-bottom: var(--space-2);
+}
+
+.moment__hint {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pick + .pick {
+  border-top: 1px solid var(--line);
+}
+
+.pick__line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pick__line--waiting {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.pick__box {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.6rem;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.pick__mark {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.6px solid var(--ink-soft);
+  border-radius: var(--radius-xs);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pick__mark--one {
+  border-radius: var(--radius-round);
+}
+
+.pick--on .pick__mark {
+  border-color: var(--pen);
+  background: var(--pen);
+  color: var(--paper-raised);
+}
+
+.pick--on .pick__mark--one {
+  background: radial-gradient(circle, var(--pen) 45%, transparent 50%);
+}
+
+.pick__name {
+  min-height: 2.75rem;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.pick__name small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.pick--on .pick__name > span {
+  font-weight: 600;
+}
+
+.pick__price {
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.pick__more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3) var(--space-3);
+}
+
+.pick__more > * {
+  max-width: 100%;
+}
+
+.pick__more > .compare-item,
+.pick__more > .to-try-form,
+.pick__more > .confirm-delete,
+.pick__put {
+  width: 100%;
+}
+
+.pick__put {
+  padding-bottom: var(--space-2);
+}
+
+/* On a computer the days stand side by side, what has no day on the right. */
+.days-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.days-wide__days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(17rem, 1fr);
+  gap: var(--space-6);
+  overflow-x: auto;
+  padding-bottom: var(--space-3);
+}
+
+.days-wide__title {
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-1);
+}
+
+.pick__name > span {
+  display: block;
+  padding-left: 1.25rem;
+  text-indent: -1.25rem;
+}
+
+.pick__name small {
+  padding-left: 1.25rem;
+}
+
+.moment__hint {
+  flex: none;
+}

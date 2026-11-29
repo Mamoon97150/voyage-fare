@@ -14,7 +14,7 @@ import { PlacesWeLoved, ToTryForm, ToTryList } from '../components/trip/ToTry'
 import { DayPrompts, WhereWeSleep } from '../components/trip/PlacePrompts'
 import { DayMoments } from '../components/trip/DayMoments'
 import { WhatWeDo, WhereWeEat } from '../components/trip/QuickAdd'
-import { momentDays, momentsOn } from '../lib/moments'
+import { daySections, momentDays, momentsOn } from '../lib/moments'
 import { DayMap } from '../components/trip/DayMap'
 import { dayMap, kmText } from '../lib/dayMap'
 import { PlaceForm } from '../components/trip/PlaceForm'
@@ -312,9 +312,11 @@ export function TripPage() {
                           ? undefined
                           : (view.stops.find((s) => s.item.id === it.id)?.n ??
                             (view.unplaced.includes(it) ? ('?' as const) : undefined))
-                      const dayMoments = group.day !== undefined ? momentsOn(detail, place.id, group.day) : []
-                      const inMoment = new Set(dayMoments.flatMap((m) => m.picked.map((it) => it.id)))
-                      const loose = group.items.filter((it) => !inMoment.has(it.id))
+                      // A day without moments stays a plain list, as before.
+                      const sections =
+                        group.day !== undefined && momentsOn(detail, place.id, group.day).length > 0
+                          ? daySections(detail, place.id, group.day, group.items)
+                          : null
                       const row = (it: (typeof group.items)[number]) => (
                         <ItemRow
                           key={it.id}
@@ -364,17 +366,18 @@ export function TripPage() {
                             <ToTryList detail={detail} items={group.items} onChanged={reload} />
                           ) : (
                             <>
-                              {dayMoments.length > 0 && (
+                              {sections ? (
                                 <DayMoments
                                   detail={detail}
-                                  moments={dayMoments}
+                                  sections={sections}
                                   days={ownDays}
                                   readOnly={readOnly}
                                   row={row}
                                   onChanged={reload}
                                 />
+                              ) : (
+                                <ul className="item-list">{group.items.map(row)}</ul>
                               )}
-                              <ul className="item-list">{loose.map(row)}</ul>
                             </>
                           )}
                           {group.day !== undefined &&

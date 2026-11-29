@@ -3,6 +3,7 @@ import { DemoStrip, YourTurn, demoShare } from '../components/DemoParts'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
+import { DaysPage } from '../components/compare/DaysPage'
 import { FolderTabs } from '../components/compare/FolderTabs'
 import { OptionCard } from '../components/compare/OptionCard'
 import { OptionForm } from '../components/compare/OptionForm'
@@ -20,7 +21,17 @@ import { Loading } from '../lib/auth'
 import { useTrip } from '../lib/useTrip'
 import { formatMoney, formatWhole } from '../lib/money'
 import { useAuth } from '../lib/authContext'
-import { optionLines, roomsOf, subjectsFor, TABS, tabToDecide, type Sort, type Subject, type Tab } from '../lib/options'
+import {
+  optionLines,
+  roomsOf,
+  subjectsFor,
+  tabOr,
+  tabsFor,
+  tabToDecide,
+  type Sort,
+  type Subject,
+  type Tab,
+} from '../lib/options'
 import { tripSubtitle } from '../lib/tripText'
 import {
   addItemWithOption,
@@ -42,6 +53,7 @@ const EMPTY: Record<Tab, { kind: ItemKind; add: string; none: (where: string) =>
   travel: { kind: 'transport', add: '', none: () => '' },
   stay: { kind: 'housing', add: 'Add a place to stay', none: (w) => `No place to stay yet in ${w}` },
   around: { kind: 'car_rental', add: 'Add a way to get around', none: (w) => `Nothing to get around ${w} yet` },
+  days: { kind: 'activity', add: 'Add an activity', none: (w) => `Nothing to do yet in ${w}` },
   activities: { kind: 'activity', add: 'Add an activity', none: (w) => `No activities yet in ${w}` },
   food: { kind: 'restaurant', add: 'Add a place to eat', none: (w) => `No places to eat yet in ${w}` },
 }
@@ -83,7 +95,7 @@ export function Compare() {
     )
   }
 
-  const tab = (TABS.find((t) => t.key === params.get('tab'))?.key ?? 'travel') as Tab
+  const tab = tabOr(detail, params.get('tab'))
   const subjects = subjectsFor(detail, tab)
   const index = Math.max(
     0,
@@ -111,7 +123,7 @@ export function Compare() {
         solo={solo}
       />
 
-      <FolderTabs tab={tab} todo={(t) => tabToDecide(detail, t)} onTab={(t) => go({ tab: t })} />
+      <FolderTabs tabs={tabsFor(detail)} tab={tab} todo={(t) => tabToDecide(detail, t)} onTab={(t) => go({ tab: t })} />
 
       {subject ? (
         <div className="compare-page">
@@ -147,7 +159,28 @@ export function Compare() {
                 <span />
               )}
             </header>
-            {subject.items.length === 0 ? (
+            {tab === 'days' && subject.place ? (
+              <DaysPage
+                key={subject.place.id}
+                detail={detail}
+                place={subject.place}
+                startDay={Number(params.get('day')) || null}
+                wide={wide}
+                decision={(item) => (
+                  <ItemOptions
+                    key={item.id}
+                    detail={detail}
+                    item={item}
+                    subject={subject}
+                    showName={false}
+                    viewer={viewer}
+                    mode={shownMode}
+                    onChanged={() => void load()}
+                  />
+                )}
+                onChanged={() => void load()}
+              />
+            ) : subject.items.length === 0 ? (
               <EmptyPage detail={detail} tab={tab} subject={subject} onChanged={() => void load()} />
             ) : (
               subject.items.map((item) => (

@@ -18,7 +18,7 @@ type Props = {
   onAdded: () => void
   onCancel: () => void
   /** "Price, time and more": the full form, with the name already typed. */
-  onMore: (name: string) => void
+  onMore?: (name: string) => void
 }
 
 const pinned = (at: CityValue) => at.latitude !== null || Boolean(at.googleId)
@@ -176,7 +176,7 @@ export function WhatWeDo({ detail, place, day, onAdded, onCancel, onMore }: Prop
           onPick={setInto}
         />
       )}
-      {!moment && (
+      {!moment && onMore && (
         <button type="button" className="link-button" onClick={() => onMore(at.name)}>
           Price, time and more
         </button>
@@ -255,9 +255,11 @@ export function WhereWeEat({ detail, place, day, onAdded, onCancel, onMore }: Pr
             I don’t know yet: just add the meal
           </button>
         )}
-        <button type="button" className="link-button" onClick={() => onMore(at.name)}>
-          Price, time and more
-        </button>
+        {onMore && (
+          <button type="button" className="link-button" onClick={() => onMore(at.name)}>
+            Price, time and more
+          </button>
+        )}
       </div>
       <FormActions
         busy={busy}

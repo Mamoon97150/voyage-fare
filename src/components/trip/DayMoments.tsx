@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { tripBase } from '../../lib/demo'
-import type { DayMoment } from '../../lib/moments'
+import type { DaySection } from '../../lib/moments'
 import { dayLabel } from '../../lib/tripView'
 import { plural } from '../../lib/tripText'
 import { deleteMoment, updateMoment, type Item, type Moment, type TripDetail } from '../../lib/trips'
@@ -15,14 +15,14 @@ import { FormActions } from '../FormActions'
  */
 export function DayMoments({
   detail,
-  moments,
+  sections,
   days,
   readOnly,
   row,
   onChanged,
 }: {
   detail: TripDetail
-  moments: DayMoment[]
+  sections: DaySection[]
   /** The place's own days, to move a moment. */
   days: number[]
   readOnly: boolean
@@ -32,8 +32,18 @@ export function DayMoments({
   const [editing, setEditing] = useState<string | null>(null)
   return (
     <>
-      {moments.map(({ moment, picked, ideas }) => {
-        const to = `${tripBase(detail.trip)}/compare?tab=activities&page=${moment.place_id}`
+      {sections.map((section) => {
+        if (section.kind === 'lines')
+          return (
+            <section key={section.key} className="moment" aria-label={section.title}>
+              <header className="moment__head">
+                <h3 className="moment__name">{section.title}</h3>
+              </header>
+              <ul className="item-list">{section.items.map(row)}</ul>
+            </section>
+          )
+        const { moment, picked, ideas } = section.at
+        const to = `${tripBase(detail.trip)}/compare?tab=days&page=${moment.place_id}&day=${moment.day_number}`
         return (
           <section key={moment.id} className="moment" aria-label={moment.name}>
             <header className="moment__head">

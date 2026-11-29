@@ -79,3 +79,9 @@ export async function setItemPlace(
     .eq('id', id)
   if (error) throw error
 }
+
+/** Off its day: back to being an idea. Refused for what's booked, paid or in a package. */
+export async function unpickItem(itemId: string): Promise<void> {
+  const { error } = await supabase.rpc('unpick_item', { p_item_id: itemId })
+  if (error) throw error
+}

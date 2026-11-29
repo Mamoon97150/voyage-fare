@@ -498,6 +498,7 @@ a {
   background: var(--cat-stay);
 }
 
+.cat-dot--days,
 .cat-dot--activities {
   background: var(--cat-activity);
 }

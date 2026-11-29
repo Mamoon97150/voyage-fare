@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { cartagena, click, data, detail, open, type } from '../test/app'
 import { groupPlaceItems } from '../lib/tripView'
 import { inFoodBudget, isToTry } from '../lib/toTry'
-import { momentsOn } from '../lib/moments'
+import { daySections, momentsOn } from '../lib/moments'
+import { tabToDecide } from '../lib/options'
 
 vi.mock('../lib/supabase', async () => (await import('../test/fakes')).supabaseModule)
 vi.mock('../lib/trips', async () => (await import('../test/fakes')).tripsModule)
@@ -87,6 +88,8 @@ describe('a day on the trip page', () => {
     expect(evening.getByRole('link')).toHaveTextContent('see 1 idea')
     // One activity alone: a plain line, once, outside the moments. Ideas aren't on the page.
     expect(screen.getAllByRole('button', { name: 'Change Museum' })).toHaveLength(1)
+    const any = within(screen.getByRole('region', { name: 'Anytime' }))
+    expect(any.getByRole('button', { name: 'Change Museum' })).toBeInTheDocument()
     expect(screen.queryByText('Palacio')).toBeNull()
     expect(screen.queryByText('no day yet')).toBeNull()
   })
@@ -233,6 +236,142 @@ describe('Where we eat', () => {
   })
 })
 
+describe('Compare’s Days', () => {
+  const opt = (id: string, item_id: string, name: string, amount: number | null, is_chosen = false) => ({
+    id,
+    item_id,
+    name,
+    amount,
+    rate: 1,
+    currency: 'EUR',
+    is_chosen,
+    is_favourite: false,
+    position: 1,
+    note: null,
+    details: {},
+  })
+  const onCompare = async (d: object = day2(), url = '/trips/t1/compare?tab=days&page=p1&day=2') => {
+    data.getTrip.mockResolvedValue(d)
+    open(url)
+    await screen.findByRole('tab', { name: /Days/ })
+  }
+
+  it('one tab instead of two; old links land on it; without moments, the old tabs', async () => {
+    await onCompare(day2(), '/trips/t1/compare?tab=food&page=p1&day=2')
+    expect(screen.getByRole('tab', { name: /Days/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByRole('tab', { name: /Activities|Food/ })).toBeNull()
+  })
+
+  it('a database without moments keeps Activities and Food', async () => {
+    data.getTrip.mockResolvedValue(detail({ places: [cartagena], items: [line('alone', 'Museum')] }))
+    open('/trips/t1/compare?tab=activities&page=p1')
+    expect(await screen.findByRole('tab', { name: /Activities/ })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Days/ })).toBeNull()
+  })
+
+  it('squares: several; a tick picks, a second takes it off', async () => {
+    await onCompare(day2({ options: [opt('o1', 'fort', 'Castillo', 10, true), opt('o2', 'pal', 'Palacio', 8)] }))
+    const morning = within(screen.getByRole('region', { name: 'Morning in Cartagena' }))
+    expect(morning.getByText('pick several')).toBeInTheDocument()
+    expect(morning.getByText('8 €')).toBeInTheDocument()
+    fireEvent.click(morning.getByRole('checkbox', { name: 'Pick Palacio' }))
+    await waitFor(() => expect(data.pickInMoment).toHaveBeenCalledWith('pal', true))
+    expect(morning.getByRole('checkbox', { name: 'Pick Castillo' })).toBeChecked()
+    fireEvent.click(morning.getByRole('checkbox', { name: 'Pick Castillo' }))
+    await waitFor(() => expect(data.pickInMoment).toHaveBeenCalledWith('fort', false))
+  })
+
+  it('circles for a meal; a refusal is said, on that line', async () => {
+    data.pickInMoment.mockRejectedValue({
+      code: 'P0001',
+      message: 'La Cevichería is booked: change it on the trip page first.',
+    })
+    await onCompare()
+    const lunch = within(screen.getByRole('region', { name: 'Lunch' }))
+    fireEvent.click(lunch.getByRole('radio', { name: 'Pick La Cevichería' }))
+    expect(await lunch.findByText(/La Cevichería is booked/)).toBeInTheDocument()
+  })
+
+  it('on the day with no moment: Anytime; off the day goes through the safe way', async () => {
+    await onCompare()
+    const any = within(screen.getByRole('region', { name: 'Anytime' }))
+    fireEvent.click(any.getByRole('checkbox', { name: 'Pick Museum' }))
+    await waitFor(() => expect(data.unpickItem).toHaveBeenCalledWith('alone'))
+    expect(data.pickInMoment).not.toHaveBeenCalled()
+  })
+
+  it('add an idea: not picked, its price with it', async () => {
+    data.addToMoment.mockResolvedValue('new')
+    await onCompare()
+    const evening = within(screen.getByRole('region', { name: 'Evening in Cartagena' }))
+    fireEvent.click(evening.getByRole('button', { name: 'Add an idea' }))
+    type('Name', 'Sunset boat')
+    type(/Price for everyone/, '30')
+    click('Add')
+    await waitFor(() =>
+      expect(data.addToMoment).toHaveBeenCalledWith({
+        momentId: 'eve',
+        kind: 'activity',
+        name: 'Sunset boat',
+        amount: 30,
+        pick: false,
+      }),
+    )
+  })
+
+  it('a wrong price or no name: said, nothing saved', async () => {
+    await onCompare()
+    fireEvent.click(within(screen.getByRole('region', { name: 'Lunch' })).getByRole('button', { name: 'Add a place' }))
+    type(/Price for everyone/, 'abc')
+    click('Add')
+    expect(await screen.findByText('Give it a name.')).toBeInTheDocument()
+    expect(screen.getByText('Enter an amount, like 30.')).toBeInTheDocument()
+    expect(data.addToMoment).not.toHaveBeenCalled()
+  })
+
+  it('put it on another moment, a day by itself, or no day; an activity isn’t offered meals', async () => {
+    await onCompare()
+    click('Details of Palacio')
+    const put = screen.getByLabelText('Put Palacio on')
+    expect(within(put).queryByRole('option', { name: /Lunch/ })).toBeNull()
+    fireEvent.change(put, { target: { value: 'eve' } })
+    await waitFor(() => expect(data.putInMoment).toHaveBeenCalledWith('pal', 'eve'))
+    fireEvent.change(put, { target: { value: 'day:3' } })
+    await waitFor(() => expect(data.setRestaurantDay).toHaveBeenCalledWith('pal', 3))
+    expect(data.putInMoment).toHaveBeenCalledWith('pal', null)
+  })
+
+  it('No day yet: the ideas waiting, and Put on', async () => {
+    await onCompare(day2({ items: [line('isl', 'Rosario islands', { day_number: null })] }))
+    fireEvent.click(screen.getByRole('radio', { name: 'No day yet' }))
+    fireEvent.change(await screen.findByLabelText('Put Rosario islands on'), { target: { value: 'mor' } })
+    await waitFor(() => expect(data.putInMoment).toHaveBeenCalledWith('isl', 'mor'))
+  })
+
+  it('several providers: which one, and the others a tap away', async () => {
+    await onCompare(day2({ options: [opt('a', 'fort', 'Provider A', 45), opt('b', 'fort', 'Provider B', 38, true)] }))
+    expect(screen.getByText('with Provider B')).toBeInTheDocument()
+    click('Details of Castillo')
+    expect(await screen.findByRole('button', { name: /^Change Provider A/ })).toBeInTheDocument()
+  })
+
+  it('the demo: everything shows, nothing can be changed', async () => {
+    const d = day2()
+    await onCompare({ ...d, trip: { ...d.trip, is_demo: true } })
+    expect(screen.getByRole('checkbox', { name: 'Pick Palacio' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Add an idea' })).toBeNull()
+    click('Details of Palacio')
+    expect(screen.queryByLabelText('Put Palacio on')).toBeNull()
+  })
+
+  it('what we do, from Compare too', async () => {
+    await onCompare()
+    click('What we do on day 2')
+    expect(screen.getByLabelText('A place, or your own words')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Price, time and more' })).toBeNull()
+  })
+})
+
 describe('the rules around it', () => {
   const d = day2()
   it('an idea in a moment isn’t in To try, nor in the ideas', () => {
@@ -247,6 +386,22 @@ describe('the rules around it', () => {
     const opt = (amount: number | null) => [{ item_id: 'cev', is_chosen: true, amount }]
     expect(inFoodBudget({ ...est, options: opt(null) } as never, item)).toBe(true)
     expect(inFoodBudget({ ...est, options: opt(20) } as never, item)).toBe(false)
+  })
+  it('an old dinner line goes at dinner, the rest to Anytime at the end', () => {
+    const old = { ...d, items: [...d.items, line('din', 'Celele', { kind: 'restaurant', meal: 'dinner' })] }
+    const lines = old.items.filter((i) => (i as { day_number: number }).day_number === 2)
+    expect(daySections(old as never, 'p1', 2, lines as never).map((x) => x.title)).toEqual([
+      'Morning in Cartagena',
+      'Lunch',
+      'Evening in Cartagena',
+      'Dinner',
+      'Anytime',
+    ])
+  })
+  it('a dot on Days: a moment with nothing picked; not when all is picked', () => {
+    expect(tabToDecide(d as never, 'days')).toBe(true)
+    const done = { ...d, moments: [moment('mor', 'Morning')] }
+    expect(tabToDecide(done as never, 'days')).toBe(false)
   })
   it('another day’s moments stay there', () => {
     expect(momentsOn(d as never, 'p1', 3)).toEqual([])

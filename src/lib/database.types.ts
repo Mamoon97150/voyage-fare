@@ -1930,6 +1930,7 @@ export type Database = {
         }
         Returns: string
       }
+      unpick_item: { Args: { p_item_id: string }; Returns: undefined }
       keep_line_as_option: { Args: { p_item_id: string }; Returns: undefined }
       pick_in_moment: { Args: { p_item_id: string; p_picked: boolean }; Returns: undefined }
       put_in_moment: { Args: { p_item_id: string; p_moment_id: string; p_pick?: boolean }; Returns: undefined }

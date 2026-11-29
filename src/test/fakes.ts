@@ -110,6 +110,7 @@ export const data = {
   updateMoment: vi.fn(),
   deleteMoment: vi.fn(),
   setItemPlace: vi.fn(),
+  unpickItem: vi.fn(),
 }
 
 export const supabaseModule = {
@@ -234,5 +235,6 @@ export const tripsModule = {
   updateMoment: data.updateMoment,
   deleteMoment: data.deleteMoment,
   setItemPlace: data.setItemPlace,
+  unpickItem: data.unpickItem,
   joinLink: (token: string) => `https://voyagefare.test/join/${token}`,
 }

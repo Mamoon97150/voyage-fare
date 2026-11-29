@@ -1,15 +1,25 @@
 import { useHandDrawn } from '../../lib/useHandDrawn'
-import { TABS, type Tab } from '../../lib/options'
+import { type TABS, type Tab } from '../../lib/options'
 
 /**
  * The notebook's folder tabs (Compare v4, 13 Nov), drawn with the same pen as the sheets and
  * sitting on the page: the open one is the sheet's paper, the others are behind it.
  * A mustard dot = something in it is still to decide.
  */
-export function FolderTabs({ tab, todo, onTab }: { tab: Tab; todo: (t: Tab) => boolean; onTab: (t: Tab) => void }) {
+export function FolderTabs({
+  tabs,
+  tab,
+  todo,
+  onTab,
+}: {
+  tabs: typeof TABS
+  tab: Tab
+  todo: (t: Tab) => boolean
+  onTab: (t: Tab) => void
+}) {
   return (
     <div className="folder-tabs" role="tablist" aria-label="Categories">
-      {TABS.map((t) => (
+      {tabs.map((t) => (
         <FolderTab
           key={t.key}
           cat={t.key}
