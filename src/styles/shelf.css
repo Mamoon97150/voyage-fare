@@ -334,10 +334,10 @@
   align-items: center;
 }
 
-/* The countdown and who's coming sit with the words, beside the picture: no empty row above it. */
+/* The countdown and who's coming sit with the words, at both ends of their line, beside the picture:
+   no empty row above it. */
 .big-trip__head:has(.trip-picture) .big-trip__kicker {
   flex-wrap: wrap;
-  justify-content: flex-start;
   gap: var(--space-1) var(--space-3);
 }
 
