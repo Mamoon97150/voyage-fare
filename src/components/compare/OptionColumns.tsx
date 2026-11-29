@@ -43,7 +43,7 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
       },
       {
         label: 'Where',
-        cell: (l) => l.option.location_name ?? l.details.location ?? <span className="cols__none">—</span>,
+        cell: (l) => l.details.location ?? <span className="cols__none">—</span>,
       },
       { label: 'Type', cell: (l) => l.details.type ?? <span className="cols__none">—</span> },
       {
@@ -80,6 +80,8 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
       { label: 'Bag', cell: (l) => yesNo(l.details.bag, 'Checked bag', 'No') },
       { label: 'Refundable', cell: (l) => yesNo(l.details.refundable, 'Yes', 'No') },
     ]
+  // The name is the place (28 Nov): nothing to repeat.
+  if (item.kind === 'activity' || item.kind === 'restaurant') return []
   return [{ label: 'Where', cell: (l) => l.option.location_name ?? <span className="cols__none">—</span> }]
 }
 

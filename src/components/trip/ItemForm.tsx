@@ -10,6 +10,7 @@ import {
   NO_DETAILS,
   rentalDays,
   totalOf,
+  whereText,
   type ItemDetails,
   type LocalMode,
 } from '../../lib/itemDetails'
@@ -305,6 +306,9 @@ export function ItemForm({
   const typed = price.trim() ? parseAmount(price) : null
   const whole = typed === null ? null : pricedEach ? totalOf(typed, people) : typed
   const nameOptional = around || rental
+  // Name and place in one (28 Nov), except getting around, and a line still being decided (its options are pinned).
+  const deciding = options !== undefined || (nameLabel !== undefined && nameLabel !== 'Name')
+  const oneField = asked.where && !around && !deciding
   const label = nameLabel ?? (rental ? 'Company' : 'Name')
   const useDayChips = restaurant && placeDays.length > 0
 
@@ -327,7 +331,17 @@ export function ItemForm({
       price_per_person: pricedEach,
       deposit: held,
       meal: start === null ? null : d.meal,
-      location_name: where.name,
+      location_name: around
+        ? where.name
+        : deciding
+          ? startDetails.location_name
+          : whereText(name, where, {
+              name: initial?.name ?? '',
+              where: startDetails.location_name ?? null,
+              latitude: startDetails.latitude ?? null,
+              longitude: startDetails.longitude ?? null,
+              googleId: startDetails.google_place_id ?? null,
+            }),
       latitude: where.latitude,
       longitude: where.longitude,
       google_place_id: where.googleId ?? null,
@@ -423,26 +437,34 @@ export function ItemForm({
       )}
 
       {!around && (
-        <div className={`field${errors.name ? ' field--error' : ''}`}>
-          <label htmlFor={`${id}-name`} className="field__label">
-            {label} {nameOptional && <span className="field__optional">(optional)</span>}
-          </label>
-          <input
-            id={`${id}-name`}
-            className="field__input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={PLACEHOLDERS[kind] ?? 'Rosario islands'}
-            autoFocus
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? `${id}-name-error` : undefined}
-          />
-          {errors.name && (
-            <p id={`${id}-name-error`} className="field__error">
-              {errors.name}
-            </p>
-          )}
-        </div>
+        <CityField
+          id={`${id}-name`}
+          label={
+            <>
+              {label} {nameOptional && <span className="field__optional">(optional)</span>}
+            </>
+          }
+          value={{ ...where, name }}
+          onChange={(v) => {
+            setName(v.name)
+            if (oneField) setWhere((w) => ({ ...v, name: w.name }))
+          }}
+          placeholder={PLACEHOLDERS[kind] ?? 'Rosario islands'}
+          error={errors.name}
+          autoFocus
+          plain={!oneField}
+          naming
+          search={(q, signal) => searchSpots(q, near, signal)}
+          known={(q) => rememberedSpots(q, near)}
+          google={{ near }}
+          readLinks
+          looking="looking for it nearby…"
+          hint={
+            oneField && where.latitude === null
+              ? 'To pin it: pick it from the list, or paste a Google Maps link.'
+              : undefined
+          }
+        />
       )}
 
       {around && (
@@ -606,7 +628,7 @@ export function ItemForm({
         </div>
       )}
 
-      {asked.where && (
+      {asked.where && around && (
         <CityField
           id={`${id}-where`}
           label="Where (optional)"

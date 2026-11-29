@@ -115,7 +115,7 @@ export function detailsOf(item: Item): ItemDetails {
 
 /** A place's position, for searching its spots first. */
 export const nearOf = (place: { latitude: number | null; longitude: number | null } | null | undefined) =>
-  place && place.latitude !== null && place.longitude !== null
+  place && place.latitude != null && place.longitude != null
     ? { latitude: place.latitude, longitude: place.longitude }
     : null
 
@@ -192,3 +192,19 @@ export function mealsLeft(items: Item[], placeId: string, day: number): Meal[] {
 /** A place with nights and nowhere to sleep yet shows a dashed "Where we sleep". */
 export const needsStay = (items: Item[], placeId: string, nights: number) =>
   nights > 0 && !items.some((i) => i.place_id === placeId && i.kind === 'housing' && i.status !== 'dropped')
+
+type At = { name: string; latitude: number | null; longitude: number | null; googleId?: string | null }
+
+/**
+ * The Where text to save when the name and the place are one field (28 Nov). A pin carries the name;
+ * a Where written before, different from the name, is kept as long as its pin isn't changed.
+ */
+export function whereText(name: string, at: At, saved: { name: string; where: string | null } & Omit<At, 'name'>) {
+  const pinned = at.latitude !== null || Boolean(at.googleId)
+  const same =
+    at.latitude === saved.latitude &&
+    at.longitude === saved.longitude &&
+    (at.googleId ?? null) === (saved.googleId ?? null)
+  if (same && saved.where && (!pinned || saved.where !== saved.name)) return saved.where
+  return pinned ? name.trim() : ''
+}

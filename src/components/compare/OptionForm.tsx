@@ -9,6 +9,7 @@ import { FormActions } from '../FormActions'
 import { CurrencyPicker, RateField } from '../RateField'
 import { roomsTotal, type RoomDraft } from '../../lib/rooms'
 import { RoomsEditor } from './RoomsEditor'
+import { whereText } from '../../lib/itemDetails'
 import { useSaving } from '../../lib/useSaving'
 import { CityField } from '../CityField'
 import { rememberedSpots, searchSpots, type CityValue } from '../../lib/places'
@@ -56,6 +57,8 @@ export function OptionForm({
   const d0: OptionDetails = initial ? detailsOf(initial) : {}
   const journey = kind === 'transport'
   const stay = kind === 'housing'
+  // Name and place in one (28 Nov).
+  const oneField = stay || kind === 'activity' || kind === 'restaurant'
   const [name, setName] = useState(initial?.name ?? '')
   const [two, setTwo] = useState(Boolean(d0.prices))
   const [price, setPrice] = useState(
@@ -110,6 +113,19 @@ export function OptionForm({
       return a !== null && b !== null ? a + b : null
     }
     return parseAmount(price)
+  }
+
+  function placeToSave() {
+    const where = oneField
+      ? whereText(name, place, {
+          name: initial?.name ?? '',
+          where: initial?.location_name ?? null,
+          latitude: initial?.latitude ?? null,
+          longitude: initial?.longitude ?? null,
+          googleId: initial?.google_place_id ?? null,
+        })
+      : place.name.trim()
+    return where ? { ...place, name: where } : null
   }
 
   async function submit(event: FormEvent) {
@@ -189,7 +205,7 @@ export function OptionForm({
         details,
         link: link.trim() || null,
         note: note.trim() || null,
-        ...(journey ? {} : { place: place.name.trim() ? place : null, photoUrl, ...(photo ? { photo } : {}) }),
+        ...(journey ? {} : { place: placeToSave(), photoUrl, ...(photo ? { photo } : {}) }),
       })
     }, setFormError)
   }
@@ -335,10 +351,32 @@ export function OptionForm({
           }}
         />
       )}
-      {text('name', journey ? 'Airline or company' : stay ? 'Name of the place' : 'Name', name, setName, {
-        autoFocus: true,
-        placeholder: journey ? 'Copa' : stay ? 'Casa Lola' : 'Rosario islands',
-      })}
+      {oneField ? (
+        <CityField
+          id={`${id}-name`}
+          label={stay ? 'Name of the place' : 'Name'}
+          value={{ ...place, name }}
+          onChange={(v) => {
+            setName(v.name)
+            setPlace((p) => ({ ...v, name: p.name }))
+          }}
+          placeholder={stay ? 'Casa Lola' : 'Rosario islands'}
+          error={errors.name}
+          autoFocus
+          naming
+          search={(q, signal) => searchSpots(q, near, signal)}
+          known={(q) => rememberedSpots(q, near)}
+          google={{ near }}
+          readLinks
+          looking="looking for it nearby…"
+          hint={place.latitude === null ? 'To pin it: pick it from the list, or paste a Google Maps link.' : undefined}
+        />
+      ) : (
+        text('name', journey ? 'Airline or company' : 'Name', name, setName, {
+          autoFocus: true,
+          placeholder: journey ? 'Copa' : 'Rosario islands',
+        })
+      )}
 
       {journey && (
         <div className="field">
@@ -446,7 +484,7 @@ export function OptionForm({
         </>
       )}
 
-      {!journey && (
+      {!journey && !oneField && (
         <CityField
           id={`${id}-where`}
           label="Where (optional)"

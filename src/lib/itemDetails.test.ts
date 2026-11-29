@@ -9,6 +9,7 @@ import {
   NO_DETAILS,
   rentalDays,
   totalOf,
+  whereText,
 } from './itemDetails'
 import type { Item } from './trips'
 
@@ -78,5 +79,21 @@ describe('details by kind', () => {
     expect(needsStay([], 'p1', 3)).toBe(true)
     expect(needsStay([], 'p1', 0)).toBe(false)
     expect(needsStay([item({ kind: 'housing' })], 'p1', 3)).toBe(false)
+  })
+})
+
+describe('the Where text, when name and place are one field', () => {
+  const none = { latitude: null, longitude: null, googleId: null }
+  const pin = { latitude: 1, longitude: 2, googleId: null }
+  it('no pin: nothing; a pin carries the name, and follows a rename', () => {
+    expect(whereText('Dinner', { name: '', ...none }, { name: '', where: null, ...none })).toBe('')
+    expect(whereText('Boato', { name: '', ...pin }, { name: '', where: null, ...none })).toBe('Boato')
+    expect(whereText('Our hotel', { name: '', ...pin }, { name: 'Boato', where: 'Boato', ...pin })).toBe('Our hotel')
+  })
+  it('a Where written before stays, until its pin changes', () => {
+    const saved = { name: 'Sunset drinks', where: 'Café del Mar', ...pin }
+    expect(whereText('Drinks', { name: '', ...pin }, saved)).toBe('Café del Mar')
+    expect(whereText('Drinks', { name: '', ...none }, saved)).toBe('')
+    expect(whereText('Drinks', { name: '', ...none }, { ...saved, ...none })).toBe('Café del Mar')
   })
 })

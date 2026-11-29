@@ -196,10 +196,10 @@ describe('where it is (maps-v6)', () => {
     await openAdd()
     pick(/Activities/)
     type('Name', 'Kikunoi')
-    fireEvent.change(screen.getByLabelText('Where (optional)'), {
+    fireEvent.change(screen.getByLabelText('Name'), {
       target: { value: 'https://www.google.com/maps/place/Kikunoi/@35.0010,135.7810,17z' },
     })
-    expect(screen.getByLabelText('Where (optional)')).toHaveValue('Kikunoi')
+    expect(screen.getByLabelText('Name')).toHaveValue('Kikunoi')
     fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2' } })
     click('Add')
     await waitFor(() =>
@@ -265,8 +265,8 @@ describe('a short Google Maps link (the Share button)', () => {
     await openAdd()
     pick(/Activities/)
     type('Name', 'Our flat')
-    fireEvent.change(screen.getByLabelText('Where (optional)'), { target: { value: 'https://maps.app.goo.gl/AbC123' } })
-    await waitFor(() => expect(screen.getByLabelText('Where (optional)')).toHaveValue('Nock Reserved Residences'))
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'https://maps.app.goo.gl/AbC123' } })
+    await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Nock Reserved Residences'))
     expect(data.previewLink).toHaveBeenCalledWith('https://maps.app.goo.gl/AbC123')
   })
 })

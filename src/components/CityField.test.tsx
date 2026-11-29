@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { CityValue } from '../lib/places'
 import { CityField } from './CityField'
-import { googlePick } from '../lib/googlePlaces'
+import type { PlaceSuggestion } from '../lib/places'
+import { googlePick, googleSuggest } from '../lib/googlePlaces'
 
 // Google Maps as the second search (17 Nov 2026).
 // No Supabase settings on GitHub: the screen only needs the search.
@@ -132,5 +133,57 @@ describe('the Where field', () => {
     render(<CityField id="s" label="Where" value={saved} onChange={onChange} google={{ near: null }} />)
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Our hotel' } })
     expect(onChange).toHaveBeenLastCalledWith({ ...saved, name: 'Our hotel' })
+  })
+
+  function Name({ found, onValue }: { found: PlaceSuggestion[]; onValue: (v: CityValue) => void }) {
+    const [value, setValue] = useState<CityValue>({ name: '', country: null, latitude: null, longitude: null })
+    const [google] = useState({ near: null })
+    const change = (v: CityValue) => {
+      setValue(v)
+      onValue(v)
+    }
+    const search = () => Promise.resolve(found)
+    return (
+      <CityField
+        id="n"
+        label="Name"
+        value={value}
+        onChange={change}
+        naming
+        search={search}
+        known={() => found}
+        google={google}
+      />
+    )
+  }
+  const boato = { name: 'Hotel Boato', detail: 'Cartagena', country: null, latitude: 10.4, longitude: -75.5 }
+
+  it('as a name: renaming keeps a free result’s pin, "Look again" drops it and lists again', async () => {
+    const seen: CityValue[] = []
+    render(<Name found={[boato]} onValue={(v) => seen.push(v)} />)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'boa' } })
+    fireEvent.click(await screen.findByRole('option', { name: /Hotel Boato/ }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Pinned: Hotel Boato · Cartagena')
+    expect(screen.queryByText('Google Maps')).toBeNull()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Our hotel' } })
+    expect(seen.at(-1)).toMatchObject({ name: 'Our hotel', latitude: 10.4 })
+    fireEvent.click(screen.getByRole('button', { name: /Look again/ }))
+    expect(seen.at(-1)).toMatchObject({ name: 'Our hotel', latitude: null })
+    expect(await screen.findByRole('option', { name: /Hotel Boato/ })).toBeInTheDocument()
+  })
+
+  it('as a name: words that aren’t a place never ask Google by themselves', async () => {
+    vi.mocked(googleSuggest).mockClear()
+    const seen: CityValue[] = []
+    render(<Name found={[]} onValue={(v) => seen.push(v)} />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Dinner with Danielle' } })
+    const ask = await screen.findByRole('button', { name: /Is it a place/ })
+    expect(googleSuggest).not.toHaveBeenCalled()
+    expect(seen.at(-1)).toMatchObject({ name: 'Dinner with Danielle', latitude: null })
+    fireEvent.click(ask)
+    expect(await screen.findByRole('option', { name: /Casa Lola/ })).toBeInTheDocument()
   })
 })

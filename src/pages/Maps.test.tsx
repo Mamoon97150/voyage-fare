@@ -86,7 +86,7 @@ describe('paste a link → option', () => {
     expect(await screen.findByText('where it is: Getsemaní, pinned')).toBeInTheDocument()
     expect(screen.getByText('the price: Airbnb doesn’t show it to us, type it')).toBeInTheDocument()
     expect(screen.getByLabelText('Name of the place')).toHaveValue('Quiet flat near the walls')
-    expect(screen.getByLabelText('Where (optional)')).toHaveValue('Getsemaní')
+    expect(screen.queryByLabelText('Where (optional)')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Add the option' }))
     await waitFor(() =>
       expect(data.addOption).toHaveBeenCalledWith(
@@ -96,7 +96,7 @@ describe('paste a link → option', () => {
           name: 'Quiet flat near the walls',
           link: 'https://www.airbnb.com/rooms/1',
           photoUrl: 'https://img.example/flat.jpg',
-          place: expect.objectContaining({ name: 'Getsemaní', latitude: 10.42 }),
+          place: expect.objectContaining({ name: 'Quiet flat near the walls', latitude: 10.42 }),
         }),
       ),
     )
