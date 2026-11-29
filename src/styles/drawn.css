@@ -537,3 +537,17 @@ input[type='radio'] {
   stroke: none;
   opacity: 0.6;
 }
+
+/* The bars at the bottom: the page you're on has its full colour, the others a hint of it. */
+.trip-nav .icon__wash {
+  opacity: 0.28;
+}
+.trip-nav a.active .icon__wash {
+  opacity: 0.75;
+}
+
+/* Ways to start a trip: the drawing above the words, the blank page first. */
+.new-page .icon {
+  margin-bottom: var(--space-1);
+  color: var(--ink);
+}

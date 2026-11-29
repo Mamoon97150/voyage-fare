@@ -43,6 +43,7 @@ import { useAuth } from '../lib/authContext'
 import { formatWhole } from '../lib/money'
 import { plural, tripSubtitle } from '../lib/tripText'
 import { Icon } from '../components/Icon'
+import { useOnePanel } from '../lib/useOnePanel'
 import {
   budgetView,
   groupPlaceItems,
@@ -74,6 +75,7 @@ export function TripPage() {
     setAddingTo(to)
   }
   //  // a place id, 'trip', or nothing
+  useOnePanel(adding, () => setAdding(null))
   const [editingPlace, setEditingPlace] = useState<string | null>(null)
   // Day maps opened (maps-v6): closed by default, so the page doesn't get longer.
   const [openMaps, setOpenMaps] = useState<Set<string>>(new Set())

@@ -1401,7 +1401,6 @@ export const fr: Record<string, string> = {
   'Needs you': 'À ton tour',
   'nothing right now: all sorted': 'rien pour l’instant : tout est réglé',
   'Start a trip': 'Commencer un voyage',
-  '+ A new trip': '+ Un nouveau voyage',
   'a blank page': 'une page blanche',
   'From my AI': 'Depuis mon IA',
   'paste its plan': 'colle son plan',

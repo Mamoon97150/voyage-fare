@@ -19,6 +19,7 @@ import { todayIso } from '../../lib/shelf'
 import { usePhoto } from '../../lib/usePhoto'
 import { useWide } from '../../lib/useWide'
 import { GluedPhoto } from '../GluedPhoto'
+import { useOnePanel } from '../../lib/useOnePanel'
 
 /**
  * One line of the notebook: a dot (green confirmed, mustard estimated, hollow no price), the name,
@@ -49,6 +50,7 @@ export function ItemRow({
   onOpen?: () => void
 }) {
   const [editing, setEditing] = useState(false)
+  useOnePanel(editing, () => setEditing(false))
   const wide = useWide()
   // The demo can't be changed: a tap shows the line's details instead (mockup demo-v5).
   const readOnly = isReadOnly(detail)

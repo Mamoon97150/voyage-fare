@@ -89,7 +89,7 @@ describe('your trips', () => {
 
     const dreams = screen.getByRole('region', { name: 'Still a dream' })
     expect(plain(dreams.textContent)).toContain('≈ 2 900 €')
-    expect(screen.getByRole('link', { name: /\+ A new trip/ })).toHaveAttribute('href', '/trips/new')
+    expect(screen.getByRole('link', { name: /A new trip/ })).toHaveAttribute('href', '/trips/new')
     const past = screen.getByRole('region', { name: 'Past trips' })
     expect(past).toHaveTextContent('Sept 2026')
     expect(plain(past.textContent)).toContain('it cost you3 519 €Gabriel owes you 69 €')

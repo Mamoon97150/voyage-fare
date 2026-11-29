@@ -235,34 +235,32 @@ function StartATrip({ trips }: { trips: TripCard[] }) {
       <p className="shelf__label">{tr('Start a trip')}</p>
       <div className="starts">
         <Link to="/trips/new" className="new-page-link">
-          <SketchBox weight="light" dashed className="new-page start" seed={63}>
-            <b>{tr('+ A new trip')}</b>
+          <SketchBox weight="light" tape="mustard" className="new-page start" seed={63}>
+            <Icon name="page" size={30} />
+            <b>{tr('A new trip')}</b>
             <span className="hand">{tr('a blank page')}</span>
           </SketchBox>
         </Link>
         <Link to="/trips/import" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={64}>
-            <b>
-              <Icon name="ai" size={18} /> {tr('From my AI')}
-            </b>
+            <Icon name="ai" size={30} />
+            <b>{tr('From my AI')}</b>
             <span className="hand">{tr('paste its plan')}</span>
           </SketchBox>
         </Link>
         {trips.length > 0 && (
           <button type="button" className="new-page-link start__button" onClick={() => setPicking((p) => !p)}>
             <SketchBox weight="light" dashed className="new-page start" seed={65}>
-              <b>
-                <Icon name="copy" size={18} /> {tr('From a trip you had')}
-              </b>
+              <Icon name="copy" size={30} />
+              <b>{tr('From a trip you had')}</b>
               <span className="hand">{tr('same route, fresh dates')}</span>
             </SketchBox>
           </button>
         )}
         <Link to="/demo" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={66}>
-            <b>
-              <Icon name="eye" size={18} /> {tr('See the demo')}
-            </b>
+            <Icon name="eye" size={30} />
+            <b>{tr('See the demo')}</b>
             <span className="hand">{tr('a real trip, names hidden')}</span>
           </SketchBox>
         </Link>

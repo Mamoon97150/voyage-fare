@@ -9,6 +9,7 @@ import { deleteMoment, updateMoment, type Item, type Moment, type TripDetail } f
 import { useSaving } from '../../lib/useSaving'
 import { FormMessage } from '../AuthForm'
 import { FormActions } from '../FormActions'
+import { useOnePanel } from '../../lib/useOnePanel'
 
 /*
  * A day's moments on the trip page (mockup days-v7, 28 Nov): only what's picked, under its moment.
@@ -31,6 +32,7 @@ export function DayMoments({
   onChanged: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
+  useOnePanel(editing, () => setEditing(null))
   return (
     <>
       {sections.map((section) => {

@@ -18,6 +18,7 @@ import { FormTitle } from './ItemForm'
 import { CurrencyPicker, RateField } from '../RateField'
 import { useSaving } from '../../lib/useSaving'
 import { Icon } from '../Icon'
+import { useOnePanel } from '../../lib/useOnePanel'
 
 /**
  * Daily estimates (build 6, mockup daily-estimates-v4): what isn't planned line by line,
@@ -38,6 +39,7 @@ export function EstimateRows({
   onChanged: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
+  useOnePanel(editing, () => setEditing(null))
   const list = (detail.dailyEstimates ?? []).filter((e) => e.place_id === placeId)
   if (list.length === 0) return null
   return (

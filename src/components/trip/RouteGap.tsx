@@ -7,6 +7,7 @@ import { StatusForm } from './StatusForm'
 import { WhoFor } from './WhoFor'
 import { TicketForm } from './TicketForm'
 import { Icon } from '../Icon'
+import { useOnePanel } from '../../lib/useOnePanel'
 
 /**
  * The legs sitting in one gap of the route, drawn on the paper between two place sheets.
@@ -29,6 +30,7 @@ export function RouteGap({
   onOpen?: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null) // an item id
+  useOnePanel(editing, () => setEditing(null))
   if (legs.length === 0) return null
   return (
     <ul className="legs" aria-label={tr('Travel')}>
