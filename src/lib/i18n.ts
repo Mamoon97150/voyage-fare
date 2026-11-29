@@ -4,8 +4,8 @@
 export type LangChoice = 'auto' | 'en' | 'fr'
 export type Lang = 'en' | 'fr'
 
-/** Until every text has its French, nobody gets it by itself: only who picks it (Me, in dev). */
-export const FRENCH_READY = false
+/** French is complete (29 Nov): a phone in French gets it by itself. False hides it again. */
+export const FRENCH_READY = true
 
 const KEY = 'vf-lang'
 let lang: Lang = 'en'
