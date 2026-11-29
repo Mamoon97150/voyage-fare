@@ -58,6 +58,15 @@ export function CityField({
   const [googleOn, setGoogleOn] = useState(false)
   const [googleError, setGoogleError] = useState<string>()
   const session = useRef('')
+  // What was just picked on Google Maps: shown for now, never saved (Google's names can't be kept).
+  const [picked, setPicked] = useState<{ name: string; detail: string }>()
+  // The pick under way: a newer pick, or other words that search again, make its answer too late.
+  const pickNo = useRef(0)
+  const latest = useRef(value)
+  useEffect(() => {
+    latest.current = value
+  })
+  const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (!google) return
     let live = true
@@ -144,7 +153,10 @@ export function CityField({
   function pick(s: PlaceSuggestion) {
     typed.current = false
     setOpen(false)
+    setGoogleError(undefined)
+    const no = ++pickNo.current
     if (!s.googleId) {
+      setPicked(undefined)
       onChange({ name: s.name, country: s.country, latitude: s.latitude, longitude: s.longitude, googleId: null })
       return
     }
@@ -155,13 +167,38 @@ export function CityField({
     const token = session.current
     session.current = ''
     setLooking(true)
+    setPicked({ name: s.name, detail: s.detail ?? '' })
     onChange({ name, country: null, latitude: null, longitude: null, googleId: null })
     googlePick(placeId, token)
-      .then((at) =>
-        onChange({ name, country: null, latitude: at.latitude, longitude: at.longitude, googleId: placeId }),
-      )
-      .catch((e: Error) => setGoogleError(e.message))
-      .finally(() => setLooking(false))
+      .then((at) => {
+        if (no !== pickNo.current) return
+        // The words may have been changed while the position came.
+        latest.current = {
+          name: latest.current.name,
+          country: null,
+          latitude: at.latitude,
+          longitude: at.longitude,
+          googleId: placeId,
+        }
+        onChange(latest.current)
+      })
+      .catch((e: Error) => {
+        if (no !== pickNo.current) return
+        setPicked(undefined)
+        setGoogleError(e.message)
+      })
+      .finally(() => no === pickNo.current && setLooking(false))
+  }
+
+  /** Forget the place picked on Google Maps, keep the words, and look again. */
+  function another() {
+    pickNo.current++
+    setPicked(undefined)
+    setSuggestions([])
+    setLooking(false)
+    onChange({ ...value, country: null, latitude: null, longitude: null, googleId: null })
+    input.current?.focus()
+    if (value.name.trim().length >= 2) void askGoogle(value.name)
   }
 
   const describedBy = [error ? `${id}-error` : hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined
@@ -174,6 +211,7 @@ export function CityField({
       </label>
       <div className="field__box">
         <input
+          ref={input}
           id={id}
           className="field__input"
           role="combobox"
@@ -188,6 +226,15 @@ export function CityField({
           placeholder={placeholder}
           value={value.name}
           onChange={(e) => {
+            const link = readLinks && /^https?:\/\//i.test(e.target.value.trim())
+            // Picked on Google Maps: the words are the person's, writing them better keeps the pin.
+            if ((picked || latest.current.googleId) && !link && e.target.value.trim()) {
+              typed.current = false
+              latest.current = { ...latest.current, name: e.target.value }
+              return onChange(latest.current)
+            }
+            pickNo.current++
+            setPicked(undefined)
             typed.current = true
             if (e.target.value.trim().length < 2) {
               setSuggestions([])
@@ -293,6 +340,21 @@ export function CityField({
         >
           Not in the list? Look on <span translate="no">Google Maps</span>
         </button>
+      )}
+      {(picked || value.googleId) && !open && (
+        <div className="field__picked">
+          {picked && (
+            <p className="field__hint" role="status">
+              {pinned ? 'Pinned: ' : 'Found: '}
+              <strong>{picked.name}</strong>
+              {picked.detail && ` · ${picked.detail}`} · <span translate="no">Google Maps</span>
+            </p>
+          )}
+          {pinned && <p className="field__hint">Name it as you like above: the pin stays.</p>}
+          <button type="button" className="suggest__more" onClick={another}>
+            Not this one? Look again
+          </button>
+        </div>
       )}
       {googleError && !open && <p className="field__hint">{googleError}</p>}
       {error ? (
