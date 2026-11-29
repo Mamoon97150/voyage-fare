@@ -19,6 +19,7 @@ import {
 import { useSaving } from '../../lib/useSaving'
 import { plural } from '../../lib/tripText'
 import { SketchBox } from '../Sketch'
+import { Icon } from '../Icon'
 
 /*
  * ↗ Share (build 8½, mockup menus-home-v6, 16 Nov): replaces the ☰ menu. One sheet, three groups:
@@ -120,7 +121,7 @@ export function TripShare({ detail }: { detail: TripDetail }) {
                       setSheet(true)
                     }}
                   >
-                    {tr('✦ Copy the trip for my AI')}
+                    <Icon name="ai" size={18} /> {tr('Copy the trip for my AI')}
                   </button>
                   {!demo && (
                     <Link to={`/trips/${tripId}/import`} className="button button--small" onClick={() => setHub(false)}>

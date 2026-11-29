@@ -361,7 +361,6 @@ export const fr: Record<string, string> = {
   Taxi: 'Taxi',
   Ferry: 'Ferry',
   'Round trip': 'Aller-retour',
-  '⇄ Round trip': '⇄ Aller-retour',
   'One way': 'Aller simple',
   'Included in the round trip': 'Compris dans l’aller-retour',
   'via {0}': 'via {0}',
@@ -940,7 +939,6 @@ export const fr: Record<string, string> = {
   'For your AI': 'Pour ton IA',
   'Give your assistant the whole trip, or bring its answer back in.':
     'Donne tout le voyage à ton assistant, ou récupère sa réponse.',
-  '✦ Copy the trip for my AI': '✦ Copier le voyage pour mon IA',
   'Import its answer': 'Importer sa réponse',
   Copied: 'Copié',
   'Open Claude, ChatGPT or any AI, and paste it in a new chat.':
@@ -1388,7 +1386,6 @@ export const fr: Record<string, string> = {
   'Start a new trip from this one': 'Commencer un nouveau voyage depuis celui-ci',
   'Same places, lines and ideas, with fresh dates and payments. Nothing changes here.':
     'Les mêmes lieux, lignes et idées, avec des dates et des paiements à zéro. Rien ne change ici.',
-  '⧉ Start a new trip from this one': '⧉ Commencer un nouveau voyage depuis celui-ci',
   'Your first trip': 'Ton premier voyage',
   'Where to? Add the places, then what you’re thinking of: the app adds it up, for each of you.':
     'On va où ? Ajoute les lieux, puis ce à quoi tu penses : l’appli fait le total, pour chacun.',
@@ -1406,11 +1403,10 @@ export const fr: Record<string, string> = {
   'Start a trip': 'Commencer un voyage',
   '+ A new trip': '+ Un nouveau voyage',
   'a blank page': 'une page blanche',
-  '✦ From my AI': '✦ Depuis mon IA',
+  'From my AI': 'Depuis mon IA',
   'paste its plan': 'colle son plan',
-  '⧉ From a trip you had': '⧉ Depuis un ancien voyage',
+  'From a trip you had': 'Depuis un ancien voyage',
   'same route, fresh dates': 'même itinéraire, nouvelles dates',
-  '◎ See the demo': '◎ Voir la démo',
   'a real trip, names hidden': 'un vrai voyage, noms cachés',
   'Start from which trip?': 'Partir de quel voyage ?',
   '{0}: open': '{0} : ouvrir',

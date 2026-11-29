@@ -69,8 +69,8 @@ describe('booking details (build 8 step 4)', () => {
   it('on the trip page: the number and the files under the line', async () => {
     data.getTrip.mockResolvedValue(stay({ booking_ref: 'CP-48213' }, [pdf]))
     open('/trips/t1')
-    expect(await screen.findByText('🎫 #CP-48213')).toBeInTheDocument()
-    expect(screen.getByText('📎 1 file')).toBeInTheDocument()
+    expect(await screen.findByText('#CP-48213')).toBeInTheDocument()
+    expect(screen.getByText('1 file')).toBeInTheDocument()
   })
 
   it('on the line: copy the number, open the link, add a file, remove one after asking', async () => {

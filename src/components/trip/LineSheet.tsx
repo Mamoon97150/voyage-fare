@@ -14,6 +14,8 @@ import { PaymentsPanel } from './Payments'
 import { StatusForm } from './StatusForm'
 import { BackToTry } from './ToTry'
 import { WhoFor } from './WhoFor'
+import { Icon } from '../Icon'
+import type { IconName } from '../../lib/icons'
 
 /*
  * A line, opened (look pass, mockup line-sheet-v6, 16 Nov: "the form is too long"). Not a form any
@@ -197,7 +199,7 @@ export function LineSheet({
       <ul className="line-rows">
         {booked && (
           <Row
-            icon="🎫"
+            icon="ticket"
             label={tr('Booking')}
             sub={
               [
@@ -212,19 +214,19 @@ export function LineSheet({
           />
         )}
         <Row
-          icon="✎"
+          icon="pencil"
           label={tr('Name, day, price')}
           sub={[title, meta].filter(Boolean).join(' · ')}
           onClick={() => setPane('edit')}
         />
         {detail.travellers.length > 1 && (
-          <Row icon="👥" label={tr('Who it’s for')} sub={who ?? 'everyone'} onClick={() => setPane('who')} />
+          <Row icon="people" label={tr('Who it’s for')} sub={who ?? 'everyone'} onClick={() => setPane('who')} />
         )}
         {options >= 2 && compare && (
           <li>
             <Link to={compare} className="line-row">
               <span className="line-row__icon" aria-hidden="true">
-                ⇄
+                <Icon name="compare" />
               </span>
               <span>
                 {tr('Compare the options')}
@@ -264,12 +266,12 @@ export function LineSheet({
   )
 }
 
-function Row({ icon, label, sub, onClick }: { icon: string; label: string; sub: string; onClick: () => void }) {
+function Row({ icon, label, sub, onClick }: { icon: IconName; label: string; sub: string; onClick: () => void }) {
   return (
     <li>
       <button type="button" className="line-row" onClick={onClick}>
         <span className="line-row__icon" aria-hidden="true">
-          {icon}
+          <Icon name={icon} />
         </span>
         <span>
           {label}

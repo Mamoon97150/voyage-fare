@@ -2,6 +2,7 @@ import { tr } from '../lib/i18n'
 import { useEffect } from 'react'
 import { useInstallCard, useOnline } from '../lib/pwa'
 import { Sketch, SketchBox } from './Sketch'
+import { Icon } from './Icon'
 
 /*
  * The app on the phone (build 7 step 5, mockup pwa-v5, 15 Nov): "Keep it on your phone",
@@ -33,7 +34,7 @@ export function InstallCard() {
             <li>
               {tr('tap')}{' '}
               <span className="install-card__sym" aria-label={tr('the Share button')}>
-                ⬆
+                <Icon name="share" size={16} plain />
               </span>{' '}
               {tr('Share at the bottom of Safari,')}
             </li>

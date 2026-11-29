@@ -7,6 +7,7 @@ import { MODES } from '../../lib/tripView'
 import { Underlined } from '../Sketch'
 import { GluedPhoto } from '../GluedPhoto'
 import { usePhoto } from '../../lib/usePhoto'
+import { Icon } from '../Icon'
 
 /**
  * One candidate on Compare, as a line of the notebook (Compare v4, 13 Nov): the trip page's row
@@ -66,7 +67,7 @@ export function OptionCard({
   const meta = [
     covered && !whole ? null : price,
     foreign && !(covered && !whole) && whole !== null ? `≈ ${formatWhole(whole, currency)}` : null,
-    item.kind === 'transport' ? `${MODES[mode].icon} ${MODES[mode].label}` : null,
+    item.kind === 'transport' ? MODES[mode].label : null,
     rooms.length ? tr('{0} rooms', rooms.length) : null,
     item.kind === 'housing' && details.type ? tr(details.type) : null,
     item.kind === 'housing' && whole !== null && !(covered && !whole) && place?.nights
@@ -100,7 +101,9 @@ export function OptionCard({
           {chosen ? <Underlined>{option.name}</Underlined> : option.name}
           {details.prices && <span className="opt__pill">{tr('2 one-way tickets')}</span>}
         </span>
-        <span className="opt__meta num">{meta}</span>
+        <span className="opt__meta num">
+          {item.kind === 'transport' && <Icon name={MODES[mode].icon} size={16} />} {meta}
+        </span>
 
         {item.kind === 'transport' && (
           <>

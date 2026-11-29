@@ -520,3 +520,20 @@ input[type='radio'] {
   border: 1.5px dashed var(--line);
   border-radius: 8px;
 }
+
+/* The drawn icons (29 Nov): ink, and a touch of the category's colour behind. */
+.icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.28em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon__wash {
+  stroke: none;
+  opacity: 0.6;
+}

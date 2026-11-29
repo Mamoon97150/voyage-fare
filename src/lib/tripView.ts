@@ -3,6 +3,7 @@
 import { locale, tr } from './i18n'
 import { addDays, formatShortDates } from './tripText'
 import { num } from './money'
+import type { IconName } from './icons'
 import { isToTry } from './toTry'
 import type { Item, ItemKind, Leg, Place, TicketChange, TicketMode, TripDetail } from './trips'
 
@@ -13,21 +14,21 @@ export type Mode = 'mine' | 'total'
  * Travel · Stay · Getting around · Activities · Food · Insurance · Other.
  * A transport line inside a place is getting around (a taxi, a ferry); for the whole trip it's a ticket.
  */
-export const KINDS: Record<ItemKind, { label: string; icon: string }> = {
-  transport: { label: tr('Travel'), icon: '✈' },
-  housing: { label: tr('Stay'), icon: '⌂' },
-  activity: { label: tr('Activities'), icon: '✦' },
-  restaurant: { label: tr('Food'), icon: '◍' },
-  car_rental: { label: tr('Car rental'), icon: '⊶' },
-  insurance: { label: tr('Insurance'), icon: '☂' },
-  package: { label: tr('Package'), icon: '▣' },
-  other: { label: tr('Other'), icon: '•' },
+export const KINDS: Record<ItemKind, { label: string; icon: IconName }> = {
+  transport: { label: tr('Travel'), icon: 'plane' },
+  housing: { label: tr('Stay'), icon: 'stay' },
+  activity: { label: tr('Activities'), icon: 'activity' },
+  restaurant: { label: tr('Food'), icon: 'food' },
+  car_rental: { label: tr('Car rental'), icon: 'rental' },
+  insurance: { label: tr('Insurance'), icon: 'insurance' },
+  package: { label: tr('Package'), icon: 'pack' },
+  other: { label: tr('Other'), icon: 'other' },
 }
 
 /** A kind's word where it is: transport inside a place is "Getting around". */
-const AROUND = { label: tr('Getting around'), icon: '⇄' }
+const AROUND: { label: string; icon: IconName } = { label: tr('Getting around'), icon: 'around' }
 
-export function kindLabel(kind: ItemKind, inPlace: boolean): { label: string; icon: string } {
+export function kindLabel(kind: ItemKind, inPlace: boolean): { label: string; icon: IconName } {
   if (kind === 'transport' && inPlace) return AROUND
   return KINDS[kind] ?? KINDS.other
 }
@@ -213,13 +214,13 @@ export function budgetView(detail: TripDetail, viewer: string | null, mode: Mode
 
 // ── Tickets and their legs, between the places ────────────────────────────────
 
-export const MODES: Record<TicketMode, { label: string; icon: string }> = {
-  plane: { label: tr('Plane'), icon: '✈' },
-  train: { label: tr('Train'), icon: '🚆' },
-  bus: { label: tr('Bus'), icon: '🚌' },
-  car: { label: tr('Car'), icon: '🚗' },
-  boat: { label: tr('Boat'), icon: '⛴' },
-  other: { label: tr('Other'), icon: '•' },
+export const MODES: Record<TicketMode, { label: string; icon: IconName }> = {
+  plane: { label: tr('Plane'), icon: 'plane' },
+  train: { label: tr('Train'), icon: 'train' },
+  bus: { label: tr('Bus'), icon: 'bus' },
+  car: { label: tr('Car'), icon: 'car' },
+  boat: { label: tr('Boat'), icon: 'boat' },
+  other: { label: tr('Other'), icon: 'other' },
 }
 
 export type LegLine = { leg: Leg; item: Item; roundTrip: boolean }
@@ -277,12 +278,12 @@ export function ticketOf(detail: Pick<TripDetail, 'legs'>, item: Item, amount: n
 // ── Daily estimates (build 6) ───────────────────────────────────────────────────
 
 /** What a daily estimate can be for: the budget's words (14 Nov), with a name to start from. */
-export const ESTIMATE_CATEGORIES: { key: string; label: string; icon: string; suggestion: string }[] = [
+export const ESTIMATE_CATEGORIES: { key: string; label: string; icon: IconName; suggestion: string }[] = [
   { key: 'food', label: tr('Food'), icon: KINDS.restaurant.icon, suggestion: tr('Food & drinks') },
   {
     key: 'local_transport',
     label: tr('Getting around'),
-    icon: KINDS.car_rental.icon,
+    icon: AROUND.icon,
     suggestion: tr('Getting around'),
   },
   { key: 'activities', label: tr('Activities'), icon: KINDS.activity.icon, suggestion: tr('Activities') },

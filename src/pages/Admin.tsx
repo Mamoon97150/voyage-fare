@@ -436,7 +436,7 @@ function MailThread({ t, seed, onChanged }: { t: InboxThread; seed: number; onCh
             <p className="admin__meta">
               {e.direction === 'outbound' ? 'You, from hello@' : nameOf(e.from)} ·{' '}
               {when.format(new Date(e.received_at))}
-              {e.attachments.length > 0 && ` · 📎 ${e.attachments.join(', ')}`}
+              {e.attachments.length > 0 && ` · files: ${e.attachments.join(', ')}`}
             </p>
             <p className="admin__text">{e.text}</p>
           </div>

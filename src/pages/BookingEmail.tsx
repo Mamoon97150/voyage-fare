@@ -21,6 +21,7 @@ import {
 import { formatDates } from '../lib/tripText'
 import { useSaving } from '../lib/useSaving'
 import { useTrip } from '../lib/useTrip'
+import { Icon } from '../components/Icon'
 
 /*
  * "Paste a booking email" (build 8 step 5a, mockup ai-reading-v5 screens 3–4), /trips/:id/booking-email.
@@ -138,7 +139,7 @@ function BookingEmailFor({ detail }: { detail: TripDetail }) {
                   .catch(() => {})
               }
             >
-              <span aria-hidden="true">📋</span> {tr('Paste')}
+              <Icon name="paste" size={16} /> {tr('Paste')}
             </button>
           )}
         </div>

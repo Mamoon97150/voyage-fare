@@ -162,7 +162,7 @@ export function TicketForm({
           >
             {(Object.keys(MODES) as TicketMode[]).map((m) => (
               <option key={m} value={m}>
-                {MODES[m].icon} {MODES[m].label}
+                {MODES[m].label}
               </option>
             ))}
           </select>

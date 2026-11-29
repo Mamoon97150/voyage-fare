@@ -14,6 +14,7 @@ import { routeOf } from '../lib/route'
 import { plural, shortDay } from '../lib/tripText'
 import { legsAfter, MODES, placeTotal } from '../lib/tripView'
 import type { TicketMode } from '../lib/trips'
+import { Icon } from '../components/Icon'
 
 const day = (iso: string | null) => (iso ? shortDay(iso) : null)
 
@@ -52,7 +53,10 @@ export function RoutePage() {
   const via = (afterPlaceId: string | null) =>
     legsAfter(detail, afterPlaceId)
       .filter((l) => l.leg.via)
-      .map((l) => `${MODES[l.leg.mode as TicketMode]?.icon ?? '•'} ${tr('via {0}', l.leg.via)}`)
+      .map((l) => ({
+        icon: MODES[l.leg.mode as TicketMode]?.icon ?? ('other' as const),
+        text: tr('via {0}', l.leg.via),
+      }))
 
   return (
     <Shell tripId={tripId}>
@@ -80,8 +84,8 @@ export function RoutePage() {
           </li>
         )}
         {via(null).map((v) => (
-          <li key={`v-start-${v}`} className="stops__via">
-            {v}
+          <li key={`v-start-${v.text}`} className="stops__via">
+            <Icon name={v.icon} size={18} /> {v.text}
           </li>
         ))}
         {route.stops.map((s) => {
@@ -105,8 +109,8 @@ export function RoutePage() {
                 </small>
               </li>
               {via(s.place.id).map((v) => (
-                <li key={`v-${s.place.id}-${v}`} className="stops__via">
-                  {v}
+                <li key={`v-${s.place.id}-${v.text}`} className="stops__via">
+                  <Icon name={v.icon} size={18} /> {v.text}
                 </li>
               ))}
             </Fragment>

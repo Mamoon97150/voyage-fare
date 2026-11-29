@@ -14,6 +14,7 @@ import {
 } from '../../lib/trips'
 import { useSaving } from '../../lib/useSaving'
 import { FormMessage } from '../AuthForm'
+import { Icon } from '../Icon'
 
 /*
  * Booking details on a line (build 8 step 4, mockup booking-details-v5, 15 Nov): the confirmation
@@ -23,15 +24,23 @@ import { FormMessage } from '../AuthForm'
 const filesOf = (detail: Pick<TripDetail, 'files'>, item: Pick<Item, 'id'>) =>
   (detail.files ?? []).filter((f) => f.item_id === item.id)
 
-/** Under a booked line on the trip page: 🎫 the number, 📎 files, ↗ the link; nothing when empty. */
+/** Under a booked line on the trip page: the number, the files, ↗ the link; nothing when empty. */
 export function BookingMarks({ detail, item }: { detail: TripDetail; item: Item }) {
   if (item.status !== 'booked' && item.status !== 'paid') return null
   const files = filesOf(detail, item).length
   if (!item.booking_ref && !files && !item.booking_link) return null
   return (
     <span className="booking-marks">
-      {item.booking_ref && <span className="booking-mark">🎫 #{item.booking_ref}</span>}
-      {files > 0 && <span className="booking-mark">📎 {files === 1 ? tr('1 file') : tr('{0} files', files)}</span>}
+      {item.booking_ref && (
+        <span className="booking-mark">
+          <Icon name="ticket" size={16} /> #{item.booking_ref}
+        </span>
+      )}
+      {files > 0 && (
+        <span className="booking-mark">
+          <Icon name="clip" size={16} /> {files === 1 ? tr('1 file') : tr('{0} files', files)}
+        </span>
+      )}
       {item.booking_link && !files && <span className="booking-mark">{tr('↗ booking')}</span>}
     </span>
   )

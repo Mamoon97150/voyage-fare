@@ -42,6 +42,7 @@ import { hintSeen, markHintSeen } from '../lib/hints'
 import { useAuth } from '../lib/authContext'
 import { formatWhole } from '../lib/money'
 import { plural, tripSubtitle } from '../lib/tripText'
+import { Icon } from '../components/Icon'
 import {
   budgetView,
   groupPlaceItems,
@@ -362,7 +363,7 @@ export function TripPage() {
                                   wide ? setFocusDay((f) => (f === mapKey ? null : mapKey)) : toggleMap(mapKey)
                                 }
                               >
-                                ⌖{' '}
+                                <Icon name="pin" size={16} />{' '}
                                 {mapOpen
                                   ? wide
                                     ? tr('on the map →')
@@ -376,7 +377,11 @@ export function TripPage() {
                               <DayMap view={view} label={tr('Map of {0}', group.label)} />
                               {view.km !== null && (
                                 <p className="hand day-map__note">
-                                  {view.stay ? '⌂ → ' : ''}
+                                  {view.stay && (
+                                    <>
+                                      <Icon name="stay" size={16} /> →{' '}
+                                    </>
+                                  )}
                                   {view.stops.map((s) => s.n).join(' → ')} · {kmText(view.km)}
                                 </p>
                               )}
@@ -477,7 +482,7 @@ export function TripPage() {
                             }}
                           >
                             <span className="add-row__plus" aria-hidden="true">
-                              ✧
+                              <Icon name="star" size={16} plain />
                             </span>
                             {plural(somedayFor(someday, place.name), 'idea')} {tr('from Someday')}
                           </button>

@@ -19,6 +19,7 @@ import { FormMessage } from '../AuthForm'
 import { FormActions } from '../FormActions'
 import { SketchBox } from '../Sketch'
 import { FormTitle } from './ItemForm'
+import { Icon } from '../Icon'
 
 /*
  * The restaurant pool "To try" (mockup to-try-v5, 15 Nov): restaurants found on social media,
@@ -349,7 +350,7 @@ export function ToTryForm({
             />
             {canPaste() && (
               <button type="button" className="paste-button" onClick={() => void pasteLink()}>
-                <span aria-hidden="true">📋</span> {tr('Paste')}
+                <Icon name="paste" size={16} /> {tr('Paste')}
               </button>
             )}
           </div>

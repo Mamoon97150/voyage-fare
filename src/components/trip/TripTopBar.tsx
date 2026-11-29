@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Traveller, TripDetail } from '../../lib/trips'
 import { TripShare } from './TripMenu'
 import { demoDefault, useDemo } from '../../lib/demo'
+import { Icon } from '../Icon'
 
 const SHOWN = 4
 
@@ -116,7 +117,7 @@ export function TripTools({
           className="round-button trip-tools__settings"
           aria-label={tr('Trip settings')}
         >
-          ⚙
+          <Icon name="gear" size={20} plain />
         </Link>
       )}
     </span>

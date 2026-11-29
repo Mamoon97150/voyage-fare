@@ -4,6 +4,7 @@ import { previewLink, type LinkPreview } from '../../lib/trips'
 import { canPaste } from '../../lib/pwa'
 import { FormMessage } from '../AuthForm'
 import { GluedPhoto } from '../GluedPhoto'
+import { Icon } from '../Icon'
 
 /*
  * Paste a link → option (build 9, mockup maps-v6): the app reads what the page publishes for
@@ -78,7 +79,7 @@ export function LinkReader({
         ) : (
           canPaste() && (
             <button type="button" className="paste-button" onClick={() => void paste()}>
-              <span aria-hidden="true">📋</span> {tr('Paste')}
+              <Icon name="paste" size={16} /> {tr('Paste')}
             </button>
           )
         )}

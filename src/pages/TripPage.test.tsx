@@ -242,7 +242,7 @@ describe('inside a trip', () => {
     open('/trips/t1')
     expect(await screen.findByText('St Martin → Cartagena')).toBeInTheDocument()
     expect(screen.getByText('Cartagena → St Martin')).toBeInTheDocument()
-    expect(screen.getByText('⇄ Round trip')).toBeInTheDocument()
+    expect(screen.getByText('Round trip')).toBeInTheDocument()
     expect(screen.getByText('Included in the round trip')).toBeInTheDocument()
     expect(screen.getAllByText('900 €')).toHaveLength(1) // counted once, your half
     // Not listed again in the whole-trip sheet.

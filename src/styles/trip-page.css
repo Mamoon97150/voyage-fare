@@ -461,7 +461,7 @@
 
 .line-row__icon {
   text-align: center;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 
 .line-row__go {

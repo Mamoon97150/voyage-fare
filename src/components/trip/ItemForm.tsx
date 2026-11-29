@@ -35,6 +35,7 @@ import { FormActions } from '../FormActions'
 import { CoversPicker } from './Packages'
 import { TicketForm } from './TicketForm'
 import { useSaving } from '../../lib/useSaving'
+import { Icon } from '../Icon'
 
 export type ItemValues = {
   kind: ItemKind
@@ -159,7 +160,7 @@ function KindPicker({ kinds, kind, onKind }: { kinds: ItemKind[]; kind: ItemKind
             onClick={() => onKind(k)}
           >
             <span className="chip__icon" aria-hidden="true">
-              {kindLabel(k, inPlace).icon}
+              <Icon name={kindLabel(k, inPlace).icon} size={18} />
             </span>{' '}
             {kindLabel(k, inPlace).label}
           </button>

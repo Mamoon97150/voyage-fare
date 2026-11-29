@@ -17,6 +17,7 @@ import { deleteSomeday, listSomeday, saveSomeday, startTripFromSomeday, type Som
 import { plural } from '../lib/tripText'
 import { groupSomeday } from '../lib/someday'
 import { useSaving } from '../lib/useSaving'
+import { Icon } from '../components/Icon'
 
 /**
  * Someday (build 8½, mockup menus-home-v6): restaurants and activities found before there's a
@@ -247,7 +248,7 @@ function IdeaForm({ idea, onDone, onCancel }: { idea?: SomedayIdea; onDone: () =
             />
             {canPaste() && (
               <button type="button" className="paste-button" onClick={() => void paste()}>
-                <span aria-hidden="true">📋</span> {tr('Paste')}
+                <Icon name="paste" size={16} /> {tr('Paste')}
               </button>
             )}
           </div>

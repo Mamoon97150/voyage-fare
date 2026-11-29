@@ -6,6 +6,7 @@ import { rowAmountText, priceInCompare, priceOf, statusWord } from './itemShared
 import { StatusForm } from './StatusForm'
 import { WhoFor } from './WhoFor'
 import { TicketForm } from './TicketForm'
+import { Icon } from '../Icon'
 
 /**
  * The legs sitting in one gap of the route, drawn on the paper between two place sheets.
@@ -76,7 +77,7 @@ export function RouteGap({
           roundTrip
             ? isReturn
               ? tr('Included in the round trip')
-              : tr('⇄ Round trip')
+              : tr('Round trip')
             : MODES[leg.mode as TicketMode]?.label,
           leg.via && tr('via {0}', leg.via),
         ]
@@ -96,7 +97,7 @@ export function RouteGap({
               aria-label={tr('Change {0} → {1}', leg.from_name, leg.to_name)}
             >
               <span className="leg__icon" aria-hidden="true">
-                {MODES[leg.mode as TicketMode]?.icon ?? '•'}
+                <Icon name={MODES[leg.mode as TicketMode]?.icon ?? 'other'} size={18} />
               </span>
               <span className="item-row__main">
                 <span className="item-row__name">

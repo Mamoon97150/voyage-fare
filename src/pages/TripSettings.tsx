@@ -15,6 +15,7 @@ import { Travellers } from '../components/settings/Travellers'
 import { TripAddress } from '../components/trip/TripAddress'
 import { NewTripFromThis } from '../components/trip/TripMenu'
 import { SketchBox } from '../components/Sketch'
+import { Icon } from '../components/Icon'
 
 /**
  * Trip settings (mockup 8): the trip, its budget, its travellers, and deleting it.
@@ -117,7 +118,7 @@ function StartAgain({ detail }: { detail: TripDetail }) {
         {tr('Same places, lines and ideas, with fresh dates and payments. Nothing changes here.')}
       </p>
       <button type="button" className="button button--quiet" onClick={() => setOpen(true)}>
-        {tr('⧉ Start a new trip from this one')}
+        <Icon name="copy" size={18} /> {tr('Start a new trip from this one')}
       </button>
       {open && <NewTripFromThis detail={detail} onClose={() => setOpen(false)} />}
     </SketchBox>

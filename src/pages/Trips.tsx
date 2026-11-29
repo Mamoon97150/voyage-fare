@@ -31,6 +31,7 @@ import {
 } from '../lib/shelf'
 import { listSomeday, listTrips, type SomedayIdea, type TripCard } from '../lib/trips'
 import { formatDates, plural } from '../lib/tripText'
+import { Icon } from '../components/Icon'
 
 /**
  * "Your trips" as a shelf of notebooks (mockup trips-welcome-v5, 15 Nov): the next trip big, with
@@ -241,21 +242,27 @@ function StartATrip({ trips }: { trips: TripCard[] }) {
         </Link>
         <Link to="/trips/import" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={64}>
-            <b>{tr('✦ From my AI')}</b>
+            <b>
+              <Icon name="ai" size={18} /> {tr('From my AI')}
+            </b>
             <span className="hand">{tr('paste its plan')}</span>
           </SketchBox>
         </Link>
         {trips.length > 0 && (
           <button type="button" className="new-page-link start__button" onClick={() => setPicking((p) => !p)}>
             <SketchBox weight="light" dashed className="new-page start" seed={65}>
-              <b>{tr('⧉ From a trip you had')}</b>
+              <b>
+                <Icon name="copy" size={18} /> {tr('From a trip you had')}
+              </b>
               <span className="hand">{tr('same route, fresh dates')}</span>
             </SketchBox>
           </button>
         )}
         <Link to="/demo" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={66}>
-            <b>{tr('◎ See the demo')}</b>
+            <b>
+              <Icon name="eye" size={18} /> {tr('See the demo')}
+            </b>
             <span className="hand">{tr('a real trip, names hidden')}</span>
           </SketchBox>
         </Link>

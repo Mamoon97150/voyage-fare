@@ -240,7 +240,7 @@ describe('where it is (maps-v6)', () => {
     )
     open('/trips/t1')
     const toggle = await screen.findByRole('button', { name: /Map of Day 2/ })
-    expect(toggle).toHaveTextContent('⌖ Map · 1')
+    expect(toggle).toHaveTextContent('Map · 1')
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('img', { name: /Map of Day 2/ })).toBeInTheDocument()

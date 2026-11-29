@@ -7,6 +7,7 @@ import { formatMoney } from '../../lib/money'
 import { useSaving } from '../../lib/useSaving'
 import { FormMessage } from '../AuthForm'
 import { SketchBox } from '../Sketch'
+import { Icon } from '../Icon'
 
 /*
  * The trip's email address (build 8 step 5b, mockup ai-reading-v5 screens 7–8): in Trip settings,
@@ -208,7 +209,7 @@ export function BringIn({ detail }: { detail: TripDetail }) {
       <h2 className="bring-in__title">{tr('Bring things in')}</h2>
       <ul className="bring-in__rows">
         <li>
-          <span aria-hidden="true">✉</span>
+          <Icon name="mail" />
           <span>
             {tr('Forward your bookings')}
             <small>{address ? tr('{0} · they wait in “To review”', address) : tr('to the trip’s own address')}</small>
@@ -232,7 +233,7 @@ export function BringIn({ detail }: { detail: TripDetail }) {
           )}
         </li>
         <li>
-          <span aria-hidden="true">📋</span>
+          <Icon name="paste" />
           <Link to={`/trips/${tripId}/booking-email`} className="bring-in__link">
             {tr('Paste a booking email')}
             <small>{tr('when forwarding isn’t handy')}</small>
@@ -242,7 +243,7 @@ export function BringIn({ detail }: { detail: TripDetail }) {
           </span>
         </li>
         <li>
-          <span aria-hidden="true">✦</span>
+          <Icon name="ai" />
           <Link to={`/trips/${tripId}/import`} className="bring-in__link">
             {tr('Import from my AI')}
             <small>{tr('its answer becomes lines')}</small>

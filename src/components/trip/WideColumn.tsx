@@ -8,6 +8,7 @@ import type { TripDetail } from '../../lib/trips'
 import { SketchBox } from '../Sketch'
 import { DayMap } from './DayMap'
 import { RouteCard } from './RouteCard'
+import { Icon } from '../Icon'
 
 /*
  * The trip's third column on a computer (build 8½, mockup desktop-v6): one big map, and what's
@@ -29,7 +30,11 @@ export function WideMap({ detail, focus, onBack }: { detail: TripDetail; focus: 
         {label} {tr('in')} {place.name}
       </h2>
       <p className="wide-map__note">
-        {view.stay ? '⌂ → ' : ''}
+        {view.stay && (
+          <>
+            <Icon name="stay" size={16} /> →{' '}
+          </>
+        )}
         {view.stops.map((s) => s.n).join(' → ')}
         {view.km !== null && ` · ${kmText(view.km)}`} ·{' '}
         <button type="button" className="link-button" onClick={onBack}>

@@ -25,6 +25,7 @@ import { createTrip, deleteTrip, importLines, pinPlaces, readTrip, type TripDeta
 import { formatDates, plural } from '../lib/tripText'
 import { useTrip } from '../lib/useTrip'
 import { useSaving } from '../lib/useSaving'
+import { Icon } from '../components/Icon'
 
 /*
  * "Import from my AI" (build 8 step 2, mockup import-ai-v5, 15 Nov). /trips/import makes a new trip,
@@ -125,7 +126,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
             ) : (
               <button type="button" className="button button--primary button--wide" onClick={() => void readIt()}>
                 <span className="ai-icon" aria-hidden="true">
-                  ✎
+                  <Icon name="ai" size={18} plain />
                 </span>
                 {tr('Read it for me')}
               </button>
@@ -182,7 +183,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
                           .catch(() => {})
                       }
                     >
-                      <span aria-hidden="true">📋</span> {tr('Paste')}
+                      <Icon name="paste" size={16} /> {tr('Paste')}
                     </button>
                   )}
                 </div>
@@ -384,7 +385,7 @@ function PreviewStep({
             </p>
             {readByAi && (
               <p className="ai-mark">
-                <span aria-hidden="true">✎</span> {tr('read by AI · check the prices')}
+                <Icon name="ai" size={16} /> {tr('read by AI · check the prices')}
               </p>
             )}
             {preview && (

@@ -17,6 +17,7 @@ import { FormActions } from '../FormActions'
 import { FormTitle } from './ItemForm'
 import { CurrencyPicker, RateField } from '../RateField'
 import { useSaving } from '../../lib/useSaving'
+import { Icon } from '../Icon'
 
 /**
  * Daily estimates (build 6, mockup daily-estimates-v4): what isn't planned line by line,
@@ -261,7 +262,7 @@ export function EstimateForm({
               onClick={() => pickCategory(c.key)}
             >
               <span className="chip__icon" aria-hidden="true">
-                {c.icon}
+                <Icon name={c.icon} size={18} />
               </span>{' '}
               {c.label}
             </button>
