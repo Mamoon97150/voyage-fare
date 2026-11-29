@@ -1,7 +1,7 @@
 import { tr } from '../../lib/i18n'
 import type { ReactNode } from 'react'
 import { formatMoney, formatWhole } from '../../lib/money'
-import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
+import { formatMinutes, isCovered, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
 import type { Item, Place, TicketMode } from '../../lib/trips'
 import { usePhoto } from '../../lib/usePhoto'
 import { MODES } from '../../lib/tripView'
@@ -29,19 +29,24 @@ const times = (w?: Way) =>
     <span className="cols__none">—</span>
   )
 
-function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: boolean): Row[] {
+function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: boolean, lines: OptionLine[]): Row[] {
   const whole = (l: OptionLine) => (l.option.amount === null ? null : Number(l.option.amount) * Number(l.option.rate))
   if (item.kind === 'housing')
     return [
-      {
-        label: tr('A night'),
-        cell: (l) =>
-          whole(l) !== null && place?.nights ? (
-            <span className="num">{formatWhole((whole(l) as number) / place.nights, currency)}</span>
-          ) : (
-            <span className="cols__none">—</span>
-          ),
-      },
+      // In a package there's no price for a night: no line when that's all there is (29 Nov).
+      ...(lines.every((l) => isCovered(item, l.option) && !whole(l))
+        ? []
+        : [
+            {
+              label: tr('A night'),
+              cell: (l: OptionLine) =>
+                whole(l) !== null && place?.nights && !(isCovered(item, l.option) && !whole(l)) ? (
+                  <span className="num">{formatWhole((whole(l) as number) / place.nights, currency)}</span>
+                ) : (
+                  <span className="cols__none">—</span>
+                ),
+            },
+          ]),
       {
         label: tr('Where'),
         cell: (l) => l.details.location ?? <span className="cols__none">—</span>,
@@ -113,7 +118,7 @@ export function OptionColumns({
   onEdit: (id: string) => void
   onFocus: (id: string | null) => void
 }) {
-  const rows = rowsFor(item, place, currency, roundTrip)
+  const rows = rowsFor(item, place, currency, roundTrip, lines)
   const cls = (l: OptionLine) =>
     `cols__cell${l.option.is_chosen ? ' cols__cell--chosen' : ''}${focused === l.option.id ? ' cols__cell--focused' : ''}`
   return (
@@ -141,13 +146,17 @@ export function OptionColumns({
         <div className="cols__label">{tr('Your share')}</div>
         {lines.map((l) => (
           <div key={l.option.id} className={cls(l)} onMouseEnter={() => onFocus(l.option.id)}>
-            <b className="cols__price num">{l.share === null ? '—' : formatWhole(l.share, currency)}</b>
-            {l.cheapest ? (
+            {isCovered(item, l.option) ? (
+              <b className="in-package">{tr('in the package')}</b>
+            ) : (
+              <b className="cols__price num">{l.share === null ? '—' : formatWhole(l.share, currency)}</b>
+            )}
+            {isCovered(item, l.option) ? null : l.cheapest ? (
               <span className="opt__tag opt__tag--best">{tr('Cheapest')}</span>
             ) : l.more ? (
               <span className="opt__tag">+{formatWhole(l.more, currency)}</span>
             ) : null}
-            {l.option.currency !== currency && l.option.amount !== null && (
+            {l.option.currency !== currency && l.option.amount !== null && !isCovered(item, l.option) && (
               <small className="cols__small">
                 {formatMoney(Number(l.option.amount), l.option.currency)} {tr('in all')}
               </small>

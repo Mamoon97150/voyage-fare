@@ -32,6 +32,7 @@ import {
   type Sort,
   type Subject,
   type Tab,
+  isCovered,
 } from '../lib/options'
 import { tripSubtitle } from '../lib/tripText'
 import {
@@ -298,7 +299,9 @@ function ItemOptions({
             text:
               l.option.amount === null
                 ? l.option.name.slice(0, 14)
-                : formatWhole(Number(l.option.amount) * Number(l.option.rate), detail.trip.currency),
+                : isCovered(item, l.option)
+                  ? tr('in the package')
+                  : formatWhole(Number(l.option.amount) * Number(l.option.rate), detail.trip.currency),
             chosen: l.option.is_chosen,
           }))
       : []

@@ -14,11 +14,23 @@ const OFF = '/__vf-keep-trips-off'
 // Functions that only read (safe to answer from the phone): the trip's money, Your trips.
 const READ_RPC = new Set(['trip_settlement', 'trip_cards', 'am_i_admin', 'shared_trip'])
 
+// A web page in place of a style sheet or a script (a deployment half done, 29 Nov: the app opened
+// without its styles) is never kept, and the new version's files always come from the server.
+const isRight = (path, response) =>
+  response.ok && (path.endsWith('.html') || !(response.headers.get('Content-Type') ?? '').includes('text/html'))
+
+async function keepFile(cache, file) {
+  const response = await fetch(new Request(file, { cache: 'reload' }))
+  // Not there yet: this version isn't installed, the one before keeps working, the next visit tries again.
+  if (!isRight(file, response)) throw new Error(`${file} isn’t ready`)
+  await cache.put(file, response)
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(FILES))
+      .then((cache) => Promise.all(FILES.map((file) => keepFile(cache, file))))
       .then(() => self.skipWaiting()),
   )
 })
@@ -106,7 +118,7 @@ self.addEventListener('fetch', (event) => {
       (kept) =>
         kept ||
         fetch(request).then((response) => {
-          if (response.ok && response.type === 'basic') {
+          if (isRight(url.pathname, response) && response.type === 'basic') {
             const copy = response.clone()
             caches.open(CACHE).then((cache) => cache.put(request, copy))
           }

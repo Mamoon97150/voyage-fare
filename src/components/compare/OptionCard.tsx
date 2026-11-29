@@ -1,7 +1,7 @@
 import { plural } from '../../lib/tripText'
 import { tr } from '../../lib/i18n'
 import { formatMoney, formatWhole } from '../../lib/money'
-import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
+import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way, isCovered } from '../../lib/options'
 import type { Item, Place, TicketMode } from '../../lib/trips'
 import { MODES } from '../../lib/tripView'
 import { Underlined } from '../Sketch'
@@ -56,7 +56,7 @@ export function OptionCard({
   const mode = (details.mode ?? 'plane') as TicketMode
   const settled = chosen && (item.status === 'booked' || item.status === 'paid')
   // Covered by a package (build 6): the chosen one has no price of its own, like on the trip page.
-  const covered = chosen && !!item.package_id && item.status !== 'dropped'
+  const covered = isCovered(item, option)
 
   const price = details.prices
     ? `${formatMoney(details.prices[0], own)} + ${formatMoney(details.prices[1], own)}`

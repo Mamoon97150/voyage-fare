@@ -14,6 +14,42 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="Voyage Fare — see your whole trip, and know exactly what it really costs." />
     <title>Voyage Fare</title>
+    <!-- A style sheet or script that didn't load (29 Nov): drop what this browser kept of the app,
+         ask the server again, and open once more. Once only; never without the internet. -->
+    <script>
+      addEventListener(
+        'error',
+        function (e) {
+          var t = e.target
+          var file = t && (t.tagName === 'LINK' ? t.rel === 'stylesheet' && t.href : t.tagName === 'SCRIPT' && t.src)
+          if (!file || file.indexOf(location.origin + '/assets/') !== 0 || !navigator.onLine) return
+          try {
+            if (sessionStorage.getItem('vf-mended') === file) return
+            sessionStorage.setItem('vf-mended', file)
+          } catch (x) {
+            return
+          }
+          var clean = window.caches
+            ? caches.keys().then(function (keys) {
+                return Promise.all(
+                  keys.map(function (k) {
+                    return k.indexOf('vf-app-') === 0 && caches.delete(k)
+                  }),
+                )
+              })
+            : Promise.resolve()
+          clean
+            .then(function () {
+              return Promise.all([fetch(file, { cache: 'reload' }), fetch('/', { cache: 'reload' })])
+            })
+            .catch(function () {})
+            .then(function () {
+              location.reload()
+            })
+        },
+        true,
+      )
+    </script>
     <!-- Dark mode (16 Nov): the right colours from the first paint (Me → Look; src/lib/theme.ts). -->
     <script>
       try {

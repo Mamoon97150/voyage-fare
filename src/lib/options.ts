@@ -43,6 +43,10 @@ export type OptionDetails = JourneyDetails & StayDetails
 export const detailsOf = (o: Pick<TripOption, 'details'>): OptionDetails =>
   o.details && typeof o.details === 'object' && !Array.isArray(o.details) ? (o.details as OptionDetails) : {}
 
+/** The chosen option of a line a package covers (build 6): it has no price of its own. */
+export const isCovered = (item: Pick<Item, 'package_id' | 'status'>, option: Pick<TripOption, 'is_chosen'>) =>
+  option.is_chosen && !!item.package_id && item.status !== 'dropped'
+
 // ── Durations, from the times (13 Nov: for now; local times, so a time difference skews it) ──
 
 const minutesOf = (t?: string) => {

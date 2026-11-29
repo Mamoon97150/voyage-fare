@@ -5,7 +5,7 @@ import { isReadOnly, tripBase } from '../../lib/demo'
 import { nearOf } from '../../lib/itemDetails'
 import { daySections, momentDays, type DaySection, momentName } from '../../lib/moments'
 import { formatWhole, parseAmount } from '../../lib/money'
-import { optionCount } from '../../lib/options'
+import { isCovered, optionCount } from '../../lib/options'
 import { emptyCity, rememberedSpots, searchSpots, type CityValue } from '../../lib/places'
 import { isToTry, placeDays } from '../../lib/toTry'
 import { dayLabel, itemTitle } from '../../lib/tripView'
@@ -222,9 +222,10 @@ function priceText(detail: TripDetail, item: Item): string | null {
   const own = detail.options.filter((o) => o.item_id === item.id)
   const option = own.find((o) => o.is_chosen) ?? (own.length === 1 ? own[0] : undefined)
   if (!option) return own.length > 1 ? tr('to decide') : null
+  if (isCovered(item, option)) return tr('in the package')
   if (option.amount === null) return null
   return Number(option.amount) === 0
-    ? 'free'
+    ? tr('free')
     : formatWhole(Number(option.amount) * Number(option.rate), detail.trip.currency)
 }
 
