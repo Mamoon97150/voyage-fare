@@ -97,7 +97,9 @@ describe('paste a booking email (build 8 step 5a)', () => {
     type('The confirmation email', 'Resmont Travel: your Rosario Islands day trip…')
     click('Read it')
     expect(await screen.findByText('Not in the trip yet')).toBeInTheDocument()
-    fireEvent.click(await screen.findByRole('button', { name: 'Add it, booked' }))
+    // Greyed until the exchange rate is there.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add it, booked' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Add it, booked' }))
     await waitFor(() => expect(data.applyBooking).toHaveBeenCalled())
     expect(data.applyBooking).toHaveBeenCalledWith(
       expect.objectContaining({
