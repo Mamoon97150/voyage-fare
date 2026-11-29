@@ -2,7 +2,7 @@ import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { deleteItem, updateTicket, type TicketMode, type TripDetail } from '../../lib/trips'
 import { itemLine, MODES, ticketOf, type LegLine, type Mode } from '../../lib/tripView'
-import { amountText, priceInCompare, priceOf, statusWord } from './itemShared'
+import { rowAmountText, priceInCompare, priceOf, statusWord } from './itemShared'
 import { StatusForm } from './StatusForm'
 import { WhoFor } from './WhoFor'
 import { TicketForm } from './TicketForm'
@@ -106,9 +106,7 @@ export function RouteGap({
               </span>
               {!isReturn && (
                 <span className="item-row__amount num">
-                  <b className={item.package_id && item.status !== 'dropped' ? 'in-package' : undefined}>
-                    {amountText(line, item, detail.trip.currency)}
-                  </b>
+                  <b>{rowAmountText(line, item, detail.trip.currency)}</b>
                   <span className={statusWord(item)?.className ?? 'item-row__status'}>
                     <i className={`dot ${dot}`} aria-hidden="true" /> {statusWord(item)?.text}
                   </span>

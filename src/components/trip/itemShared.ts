@@ -25,6 +25,10 @@ export function amountText(line: ItemLine, item: Item, currency: string): string
   return formatWhole(line.amount, currency)
 }
 
+/** On the trip page a covered line takes two lines, "in the" over "PACKAGE" (Djamina, 29 Nov). */
+export const rowAmountText = (line: ItemLine, item: Item, currency: string) =>
+  item.package_id && item.status !== 'dropped' ? tr('in the') : amountText(line, item, currency)
+
 export const priceOf = (detail: TripDetail, item: Item) => {
   const current = detail.amounts.find((a) => a.item_id === item.id)?.current
   return current === null || current === undefined ? null : Number(current)
@@ -56,9 +60,10 @@ export function priceInCompare(detail: TripDetail, item: Item): { text: string; 
   return { text: parts.join(' · '), link: compareLink(detail, item) }
 }
 
-/** The small word under the amount: the status. A line a package covers already says so in its amount. */
+/** The small word under the amount: the status, or "Package" (blue) for a line a package covers. */
 export function statusWord(item: Item): { text: string; className: string } | null {
-  if (item.package_id && item.status !== 'dropped') return null
+  if (item.package_id && item.status !== 'dropped')
+    return { text: tr('Package'), className: 'item-row__status item-row__status--package' }
   const text = STATUS[item.status]
   return text ? { text, className: 'item-row__status' } : null
 }

@@ -318,6 +318,7 @@ export const fr: Record<string, string> = {
   left: 'à payer',
   'Whole price': 'Prix total',
   'in the package': 'dans le forfait',
+  'in the': 'dans le',
   ' for {0}': ' pour {0}',
   ', {0} each': ', {0} chacun',
   'the booking ↗': 'la réservation ↗',

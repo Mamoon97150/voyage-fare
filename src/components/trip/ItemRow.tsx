@@ -9,7 +9,7 @@ import { placeDays } from '../../lib/toTry'
 import { coversText, daysText, itemLine, itemTitle, kindLabel, leftLine, type Mode } from '../../lib/tripView'
 import { LeftWords } from './LeftWords'
 import { optionCount } from '../../lib/options'
-import { amountText, priceInCompare, priceOf, statusWord } from './itemShared'
+import { amountText, priceInCompare, priceOf, rowAmountText, statusWord } from './itemShared'
 import { ItemForm } from './ItemForm'
 import { ItemPeek } from './ItemPeek'
 import { isReadOnly } from '../../lib/demo'
@@ -183,8 +183,8 @@ export function ItemRow({
           <BookingMarks detail={detail} item={item} />
         </span>
         <span className="item-row__amount num">
-          <b className={foodBudget ? 'item-row__food' : item.package_id && !dropped ? 'in-package' : undefined}>
-            {foodBudget ? tr('in your food budget') : amountText(line, item, detail.trip.currency)}
+          <b className={foodBudget ? 'item-row__food' : undefined}>
+            {foodBudget ? tr('in your food budget') : rowAmountText(line, item, detail.trip.currency)}
           </b>
           {!foodBudget && statusWord(item) && (
             <span className={statusWord(item)!.className}>{statusWord(item)!.text}</span>
