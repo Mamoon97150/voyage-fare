@@ -36,7 +36,17 @@ export function TripTopBar({
       </Link>
       <div className="screen__heading">
         <h1 className="screen__title screen__title--trip">{title}</h1>
-        {subtitle && <p className="screen__sub">{subtitle}</p>}
+        {subtitle && (
+          <p className="screen__sub">
+            {/* In the computer's narrow side bar each part takes its own line. */}
+            {subtitle.split(' · ').map((part, i) => (
+              <span key={part} className="screen__sub-part">
+                {i > 0 && <span className="screen__sub-dot"> · </span>}
+                {part}
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       {travellers && <TripTools tripId={tripId} travellers={travellers} userId={userId} detail={detail} />}
     </header>

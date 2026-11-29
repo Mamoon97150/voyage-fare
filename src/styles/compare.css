@@ -702,12 +702,6 @@
   flex: none;
 }
 
-@media (max-width: 900px) {
-  .days-wide {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* In a narrow column the buttons go to the next line rather than out of the sheet. */
 .days-wide .add-item__actions,
 .pick__more .add-item__actions {
@@ -726,4 +720,64 @@
 .days-wide .confirm-delete .button--danger {
   flex-basis: 10rem;
   height: auto;
+}
+
+/* No day yet stays in view while the days scroll; longer than the screen, it scrolls on its own. */
+.days-wide__none {
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+  padding: 0 var(--space-1) var(--space-2);
+}
+
+/* Under the bar of a tablet or a small laptop. */
+@media (max-width: 1179px) {
+  .days-wide__none {
+    top: 5rem;
+    max-height: calc(100dvh - 6rem);
+  }
+}
+
+@media (max-width: 999px) {
+  .days-wide {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: var(--space-4);
+  }
+}
+
+/* On the phone it waits at the bottom, above the menu. */
+.days-tray {
+  position: sticky;
+  bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  z-index: 5;
+  margin: var(--space-2) calc(-1 * var(--space-2)) 0;
+  padding: 0 var(--space-3);
+  background: var(--paper-raised);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+
+.days-tray__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pen);
+}
+
+.days-tray__list {
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+
+.days-tray__item {
+  padding-top: var(--space-2);
 }

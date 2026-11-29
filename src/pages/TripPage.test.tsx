@@ -13,7 +13,7 @@ describe('inside a trip', () => {
   it('says what the trip is, with a dash for the budget', async () => {
     open('/trips/t1')
     expect(await screen.findByRole('heading', { name: 'Colombia' })).toBeInTheDocument()
-    expect(screen.getByText('Dates not decided · 2 travellers')).toBeInTheDocument()
+    expect(document.querySelector('.screen__sub')).toHaveTextContent('Dates not decided · 2 travellers')
     expect(screen.getByText('your share')).toBeInTheDocument()
     expect(screen.getByText('Target 2 500 €. Nothing priced yet.')).toBeInTheDocument()
   })

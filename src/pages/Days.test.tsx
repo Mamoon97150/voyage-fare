@@ -348,6 +348,24 @@ describe('Compare’s Days', () => {
     await waitFor(() => expect(data.putInMoment).toHaveBeenCalledWith('isl', 'mor'))
   })
 
+  it('on the phone, No day yet stays at hand; the day looked at comes first', async () => {
+    await onCompare(day2({ items: [line('isl', 'Rosario islands', { day_number: null })] }))
+    fireEvent.click(screen.getByRole('button', { name: /No day yet · 1/ }))
+    const put = screen.getByLabelText('Put Rosario islands on')
+    const labels = within(put)
+      .getAllByRole('option')
+      .map((o) => o.textContent)
+    expect(labels.slice(0, 2)).toEqual(['Put on…', 'Day 2 · Evening in Cartagena'])
+    expect(labels.indexOf('Day 2 · by itself')).toBeLessThan(labels.indexOf('Day 1 · by itself'))
+    fireEvent.change(put, { target: { value: 'day:2' } })
+    await waitFor(() => expect(data.setRestaurantDay).toHaveBeenCalledWith('isl', 2))
+  })
+
+  it('nothing waiting: no tray', async () => {
+    await onCompare()
+    expect(screen.queryByRole('button', { name: /No day yet ·/ })).toBeNull()
+  })
+
   it('several providers: which one, and the others a tap away', async () => {
     await onCompare(day2({ options: [opt('a', 'fort', 'Provider A', 45), opt('b', 'fort', 'Provider B', 38, true)] }))
     expect(screen.getByText('with Provider B')).toBeInTheDocument()

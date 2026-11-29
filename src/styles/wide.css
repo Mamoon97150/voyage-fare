@@ -35,6 +35,14 @@
     font-size: var(--text-2xl);
   }
 
+  .trip-wide__side .screen__sub-part {
+    display: block;
+  }
+
+  .trip-wide__side .screen__sub-dot {
+    display: none;
+  }
+
   /* The pages, one under the other; where you are is said by the word itself (bold, underlined
    in crayon colour), never by a bar down the side. */
   .trip-wide__side .trip-nav {

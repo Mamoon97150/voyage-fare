@@ -94,7 +94,14 @@ export function DaysPage({
           </button>
         ))}
       </div>
-      {shown === 'none' ? <NoDay ctx={ctx} /> : <Day key={shown} ctx={ctx} day={shown} />}
+      {shown === 'none' ? (
+        <NoDay ctx={ctx} />
+      ) : (
+        <>
+          <Day key={shown} ctx={ctx} day={shown} />
+          <Tray ctx={ctx} day={shown} />
+        </>
+      )}
     </>
   )
 }
@@ -317,13 +324,23 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
 }
 
 /** Move it: to a moment or a meal, to a day by itself, or to No day yet. */
-function PutOn({ ctx, item }: { ctx: Ctx; item: Item }) {
+function PutOn({ ctx, item, first }: { ctx: Ctx; item: Item; first?: number }) {
   const { detail, place, days, onChanged } = ctx
   const [error, setError] = useState<string>()
   const { busy, run } = useSaving()
   const moments = (detail.moments ?? [])
     .filter((m) => m.place_id === place.id && (m.kind !== 'meal' || item.kind === 'restaurant'))
     .sort((a, b) => a.day_number - b.day_number)
+
+  // The day being looked at comes first (the phone's tray).
+  const targets = [
+    ...moments
+      .filter((m) => m.id !== item.moment_id)
+      .map((m) => ({ day: m.day_number, value: m.id, label: `Day ${m.day_number} · ${m.name}` })),
+    ...days
+      .filter((d) => d !== item.day_number || item.moment_id)
+      .map((d) => ({ day: d, value: `day:${d}`, label: `Day ${d} · by itself` })),
+  ].sort((a, b) => Number(b.day === first) - Number(a.day === first))
 
   async function put(to: string) {
     setError(undefined)
@@ -348,20 +365,11 @@ function PutOn({ ctx, item }: { ctx: Ctx; item: Item }) {
         onChange={(e) => e.target.value && void put(e.target.value)}
       >
         <option value="">Put on…</option>
-        {moments
-          .filter((m) => m.id !== item.moment_id)
-          .map((m) => (
-            <option key={m.id} value={m.id}>
-              Day {m.day_number} · {m.name}
-            </option>
-          ))}
-        {days
-          .filter((d) => d !== item.day_number || item.moment_id)
-          .map((d) => (
-            <option key={d} value={`day:${d}`}>
-              Day {d} · by itself
-            </option>
-          ))}
+        {targets.map((t) => (
+          <option key={t.value} value={t.value}>
+            {t.label}
+          </option>
+        ))}
         {(item.day_number !== null || item.moment_id) && <option value="none">No day yet</option>}
       </select>
     </div>
@@ -457,11 +465,9 @@ function Asked({ ctx, item }: { ctx: Ctx; item: Item }) {
   )
 }
 
-/** Ideas with no day (To try), and decisions not on a day yet. */
-function NoDay({ ctx }: { ctx: Ctx }) {
-  const { detail, place, readOnly, onChanged } = ctx
-  const [adding, setAdding] = useState(false)
-  const none = detail.items.filter(
+/** What waits with no day in a place: nothing on a day, in a moment, or dropped. */
+const waitingIn = (detail: TripDetail, place: Place) =>
+  detail.items.filter(
     (i) =>
       i.place_id === place.id &&
       (i.kind === 'activity' || i.kind === 'restaurant') &&
@@ -469,6 +475,39 @@ function NoDay({ ctx }: { ctx: Ctx }) {
       !i.moment_id &&
       i.status !== 'dropped',
   )
+
+/** The phone's No day yet (28 Nov): always at the bottom while a day scrolls, ready to put on it. */
+function Tray({ ctx, day }: { ctx: Ctx; day: number }) {
+  const [open, setOpen] = useState(false)
+  const items = waitingIn(ctx.detail, ctx.place)
+  if (ctx.readOnly || items.length === 0) return null
+  return (
+    <div className="days-tray">
+      <button type="button" className="days-tray__head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        No day yet · {items.length}
+        <span aria-hidden="true">{open ? '▾' : '▴'}</span>
+      </button>
+      {open && (
+        <ul className="picks days-tray__list" aria-label="No day yet">
+          {items.map((i) => (
+            <li key={i.id} className="pick days-tray__item">
+              <span>
+                <i className={`cat-dot cat-dot--${i.kind}`} aria-hidden="true" /> {i.name}
+              </span>
+              <PutOn ctx={ctx} item={i} first={day} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** Ideas with no day (To try), and decisions not on a day yet. */
+function NoDay({ ctx }: { ctx: Ctx }) {
+  const { detail, place, readOnly, onChanged } = ctx
+  const [adding, setAdding] = useState(false)
+  const none = waitingIn(detail, place)
   const ideas = none.filter((i) => isToTry(i, detail.options))
   const others = none.filter((i) => !ideas.includes(i))
   return (
