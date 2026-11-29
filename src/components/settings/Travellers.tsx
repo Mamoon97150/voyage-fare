@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { FormMessage } from '../AuthForm'
 import { SketchBox } from '../Sketch'
@@ -56,7 +57,7 @@ export function Travellers({
     event.preventDefault()
     setError(undefined)
     if (!newName.trim()) {
-      setError('Type a name first.')
+      setError(tr('Type a name first.'))
       return
     }
     await run(async () => {
@@ -70,7 +71,7 @@ export function Travellers({
     <>
       <SketchBox weight="strong" tape="green" className="form__sheet settings__travellers" seed={73}>
         <h2 className="sheet-title" id="travellers">
-          Travellers <small className="sheet-title__note hand-note">each has their own share</small>
+          {tr('Travellers')} <small className="sheet-title__note hand-note">{tr('each has their own share')}</small>
         </h2>
         <ul className="people">
           {travellers.map((t) => (
@@ -89,24 +90,26 @@ export function Travellers({
         </ul>
         <form onSubmit={add} noValidate className="settings__add">
           <label htmlFor="settings-new-traveller" className="visually-hidden">
-            New traveller
+            {tr('New traveller')}
           </label>
           <input
             id="settings-new-traveller"
             className="field__input"
-            placeholder="Add someone: Dana"
+            placeholder={tr('Add someone: Dana')}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
           />
           <button type="submit" className="button button--quiet" disabled={busy}>
-            {busy ? 'Adding…' : 'Add'}
+            {busy ? tr('Adding…') : tr('Add')}
           </button>
         </form>
         {error && <FormMessage tone="error">{error}</FormMessage>}
         <PayGroups detail={detail} onChanged={onChanged} />
       </SketchBox>
       {canInvite && travellers.length > 1 && (
-        <p className="settings__margin-note">No need to invite everyone: a name is enough to count their share.</p>
+        <p className="settings__margin-note">
+          {tr('No need to invite everyone: a name is enough to count their share.')}
+        </p>
       )}
     </>
   )
@@ -165,13 +168,13 @@ function TravellerRow({
           >
             <input
               className="field__input people__input"
-              aria-label={`New name for ${traveller.name}`}
+              aria-label={tr('New name for {0}', traveller.name)}
               value={name}
               autoFocus
               onChange={(e) => setName(e.target.value)}
             />
             <button type="submit" className="button button--quiet" disabled={busy}>
-              Save
+              {tr('Save')}
             </button>
           </form>
         ) : (
@@ -186,16 +189,16 @@ function TravellerRow({
               type="button"
               className="place__edit"
               onClick={() => setMode('rename')}
-              aria-label={`Rename ${traveller.name}`}
+              aria-label={tr('Rename {0}', traveller.name)}
             >
-              Rename
+              {tr('Rename')}
             </button>
             {removable && (
               <button
                 type="button"
                 className="people__remove"
                 onClick={() => setMode('remove')}
-                aria-label={`Remove ${traveller.name}`}
+                aria-label={tr('Remove {0}', traveller.name)}
               >
                 ✕
               </button>
@@ -204,7 +207,7 @@ function TravellerRow({
         )}
         {mode === 'rename' && (
           <button type="button" className="place__edit" onClick={() => setMode('view')}>
-            Cancel
+            {tr('Cancel')}
           </button>
         )}
       </div>
@@ -220,11 +223,12 @@ function TravellerRow({
       {mode === 'remove' && (
         <div className="confirm-delete">
           <p className="field__hint">
-            Their share is spread over the others.{onTrip ? ` ${traveller.name} won’t see the trip any more.` : ''}
+            {tr('Their share is spread over the others.')}
+            {onTrip ? tr(' {0} won’t see the trip any more.', traveller.name) : ''}
           </p>
           <div className="add-item__actions">
             <button type="button" className="button button--quiet" onClick={() => setMode('view')} disabled={busy}>
-              Keep {traveller.name}
+              {tr('Keep')} {traveller.name}
             </button>
             <button
               type="button"
@@ -232,7 +236,7 @@ function TravellerRow({
               onClick={() => void save(() => removeTraveller(traveller.id))}
               disabled={busy}
             >
-              {busy ? 'Removing…' : `Yes, remove ${traveller.name}`}
+              {busy ? tr('Removing…') : tr('Yes, remove {0}', traveller.name)}
             </button>
           </div>
         </div>
@@ -256,23 +260,26 @@ function TravellerState({
   invite?: Invitation
   canInvite: boolean
 }) {
-  if (isYou) return <small className="people__state">{isCreator ? 'You · created the trip' : 'You'}</small>
+  if (isYou) return <small className="people__state">{isCreator ? tr('You · created the trip') : tr('You')}</small>
   if (onTrip)
     return (
       <>
-        <small className="people__state people__state--in">On the trip</small>
-        <span className="people__hand">opens it on their phone</span>
+        <small className="people__state people__state--in">{tr('On the trip')}</small>
+        <span className="people__hand">{tr('opens it on their phone')}</span>
       </>
     )
   if (invite)
     return (
       <>
-        <small className="people__state people__state--wait">Invited</small>
-        <span className="people__hand">{sentAgo(invite.created_at)}, not opened yet</span>
+        <small className="people__state people__state--wait">{tr('Invited')}</small>
+        <span className="people__hand">
+          {sentAgo(invite.created_at)}
+          {tr(', not opened yet')}
+        </span>
       </>
     )
   if (!canInvite) return null
-  return <small className="people__state">Not invited yet</small>
+  return <small className="people__state">{tr('Not invited yet')}</small>
 }
 
 /** "Invite" opens the link right there; an invited name can get it again or cancel it. */
@@ -316,10 +323,10 @@ function InviteActions({
 
   async function share() {
     if (!link) return
-    const text = `Join our trip on Voyage Fare: you’re ${traveller.name} on it.`
+    const text = tr('Join our trip on Voyage Fare: you’re {0} on it.', traveller.name)
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Voyage Fare', text, url: link })
+        await navigator.share({ title: tr('Voyage Fare'), text, url: link })
         return
       } catch (e) {
         if ((e as Error).name === 'AbortError') return
@@ -335,7 +342,7 @@ function InviteActions({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      setError('Couldn’t copy it: select the link and copy it by hand.')
+      setError(tr('Couldn’t copy it: select the link and copy it by hand.'))
     }
   }
 
@@ -346,15 +353,15 @@ function InviteActions({
           {invite ? (
             <>
               <button type="button" className="button button--small" onClick={getLink} disabled={busy}>
-                Send the link again
+                {tr('Send the link again')}
               </button>
               <button type="button" className="button button--small" onClick={cancel} disabled={busy}>
-                Cancel the invite
+                {tr('Cancel the invite')}
               </button>
             </>
           ) : (
             <button type="button" className="button button--small invite__open" onClick={getLink} disabled={busy}>
-              {busy ? 'Making the link…' : 'Invite'}
+              {busy ? tr('Making the link…') : tr('Invite')}
             </button>
           )}
         </div>
@@ -362,33 +369,36 @@ function InviteActions({
       {open && link && (
         <div className="invite__box">
           <p>
-            Send {traveller.name} this link. When they open it and sign in, they join the trip{' '}
-            <b>as {traveller.name}</b>, and see their own share.
+            {tr('Send')} {traveller.name} {tr('this link. When they open it and sign in, they join the trip')}{' '}
+            <b>
+              {tr('as')} {traveller.name}
+            </b>
+            {tr(', and see their own share.')}
           </p>
           <input
             className="invite__link"
             readOnly
             value={link}
-            aria-label={`Link for ${traveller.name}`}
+            aria-label={tr('Link for {0}', traveller.name)}
             onFocus={(e) => e.currentTarget.select()}
           />
           <div className="invite__row">
             <button type="button" className="button button--primary" onClick={share}>
-              Share…
+              {tr('Share…')}
             </button>
             <button type="button" className="button button--quiet" onClick={copy}>
-              {copied ? 'Copied ✓' : 'Copy'}
+              {copied ? tr('Copied ✓') : tr('Copy')}
             </button>
           </div>
-          <span className="invite__arrow">↑ WhatsApp, Messages, mail…</span>
-          <p className="people__hand">works once · for 14 days · you can cancel it</p>
+          <span className="invite__arrow">{tr('↑ WhatsApp, Messages, mail…')}</span>
+          <p className="people__hand">{tr('works once · for 14 days · you can cancel it')}</p>
           <div className="invite__buttons">
             <button type="button" className="link-button" onClick={() => onOpen(false)}>
-              Done
+              {tr('Done')}
             </button>
             <span aria-hidden="true"> · </span>
             <button type="button" className="link-button" onClick={cancel} disabled={busy}>
-              Cancel the invite
+              {tr('Cancel the invite')}
             </button>
           </div>
         </div>

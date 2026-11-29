@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Field, FieldErrors } from '../lib/authForm'
@@ -20,7 +21,7 @@ export function AuthSheet({
     <div className="auth">
       <Link to="/" className="auth__brand">
         <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span>Voyage Fare</span>
+        <span>{tr('Voyage Fare')}</span>
       </Link>
       <main className="auth__page">
         {drawing && <Sketch name={drawing} width={330} />}
@@ -77,9 +78,9 @@ export function TextField({ field, label, type, value, onChange, errors, autoCom
             className="field__show"
             onClick={() => setShown((s) => !s)}
             aria-pressed={shown}
-            aria-label={shown ? 'Hide password' : 'Show password'}
+            aria-label={shown ? tr('Hide password') : tr('Show password')}
           >
-            {shown ? 'Hide' : 'Show'}
+            {shown ? tr('Hide') : tr('Show')}
           </button>
         )}
       </div>
@@ -135,14 +136,14 @@ export function ResendLink({
     const error = await sendLink(kind, email, next)
     setState(error ? 'error' : 'sent')
   }
-  if (state === 'sent') return <span className="resend resend--sent">A new link is on its way.</span>
+  if (state === 'sent') return <span className="resend resend--sent">{tr('A new link is on its way.')}</span>
   return (
     <span className="resend">
       <button type="button" className="link-button" onClick={send} disabled={state === 'sending' || !email.trim()}>
-        {state === 'sending' ? 'Sending…' : label}
+        {state === 'sending' ? tr('Sending…') : label}
       </button>
       {state === 'error' && (
-        <span className="resend__error"> Couldn’t send it. Wait a few minutes, then try again.</span>
+        <span className="resend__error"> {tr('Couldn’t send it. Wait a few minutes, then try again.')}</span>
       )}
     </span>
   )
@@ -152,8 +153,8 @@ export function ResendLink({
 export function JustLooking() {
   return (
     <p className="just-looking">
-      <span className="hand">just looking?</span>
-      <Link to="/demo">Try it with a real trip ›</Link>
+      <span className="hand">{tr('just looking?')}</span>
+      <Link to="/demo">{tr('Try it with a real trip ›')}</Link>
     </p>
   )
 }

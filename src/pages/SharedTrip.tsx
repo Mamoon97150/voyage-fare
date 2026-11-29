@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Route, Routes, useParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -71,11 +72,11 @@ function LinkOff() {
   return (
     <div className="screen link-off">
       <div className="screen__body link-off__body">
-        <p className="hand">this page is closed</p>
-        <h1 className="link-off__title">This link doesn’t work any more</h1>
-        <p className="link-off__lead">The person who shared it turned it off. Ask them for a new one.</p>
+        <p className="hand">{tr('this page is closed')}</p>
+        <h1 className="link-off__title">{tr('This link doesn’t work any more')}</h1>
+        <p className="link-off__lead">{tr('The person who shared it turned it off. Ask them for a new one.')}</p>
         <Link to="/" className="button button--quiet">
-          What’s Voyage Fare?
+          {tr('What’s Voyage Fare?')}
         </Link>
       </div>
     </div>

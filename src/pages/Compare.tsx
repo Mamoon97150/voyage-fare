@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { tripBase, useTripId, useViewer } from '../lib/demo'
 import { DemoStrip, YourTurn, demoShare } from '../components/DemoParts'
 import { useState } from 'react'
@@ -51,11 +52,15 @@ import { useSaving } from '../lib/useSaving'
 
 const EMPTY: Record<Tab, { kind: ItemKind; add: string; none: (where: string) => string }> = {
   travel: { kind: 'transport', add: '', none: () => '' },
-  stay: { kind: 'housing', add: 'Add a place to stay', none: (w) => `No place to stay yet in ${w}` },
-  around: { kind: 'car_rental', add: 'Add a way to get around', none: (w) => `Nothing to get around ${w} yet` },
-  days: { kind: 'activity', add: 'Add an activity', none: (w) => `Nothing to do yet in ${w}` },
-  activities: { kind: 'activity', add: 'Add an activity', none: (w) => `No activities yet in ${w}` },
-  food: { kind: 'restaurant', add: 'Add a place to eat', none: (w) => `No places to eat yet in ${w}` },
+  stay: { kind: 'housing', add: tr('Add a place to stay'), none: (w) => tr('No place to stay yet in {0}', w) },
+  around: {
+    kind: 'car_rental',
+    add: tr('Add a way to get around'),
+    none: (w) => tr('Nothing to get around {0} yet', w),
+  },
+  days: { kind: 'activity', add: tr('Add an activity'), none: (w) => tr('Nothing to do yet in {0}', w) },
+  activities: { kind: 'activity', add: tr('Add an activity'), none: (w) => tr('No activities yet in {0}', w) },
+  food: { kind: 'restaurant', add: tr('Add a place to eat'), none: (w) => tr('No places to eat yet in {0}', w) },
 }
 
 /**
@@ -74,7 +79,7 @@ export function Compare() {
   if (loadError) {
     return (
       <div className="screen">
-        <TripTopBar title="Compare" />
+        <TripTopBar title={tr('Compare')} />
         <div className="screen__body">
           <FormMessage tone="error">{loadError}</FormMessage>
         </div>
@@ -85,10 +90,10 @@ export function Compare() {
   if (detail === null) {
     return (
       <div className="screen">
-        <TripTopBar title="Compare" />
+        <TripTopBar title={tr('Compare')} />
         <div className="screen__body">
           <p className="screen__intro">
-            This trip isn’t here. <Link to="/trips">Back to your trips</Link>
+            {tr('This trip isn’t here.')} <Link to="/trips">{tr('Back to your trips')}</Link>
           </p>
         </div>
       </div>
@@ -135,7 +140,7 @@ export function Compare() {
                   type="button"
                   className="page-head__turn"
                   onClick={() => go({ page: subjects[index - 1].key })}
-                  aria-label="Previous page"
+                  aria-label={tr('Previous page')}
                 >
                   ‹ {subjects[index - 1].title}
                 </button>
@@ -151,7 +156,7 @@ export function Compare() {
                   type="button"
                   className="page-head__turn page-head__turn--next"
                   onClick={() => go({ page: subjects[index + 1].key })}
-                  aria-label="Next page"
+                  aria-label={tr('Next page')}
                 >
                   {subjects[index + 1].title} ›
                 </button>
@@ -203,17 +208,19 @@ export function Compare() {
         <div className="screen__body">
           <SketchBox tape="mustard" className="empty" seed={81}>
             <Sketch name="compare-empty" width={230} />
-            <h2 className="empty__title">{tab === 'travel' ? 'No journeys yet' : 'Add a place first'}</h2>
+            <h2 className="empty__title">{tab === 'travel' ? tr('No journeys yet') : tr('Add a place first')}</h2>
             <p className="hand empty__note">
-              {tab === 'travel' ? 'where are you flying?' : 'then compare what’s there'}
+              {tab === 'travel' ? tr('where are you flying?') : tr('then compare what’s there')}
             </p>
             <p className="field__hint">
               {tab === 'travel'
-                ? 'Add a ticket from the trip page (Whole trip → Transport): it becomes a journey here, with its options.'
-                : 'Places are added on the trip page.'}
+                ? tr(
+                    'Add a ticket from the trip page (Whole trip → Transport): it becomes a journey here, with its options.',
+                  )
+                : tr('Places are added on the trip page.')}
             </p>
             <Link to={tripBase(detail.trip)} className="button button--quiet">
-              Go to the trip
+              {tr('Go to the trip')}
             </Link>
           </SketchBox>
         </div>
@@ -302,11 +309,11 @@ function ItemOptions({
       ? { text: daysText(item, detail.trip.start_date) as string }
       : null,
     showName ? { text: item.name, tone: 'what' as const } : null,
-    sharedBy > 0 && sharedBy < detail.travellers.length ? { text: `for ${sharedBy}` } : null,
+    sharedBy > 0 && sharedBy < detail.travellers.length ? { text: tr('for {0}', sharedBy) } : null,
     item.status === 'dropped'
       ? { text: 'dropped', tone: 'dropped' as const }
       : !detail.options.some((o) => o.item_id === item.id && o.is_chosen)
-        ? { text: 'to decide', tone: 'todo' as const }
+        ? { text: tr('to decide'), tone: 'todo' as const }
         : null,
   ].filter((p): p is { text: string; tone?: 'what' | 'todo' | 'dropped' } => p !== null)
 
@@ -320,7 +327,7 @@ function ItemOptions({
 
   const form = (option?: (typeof lines)[number]['option']) => (
     <SketchBox weight="light" className="form__sheet panel-form" seed={91}>
-      <h3 className="sheet-title">{option ? `Change ${option.name}` : 'Add an option'}</h3>
+      <h3 className="sheet-title">{option ? tr('Change {0}', option.name) : tr('Add an option')}</h3>
       <OptionForm
         kind={item.kind as ItemKind}
         roundTrip={roundTrip}
@@ -331,7 +338,7 @@ function ItemOptions({
         initialRooms={option ? roomsOf(detail, option.id) : []}
         near={nearOf(subject.place)}
         tripId={detail.trip.id}
-        submitLabel={option ? 'Save' : 'Add the option'}
+        submitLabel={option ? tr('Save') : tr('Add the option')}
         onSubmit={async (input) => {
           if (option) await updateOption(option.id, input)
           else await addOption(detail, item.id, input)
@@ -374,19 +381,19 @@ function ItemOptions({
             ))}
           </p>
           {timed && (
-            <div className="switch" role="radiogroup" aria-label="Sort">
+            <div className="switch" role="radiogroup" aria-label={tr('Sort')}>
               <button type="button" role="radio" aria-checked={sort === 'cheapest'} onClick={() => setSort('cheapest')}>
-                Cheapest
+                {tr('Cheapest')}
               </button>
               <button type="button" role="radio" aria-checked={sort === 'fastest'} onClick={() => setSort('fastest')}>
-                Fastest
+                {tr('Fastest')}
               </button>
             </div>
           )}
         </div>
       )}
       {item.status === 'dropped' && (
-        <p className="field__hint compare-item__note">Kept for the record. Choose one to bring it back.</p>
+        <p className="field__hint compare-item__note">{tr('Kept for the record. Choose one to bring it back.')}</p>
       )}
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {wide ? (
@@ -410,10 +417,10 @@ function ItemOptions({
               <StaysMap
                 pins={pins}
                 focused={focused}
-                label={`Map of the places to stay${subject.place ? ` in ${subject.place.name}` : ''}`}
+                label={`Map of the places to stay${subject.place ? tr(' in {0}', subject.place.name) : ''}`}
                 onPick={setFocused}
               />
-              <p className="hand stays-map__note">hover a column: its price lights up</p>
+              <p className="hand stays-map__note">{tr('hover a column: its price lights up')}</p>
             </div>
           )}
         </div>
@@ -424,13 +431,13 @@ function ItemOptions({
               <StaysMap
                 pins={pins}
                 focused={focused}
-                label={`Map of the places to stay${subject.place ? ` in ${subject.place.name}` : ''}`}
+                label={`Map of the places to stay${subject.place ? tr(' in {0}', subject.place.name) : ''}`}
                 onPick={(optionId) => {
                   setFocused(optionId)
                   document.getElementById(`opt-${optionId}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
                 }}
               />
-              <p className="hand stays-map__note">tap a price: its card comes up</p>
+              <p className="hand stays-map__note">{tr('tap a price: its card comes up')}</p>
             </>
           )}
           <ul className="opts">
@@ -470,7 +477,7 @@ function ItemOptions({
           <span className="add-row__plus" aria-hidden="true">
             +
           </span>
-          {item.kind === 'transport' ? 'Add a travel option' : 'Add an option'}
+          {item.kind === 'transport' ? tr('Add a travel option') : tr('Add an option')}
         </button>
       )}
       {lines.length === 0 && !readOnly && editing === null && <DeleteLine item={item} onDeleted={onChanged} />}
@@ -492,7 +499,7 @@ function EmptyPage({
 }) {
   const [adding, setAdding] = useState(false)
   const empty = EMPTY[tab]
-  const where = subject.place?.name ?? 'the trip'
+  const where = subject.place?.name ?? tr('the trip')
   return (
     <div className="empty compare-empty">
       {!adding && <Sketch name="compare-empty" width={200} />}
@@ -506,7 +513,7 @@ function EmptyPage({
           travellers={detail.travellers}
           near={nearOf(subject.place)}
           tripId={detail.trip.id}
-          submitLabel="Add the option"
+          submitLabel={tr('Add the option')}
           onSubmit={async (input) => {
             await addItemWithOption(
               detail,
@@ -520,7 +527,7 @@ function EmptyPage({
         />
       ) : (
         <>
-          <p className="hand empty__note">add a few, keep your coup de cœur</p>
+          <p className="hand empty__note">{tr('add a few, keep your coup de cœur')}</p>
           <button type="button" className="button button--primary button--wide" onClick={() => setAdding(true)}>
             + {empty.add}
           </button>

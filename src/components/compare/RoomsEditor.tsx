@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { formatMoney } from '../../lib/money'
 import { roomsTotal, type RoomDraft } from '../../lib/rooms'
 import type { Traveller } from '../../lib/trips'
@@ -27,11 +28,11 @@ export function RoomsEditor({
   return (
     <div className="rooms">
       {rooms.map((room, i) => (
-        <div key={i} className="room" role="group" aria-label={room.name || `Room ${i + 1}`}>
+        <div key={i} className="room" role="group" aria-label={room.name || tr('Room {0}', i + 1)}>
           <div className="room__row">
             <div className="field">
               <label htmlFor={`${id}-room-${i}`} className="field__label">
-                Room
+                {tr('Room')}
               </label>
               <input
                 id={`${id}-room-${i}`}
@@ -42,7 +43,7 @@ export function RoomsEditor({
             </div>
             <div className="field">
               <label htmlFor={`${id}-room-${i}-price`} className="field__label">
-                Price
+                {tr('Price')}
               </label>
               <div className="field__box">
                 <input
@@ -56,7 +57,7 @@ export function RoomsEditor({
               </div>
             </div>
           </div>
-          <span className="field__label">Who sleeps here</span>
+          <span className="field__label">{tr('Who sleeps here')}</span>
           <div className="who-for__names">
             {travellers.map((t) => {
               const on = room.occupants.includes(t.id)
@@ -66,7 +67,7 @@ export function RoomsEditor({
                   type="button"
                   className="chip"
                   aria-pressed={on}
-                  aria-label={`${t.name} sleeps in ${room.name || `room ${i + 1}`}`}
+                  aria-label={tr('{0} sleeps in {1}', t.name, room.name || `room ${i + 1}`)}
                   onClick={() =>
                     set(i, { occupants: on ? room.occupants.filter((x) => x !== t.id) : [...room.occupants, t.id] })
                   }
@@ -82,7 +83,7 @@ export function RoomsEditor({
               className="link-button room__remove"
               onClick={() => onRooms(rooms.filter((_, j) => j !== i))}
             >
-              Remove this room
+              {tr('Remove this room')}
             </button>
           )}
         </div>
@@ -90,21 +91,21 @@ export function RoomsEditor({
       <button
         type="button"
         className="add-row"
-        onClick={() => onRooms([...rooms, { name: `Room ${rooms.length + 1}`, price: '', occupants: [] }])}
+        onClick={() => onRooms([...rooms, { name: tr('Room {0}', rooms.length + 1), price: '', occupants: [] }])}
       >
         <span className="add-row__plus" aria-hidden="true">
           +
         </span>
-        Add a room
+        {tr('Add a room')}
       </button>
       {error && <p className="field__error">{error}</p>}
       <p className="rooms__total num">
         <span>
-          The stay, {rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}
+          {tr('The stay,')} {rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}
         </span>
         <b>{total === null ? '—' : formatMoney(total, currency)}</b>
       </p>
-      <p className="field__hint">A room with nobody in it is split between everyone on the stay.</p>
+      <p className="field__hint">{tr('A room with nobody in it is split between everyone on the stay.')}</p>
     </div>
   )
 }

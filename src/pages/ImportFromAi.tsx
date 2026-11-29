@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { AiProblem, Reading, WhereItGoes } from '../components/AiReading'
@@ -32,7 +33,7 @@ import { useSaving } from '../lib/useSaving'
  * format through the ai-read server function, then the same preview.
  */
 
-const ESTIMATED = 'Everything is estimated: mark what’s booked as you go.'
+const ESTIMATED = tr('Everything is estimated: mark what’s booked as you go.')
 
 export function ImportNewTrip() {
   return <ImportFromAi target={null} />
@@ -41,10 +42,10 @@ export function ImportNewTrip() {
 export function ImportIntoTrip() {
   const { tripId = '' } = useParams()
   const { detail, loadError } = useTrip(tripId)
-  if (loadError) return <ImportShell title="Import from my AI" back="/trips" error={loadError} />
+  if (loadError) return <ImportShell title={tr('Import from my AI')} back="/trips" error={loadError} />
   if (detail === undefined) return <Loading />
   if (detail === null || detail.trip.is_demo)
-    return <ImportShell title="Import from my AI" back="/trips" error="This trip isn’t here." />
+    return <ImportShell title={tr('Import from my AI')} back="/trips" error={tr('This trip isn’t here.')} />
   return <ImportFromAi target={detail} />
 }
 
@@ -52,7 +53,7 @@ function ImportShell({ title, back, error }: { title: string; back: string; erro
   return (
     <div className="screen">
       <header className="screen__top">
-        <Link to={back} className="screen__back" aria-label="Back">
+        <Link to={back} className="screen__back" aria-label={tr('Back')}>
           ‹
         </Link>
         <div className="screen__heading">
@@ -74,7 +75,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
   const [aiError, setAiError] = useState<unknown>(null)
   const [readByAi, setReadByAi] = useState(false)
   const back = target ? `/trips/${target.trip.id}` : '/trips/new'
-  const title = target ? `Add to ${target.trip.name}` : 'Bring it from my AI'
+  const title = target ? `Add to ${target.trip.name}` : tr('Bring it from my AI')
 
   if (parsed)
     return (
@@ -99,22 +100,23 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
   return (
     <div className="screen import">
       <header className="screen__top">
-        <Link to={back} className="screen__back" aria-label="Back">
+        <Link to={back} className="screen__back" aria-label={tr('Back')}>
           ‹
         </Link>
         <div className="screen__heading">
           <h1 className="screen__title">{title}</h1>
-          <p className="screen__sub">two steps, then a preview</p>
+          <p className="screen__sub">{tr('two steps, then a preview')}</p>
         </div>
       </header>
       <div className="screen__body">
         {notFound && (
           <SketchBox className="import__sheet ai-offer" seed={81}>
-            <p className="import__kicker">Not in our format</p>
-            <h2 className="ai-offer__title">Your AI answered in its own words</h2>
+            <p className="import__kicker">{tr('Not in our format')}</p>
+            <h2 className="ai-offer__title">{tr('Your AI answered in its own words')}</h2>
             <p className="ai-offer__lead">
-              Voyage Fare can read it for you and turn it into lines. You check everything in the preview before
-              anything is saved.
+              {tr(
+                'Voyage Fare can read it for you and turn it into lines. You check everything in the preview before anything is saved.',
+              )}
             </p>
             {aiError !== null && <AiProblem error={aiError} />}
             {reading ? (
@@ -124,7 +126,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
                 <span className="ai-icon" aria-hidden="true">
                   ✎
                 </span>
-                Read it for me
+                {tr('Read it for me')}
               </button>
             )}
             <WhereItGoes />
@@ -138,8 +140,8 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
                 1
               </span>
               <div>
-                <b>Ask your AI</b>
-                <p>Copy this request and paste it at the end of the chat where you planned the trip.</p>
+                <b>{tr('Ask your AI')}</b>
+                <p>{tr('Copy this request and paste it at the end of the chat where you planned the trip.')}</p>
                 <CopyRequest again={false} />
               </div>
             </li>
@@ -149,14 +151,14 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
               </span>
               <div>
                 <label htmlFor="ai-answer">
-                  <b>Paste its answer</b>
+                  <b>{tr('Paste its answer')}</b>
                 </label>
-                <p>All of it, even if there’s text around: we find the trip inside.</p>
+                <p>{tr('All of it, even if there’s text around: we find the trip inside.')}</p>
                 <div className="import__paste">
                   <textarea
                     id="ai-answer"
                     className="field__input import__answer"
-                    placeholder="Paste your AI’s answer…"
+                    placeholder={tr('Paste your AI’s answer…')}
                     value={answer}
                     onChange={(e) => {
                       setAnswer(e.target.value)
@@ -179,7 +181,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
                           .catch(() => {})
                       }
                     >
-                      <span aria-hidden="true">📋</span> Paste
+                      <span aria-hidden="true">📋</span> {tr('Paste')}
                     </button>
                   )}
                 </div>
@@ -188,7 +190,7 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
           </ol>
           <div className="add-item__actions">
             <Link to={back} className="button button--quiet">
-              Cancel
+              {tr('Cancel')}
             </Link>
             <button
               type="button"
@@ -201,11 +203,11 @@ function ImportFromAi({ target }: { target: TripDetail | null }) {
                 else setNotFound(true)
               }}
             >
-              See what it gives
+              {tr('See what it gives')}
             </button>
           </div>
         </SketchBox>
-        <p className="hand import__hint">nothing is saved before the preview</p>
+        <p className="hand import__hint">{tr('nothing is saved before the preview')}</p>
       </div>
     </div>
   )
@@ -219,7 +221,7 @@ function CopyRequest({ again }: { again: boolean }) {
       className="button button--quiet import__copy"
       onClick={() => void copyText(AI_REQUEST).then((ok) => setCopied(ok))}
     >
-      {copied ? '✓ Copied: paste it in your AI' : again ? 'Copy the request again' : 'Copy the request'}
+      {copied ? tr('✓ Copied: paste it in your AI') : again ? tr('Copy the request again') : tr('Copy the request')}
     </button>
   )
 }
@@ -242,7 +244,7 @@ function PreviewStep({
   const { busy, run } = useSaving()
   const [error, setError] = useState<string>()
   const currency = target?.trip.currency ?? parsed.trip.currency ?? 'EUR'
-  const me = (session?.user.user_metadata?.first_name as string | undefined)?.trim() || 'Me'
+  const me = (session?.user.user_metadata?.first_name as string | undefined)?.trim() || tr('Me')
   const others = parsed.trip.travellers.filter((n) => !sameName(n, me))
   const people = target ? target.travellers.length : 1 + others.length
 
@@ -306,7 +308,7 @@ function PreviewStep({
         return
       }
       const id = await createTrip({
-        name: parsed.trip.name ?? 'My trip',
+        name: parsed.trip.name ?? tr('My trip'),
         me,
         travellers: others,
         startDate: parsed.trip.start,
@@ -328,7 +330,12 @@ function PreviewStep({
       }
       navigate(`/trips/${id}`, {
         state: {
-          note: `Added from your AI: ${plural(preview.newPlaces, 'place')}, ${plural(preview.newLines, 'line')}. ${ESTIMATED}`,
+          note: tr(
+            'Added from your AI: {0}, {1}. {2}',
+            plural(preview.newPlaces, 'place'),
+            plural(preview.newLines, 'line'),
+            ESTIMATED,
+          ),
         },
       })
     }, setError)
@@ -337,30 +344,30 @@ function PreviewStep({
   const nothingNew = preview && !preview.newLines && !preview.newPlaces
   const button = target
     ? nothingNew
-      ? 'Nothing new to add'
+      ? tr('Nothing new to add')
       : `Add ${[preview?.newLines ? plural(preview.newLines, 'line') : null, preview?.newPlaces ? plural(preview.newPlaces, 'place') : null].filter(Boolean).join(' and ')}`
-    : 'Create the trip'
+    : tr('Create the trip')
 
   return (
     <div className="screen import">
       <header className="screen__top">
-        <button type="button" className="screen__back" aria-label="Back to the answer" onClick={onBack}>
+        <button type="button" className="screen__back" aria-label={tr('Back to the answer')} onClick={onBack}>
           ‹
         </button>
         <div className="screen__heading">
-          <h1 className="screen__title">{target ? title : 'What your AI gave'}</h1>
-          <p className="screen__sub">{target ? 'only what’s new' : 'check, then create it'}</p>
+          <h1 className="screen__title">{target ? title : tr('What your AI gave')}</h1>
+          <p className="screen__sub">{target ? tr('only what’s new') : tr('check, then create it')}</p>
         </div>
       </header>
       <div className="screen__body">
         {error && <FormMessage tone="error">{error}</FormMessage>}
         {!target && (
           <SketchBox tape="mustard" className="import__cover" seed={54}>
-            <p className="import__kicker">A new trip</p>
-            <h2 className="import__name">{parsed.trip.name ?? 'My trip'}</h2>
+            <p className="import__kicker">{tr('A new trip')}</p>
+            <h2 className="import__name">{parsed.trip.name ?? tr('My trip')}</h2>
             <p className="import__meta">
               {[
-                formatDates(parsed.trip.start, parsed.trip.end) ?? 'no dates yet',
+                formatDates(parsed.trip.start, parsed.trip.end) ?? tr('no dates yet'),
                 parsed.trip.from ? `from ${parsed.trip.from}` : null,
                 [me, ...others].join(', '),
               ]
@@ -369,7 +376,7 @@ function PreviewStep({
             </p>
             {readByAi && (
               <p className="ai-mark">
-                <span aria-hidden="true">✎</span> read by AI · check the prices
+                <span aria-hidden="true">✎</span> {tr('read by AI · check the prices')}
               </p>
             )}
             {preview && (
@@ -385,34 +392,35 @@ function PreviewStep({
                 {preview.each !== null && (
                   <span>
                     <b className="num">≈ {formatMoney(preview.each, currency)}</b>
-                    {people > 1 ? 'each' : 'in all'}
+                    {people > 1 ? 'each' : tr('in all')}
                   </span>
                 )}
               </p>
             )}
           </SketchBox>
         )}
-        {!preview && <p className="loading">Getting today’s rates…</p>}
+        {!preview && <p className="loading">{tr('Getting today’s rates…')}</p>}
         {preview &&
           preview.places.map((p) => (
             <section key={p.name} className="import__place" aria-label={p.name}>
               <h3>
                 {p.name}
                 {pins[p.name]?.latitude != null && (
-                  <span className="import__pin" title="On the map">
-                    ◉<span className="visually-hidden"> on the map</span>
+                  <span className="import__pin" title={tr('On the map')}>
+                    ◉<span className="visually-hidden"> {tr('on the map')}</span>
                   </span>
                 )}
-                {target && p.isNew && <span className="import__tag import__tag--new">new place</span>}
-                <small>{target && !p.isNew ? 'already in the trip' : plural(p.nights, 'night')}</small>
+                {target && p.isNew && <span className="import__tag import__tag--new">{tr('new place')}</span>}
+                <small>{target && !p.isNew ? tr('already in the trip') : plural(p.nights, 'night')}</small>
               </h3>
               <Lines lines={p.lines} showTags={Boolean(target)} />
             </section>
           ))}
         {preview && preview.tickets.length > 0 && (
-          <section className="import__place" aria-label="Tickets">
+          <section className="import__place" aria-label={tr('Tickets')}>
             <h3>
-              Tickets<small>getting there and around</small>
+              {tr('Tickets')}
+              <small>{tr('getting there and around')}</small>
             </h3>
             <Lines lines={preview.tickets} showTags={Boolean(target)} />
           </section>
@@ -421,7 +429,8 @@ function PreviewStep({
           <div className="import__notes">
             {preview.missingRates.length > 0 && (
               <p className="form-message form-message--error" role="alert">
-                We couldn’t get today’s rate for {preview.missingRates.join(', ')}. Check your connection, then{' '}
+                {tr('We couldn’t get today’s rate for')} {preview.missingRates.join(', ')}
+                {tr('. Check your connection, then')}{' '}
                 <button
                   type="button"
                   className="link-button"
@@ -430,7 +439,7 @@ function PreviewStep({
                     setAttempt((n) => n + 1)
                   }}
                 >
-                  try again
+                  {tr('try again')}
                 </button>
                 .
               </p>
@@ -442,16 +451,17 @@ function PreviewStep({
             ))}
             {readByAi && target && (
               <p className="form-message form-message--info">
-                Read by AI from your text: <b>check the prices</b> before adding them.
+                {tr('Read by AI from your text:')} <b>{tr('check the prices')}</b> {tr('before adding them.')}
               </p>
             )}
             <p className="form-message form-message--info">
-              Everything comes in as <b>estimated</b>: you mark what’s booked yourself.
+              {tr('Everything comes in as')} <b>{tr('estimated')}</b>
+              {tr(': you mark what’s booked yourself.')}
             </p>
             {parsed.skipped.length > 0 && (
               <p className="form-message form-message--error">
-                {plural(parsed.skipped.length, 'line')} couldn’t be read and{' '}
-                {parsed.skipped.length === 1 ? 'is' : 'are'} left out:{' '}
+                {plural(parsed.skipped.length, 'line')} {tr('couldn’t be read and')}{' '}
+                {parsed.skipped.length === 1 ? 'is' : 'are'} {tr('left out:')}{' '}
                 {parsed.skipped.map((s) => `“${s.what}” (${s.why})`).join(', ')}.
               </p>
             )}
@@ -465,10 +475,10 @@ function PreviewStep({
           disabled={!preview || busy || preview.missingRates.length > 0 || Boolean(nothingNew)}
           onClick={() => void save()}
         >
-          {busy ? 'Saving…' : button}
+          {busy ? tr('Saving…') : button}
         </button>
         <button type="button" className="button button--quiet button--wide" onClick={onBack}>
-          Back to the answer
+          {tr('Back to the answer')}
         </button>
       </div>
     </div>
@@ -486,7 +496,7 @@ function Lines({ lines, showTags }: { lines: Preview['tickets']; showTags: boole
               {l.name}
               {showTags && (
                 <span className={`import__tag${l.there ? '' : ' import__tag--new'}`}>
-                  {l.there ? 'already there' : 'new'}
+                  {l.there ? tr('already there') : 'new'}
                 </span>
               )}
             </span>

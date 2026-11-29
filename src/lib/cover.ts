@@ -1,5 +1,7 @@
+import { momentName } from './moments'
 // The trip page's cover (mockup cover-v7, 28 Nov): what's next to settle, and whether the trip
 // starts and ends at home.
+import { tr } from './i18n'
 import { compareLink, optionCount } from './options'
 import { tripBase } from './demo'
 import { needsStay } from './itemDetails'
@@ -46,13 +48,14 @@ export function nextUp(detail: TripDetail, today: string): Next | null {
   if (due) {
     const late = (due.due_on as string) < today
     return {
-      text: `pay ${due.name}, ${late ? 'was due' : 'due'} ${shortDay(due.due_on as string)}`,
+      text: tr(late ? 'pay {0}, was due {1}' : 'pay {0}, due {1}', due.name, shortDay(due.due_on as string)),
       to: `${base}/who-paid`,
     }
   }
 
   for (const p of places) {
-    if (needsStay(detail.items, p.id, p.nights)) return { text: `${p.name}, where we sleep`, to: `#place-${p.id}` }
+    if (needsStay(detail.items, p.id, p.nights))
+      return { text: tr('{0}, where we sleep', p.name), to: `#place-${p.id}` }
     const stay = items.find(
       (i) =>
         i.place_id === p.id &&
@@ -60,7 +63,7 @@ export function nextUp(detail: TripDetail, today: string): Next | null {
         optionCount(detail, i) > 0 &&
         !detail.options.some((o) => o.item_id === i.id && o.is_chosen),
     )
-    if (stay) return { text: `${p.name}, where we sleep`, to: compareLink(detail, stay) }
+    if (stay) return { text: tr('{0}, where we sleep', p.name), to: compareLink(detail, stay) }
   }
 
   const open = items.find(
@@ -77,14 +80,17 @@ export function nextUp(detail: TripDetail, today: string): Next | null {
     .find((m) => !items.some((i) => i.moment_id === m.id && i.day_number !== null))
   if (empty)
     return {
-      text: `Day ${empty.day_number}, ${empty.name}`,
+      text: tr('Day {0}, {1}', empty.day_number, momentName(empty)),
       to: `${base}/compare?tab=days&page=${empty.place_id}&day=${empty.day_number}`,
     }
 
   // Nothing to settle in a trip that's still empty isn't "settled".
   if (items.length === 0) return null
   const days = start_date && start_date > today ? daysBetween(today, start_date) : null
-  return { text: days === null ? 'everything’s settled' : `everything’s settled · ${lower(countdown(days))}`, to: null }
+  return {
+    text: days === null ? tr('everything’s settled') : tr('everything’s settled · {0}', lower(countdown(days))),
+    to: null,
+  }
 }
 
 const daysBetween = (from: string, to: string) =>

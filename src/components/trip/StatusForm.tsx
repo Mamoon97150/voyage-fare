@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { amountForInput, parseAmount } from '../../lib/money'
 import { setItemStatus, type Item, type ItemStatus, type TripDetail, saveBooking } from '../../lib/trips'
@@ -11,9 +12,9 @@ import { useSaving } from '../../lib/useSaving'
 const EACH = 'each'
 
 const STEPS: { key: ItemStatus; label: string }[] = [
-  { key: 'chosen', label: 'Chosen' },
-  { key: 'booked', label: 'Booked' },
-  { key: 'paid', label: 'Paid' },
+  { key: 'chosen', label: tr('Chosen') },
+  { key: 'booked', label: tr('Booked') },
+  { key: 'paid', label: tr('Paid') },
 ]
 
 /**
@@ -71,24 +72,24 @@ export function StatusForm({
     const empty = amount.trim() === ''
     const actual = empty ? null : parseAmount(amount)
     if (status !== 'chosen' && !empty && actual === null) {
-      setError('That amount doesn’t look right.')
+      setError(tr('That amount doesn’t look right.'))
       return
     }
     if (status === 'paid' && actual === null) {
-      setError('How much was really paid?')
+      setError(tr('How much was really paid?'))
       return
     }
     const foreign = status !== 'chosen' && actual !== null && rate.currency !== trip
     if (foreign && rate.rate === null) {
       setError(
         rate.unreadable
-          ? 'That rate doesn’t look right: type it like 1,1531.'
-          : `What’s the rate? 1 ${rate.currency} is how many ${trip}?`,
+          ? tr('That rate doesn’t look right: type it like 1,1531.')
+          : tr('What’s the rate? 1 {0} is how many {1}?', rate.currency, trip),
       )
       return
     }
     if (status !== 'chosen' && link.trim() && !/^https?:\/\//i.test(link.trim())) {
-      setError('Paste the whole booking link, starting with https://')
+      setError(tr('Paste the whole booking link, starting with https://'))
       return
     }
     setError(undefined)
@@ -109,12 +110,12 @@ export function StatusForm({
   }
 
   return (
-    <form className="status-form" onSubmit={submit} aria-label={`Where ${item.name} stands`}>
+    <form className="status-form" onSubmit={submit} aria-label={tr('Where {0} stands', item.name)}>
       <h3 className="sheet-title">
-        {target === 'booked' ? 'Mark it booked' : target === 'paid' ? 'Mark it paid' : 'Where it stands'}
+        {target === 'booked' ? tr('Mark it booked') : target === 'paid' ? tr('Mark it paid') : tr('Where it stands')}
       </h3>
       {!target && (
-        <div className="status-steps" role="radiogroup" aria-label="Status">
+        <div className="status-steps" role="radiogroup" aria-label={tr('Status')}>
           {STEPS.map((s) => (
             <button
               key={s.key}
@@ -134,7 +135,7 @@ export function StatusForm({
         <div className="row2">
           <div className="field">
             <label className="field__label" htmlFor={`${id}-amount`}>
-              {status === 'paid' ? 'Really paid' : 'Booked for'}
+              {status === 'paid' ? tr('Really paid') : tr('Booked for')}
             </label>
             <div className="field__box">
               <input
@@ -143,15 +144,15 @@ export function StatusForm({
                 inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder={status === 'booked' ? 'when you know' : ''}
+                placeholder={status === 'booked' ? tr('when you know') : ''}
               />
-              <CurrencyPicker id={`${id}-currency`} rate={rate} label="Currency paid in" />
+              <CurrencyPicker id={`${id}-currency`} rate={rate} label={tr('Currency paid in')} />
             </div>
           </div>
           {status === 'paid' && (
             <div className="field">
               <label className="field__label" htmlFor={`${id}-on`}>
-                On
+                {tr('On')}
               </label>
               <input
                 id={`${id}-on`}
@@ -170,7 +171,7 @@ export function StatusForm({
       {status === 'paid' && !solo && (
         <div className="field">
           <label className="field__label" htmlFor={`${id}-by`}>
-            Paid by
+            {tr('Paid by')}
           </label>
           <select id={`${id}-by`} className="field__input" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
             {detail.travellers.map((t) => (
@@ -178,7 +179,7 @@ export function StatusForm({
                 {t.name}
               </option>
             ))}
-            <option value={EACH}>Each paid their own share</option>
+            <option value={EACH}>{tr('Each paid their own share')}</option>
           </select>
         </div>
       )}
@@ -191,7 +192,7 @@ export function StatusForm({
                   <span className="add-row__plus" aria-hidden="true">
                     +
                   </span>
-                  Confirmation number
+                  {tr('Confirmation number')}
                 </button>
               )}
               {!showLink && (
@@ -199,7 +200,7 @@ export function StatusForm({
                   <span className="add-row__plus" aria-hidden="true">
                     +
                   </span>
-                  Booking link
+                  {tr('Booking link')}
                 </button>
               )}
             </div>
@@ -207,7 +208,7 @@ export function StatusForm({
           {showRef && (
             <div className="field">
               <label className="field__label" htmlFor={`${id}-ref`}>
-                Confirmation number <span className="field__optional">(optional)</span>
+                {tr('Confirmation number')} <span className="field__optional">{tr('(optional)')}</span>
               </label>
               <input id={`${id}-ref`} className="field__input" value={ref} onChange={(e) => setRef(e.target.value)} />
             </div>
@@ -215,7 +216,7 @@ export function StatusForm({
           {showLink && (
             <div className="field">
               <label className="field__label" htmlFor={`${id}-link`}>
-                Booking link <span className="field__optional">(optional)</span>
+                {tr('Booking link')} <span className="field__optional">{tr('(optional)')}</span>
               </label>
               <input
                 id={`${id}-link`}
@@ -227,29 +228,29 @@ export function StatusForm({
               />
             </div>
           )}
-          <p className="hand status-form__later">tickets and vouchers: in Booking, once it’s saved</p>
+          <p className="hand status-form__later">{tr('tickets and vouchers: in Booking, once it’s saved')}</p>
         </>
       )}
       <p className="field__hint">
         {status === 'chosen'
-          ? 'Not booked yet: the price stays an estimate.'
+          ? tr('Not booked yet: the price stays an estimate.')
           : status === 'booked'
-            ? 'With the amount, the line turns confirmed.'
+            ? tr('With the amount, the line turns confirmed.')
             : solo
-              ? 'Confirmed, at what you really paid.'
+              ? tr('Confirmed, at what you really paid.')
               : paidBy === EACH
-                ? 'Confirmed. Everyone paid their own part: nobody owes anything for it.'
-                : 'Confirmed. Who owes whom is on “Who paid”.'}
+                ? tr('Confirmed. Everyone paid their own part: nobody owes anything for it.')
+                : tr('Confirmed. Who owes whom is on “Who paid”.')}
       </p>
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="add-item__actions">
         {onCancel && (
           <button type="button" className="button button--quiet" onClick={onCancel} disabled={busy}>
-            Cancel
+            {tr('Cancel')}
           </button>
         )}
         <button type="submit" className="button button--primary" disabled={busy}>
-          {busy ? 'Saving…' : target === 'booked' ? 'Booked' : target === 'paid' ? 'Paid' : 'Save'}
+          {busy ? tr('Saving…') : target === 'booked' ? tr('Booked') : target === 'paid' ? tr('Paid') : tr('Save')}
         </button>
       </div>
     </form>

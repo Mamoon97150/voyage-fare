@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
@@ -31,39 +32,40 @@ export function LinkExpired() {
   if (state === 'sent')
     return (
       <AuthSheet
-        title="Check your inbox"
+        title={tr('Check your inbox')}
         intro={
           kind === 'recovery' ? (
             <>
-              If an account exists for <strong>{email.trim()}</strong>, a new link to choose a password is on its way.
+              {tr('If an account exists for')} <strong>{email.trim()}</strong>
+              {tr(', a new link to choose a password is on its way.')}
             </>
           ) : (
             <>
-              If <strong>{email.trim()}</strong> still needs confirming, a new link is on its way. Already confirmed?
-              Just sign in.
+              {tr('If')} <strong>{email.trim()}</strong>{' '}
+              {tr('still needs confirming, a new link is on its way. Already confirmed? Just sign in.')}
             </>
           )
         }
       >
         <p className="auth__switch">
-          <Link to="/sign-in">Sign in</Link>
+          <Link to="/sign-in">{tr('Sign in')}</Link>
         </p>
       </AuthSheet>
     )
 
   return (
     <AuthSheet
-      title="This link has expired"
+      title={tr('This link has expired')}
       intro="Links in our emails work once, for an hour. No problem: we’ll send you a fresh one."
     >
       <form onSubmit={submit} noValidate className="form">
         {state === 'error' && (
-          <FormMessage tone="error">Couldn’t send it. Wait a few minutes, then try again.</FormMessage>
+          <FormMessage tone="error">{tr('Couldn’t send it. Wait a few minutes, then try again.')}</FormMessage>
         )}
         <SketchBox tape="mustard" className="form__sheet">
           <TextField
             field="email"
-            label="Your email"
+            label={tr('Your email')}
             type="email"
             value={email}
             onChange={setEmail}
@@ -72,10 +74,11 @@ export function LinkExpired() {
             autoFocus
           />
         </SketchBox>
-        <SubmitButton busy={busy} label="Send me a new link" busyLabel="Sending…" />
+        <SubmitButton busy={busy} label={tr('Send me a new link')} busyLabel="Sending…" />
       </form>
       <p className="auth__switch">
-        {kind === 'recovery' ? 'Remember it after all?' : 'Already confirmed?'} <Link to="/sign-in">Sign in</Link>
+        {kind === 'recovery' ? tr('Remember it after all?') : tr('Already confirmed?')}{' '}
+        <Link to="/sign-in">{tr('Sign in')}</Link>
       </p>
     </AuthSheet>
   )

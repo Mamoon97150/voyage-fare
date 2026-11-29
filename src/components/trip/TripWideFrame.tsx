@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { TripDetail } from '../../lib/trips'
@@ -48,12 +49,16 @@ export function WideBrand() {
   const to = demo ? '/' : '/trips'
   return (
     <>
-      <Link to={to} className="wide-brand" aria-label={demo ? 'Voyage Fare: welcome page' : 'Voyage Fare: your trips'}>
+      <Link
+        to={to}
+        className="wide-brand"
+        aria-label={demo ? tr('Voyage Fare: welcome page') : tr('Voyage Fare: your trips')}
+      >
         <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span>Voyage Fare</span>
+        <span>{tr('Voyage Fare')}</span>
       </Link>
       <Link to={to} className="wide-back">
-        <span aria-hidden="true">‹</span> {demo ? 'Welcome page' : 'Your trips'}
+        <span aria-hidden="true">‹</span> {demo ? tr('Welcome page') : tr('Your trips')}
       </Link>
     </>
   )

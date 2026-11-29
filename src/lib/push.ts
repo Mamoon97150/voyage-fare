@@ -1,5 +1,6 @@
 // "Notify me" on this phone (Admin stage C): web push for admins. Android, and iPhone once
 // Voyage Fare is on the home screen (iOS 16.4+). The server function "notify" holds the keys.
+import { tr } from './i18n'
 import { isIos, isStandalone } from './pwa'
 import { supabase } from './supabase'
 
@@ -32,7 +33,8 @@ async function call<T>(action: string): Promise<T> {
 
 export async function turnOn(): Promise<void> {
   const permission = await Notification.requestPermission()
-  if (permission !== 'granted') throw new Error('Notifications are blocked for Voyage Fare in this phone’s settings.')
+  if (permission !== 'granted')
+    throw new Error(tr('Notifications are blocked for Voyage Fare in this phone’s settings.'))
   const registration = await navigator.serviceWorker.ready
   const { key } = await call<{ key: string }>('key')
   const sub =

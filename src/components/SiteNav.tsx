@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../lib/authContext'
@@ -10,18 +11,18 @@ import { SketchBox } from './Sketch'
  */
 
 const LINKS = [
-  { to: '/#how', label: 'How it works' },
-  { to: DEMO_LINK, label: 'See a real trip', note: 'the demo, no sign-up' },
+  { to: '/#how', label: tr('How it works') },
+  { to: DEMO_LINK, label: tr('See a real trip'), note: tr('the demo, no sign-up') },
 ] as const
 
 function Story({ onClick }: { onClick?: () => void }) {
   return STORY_LINK ? (
     <a href={STORY_LINK} onClick={onClick}>
-      The story behind it
+      {tr('The story behind it')}
     </a>
   ) : (
     <span className="site-link--soon">
-      The story behind it <span className="hand">soon</span>
+      {tr('The story behind it')} <span className="hand">{tr('soon')}</span>
     </span>
   )
 }
@@ -45,31 +46,31 @@ export function SiteBar() {
       <header className="site-bar">
         <Link to="/" className="site-bar__brand" onClick={() => window.scrollTo({ top: 0 })}>
           <img src="/illustrations/compass.svg" width={26} height={26} alt="" />
-          <span>Voyage Fare</span>
+          <span>{tr('Voyage Fare')}</span>
         </Link>
-        <nav className="site-bar__links" aria-label="Voyage Fare">
+        <nav className="site-bar__links" aria-label={tr('Voyage Fare')}>
           {LINKS.map((l) => (
             <Link key={l.to} to={l.to}>
               {l.label}
             </Link>
           ))}
-          {STORY_LINK && <a href={STORY_LINK}>The story</a>}
+          {STORY_LINK && <a href={STORY_LINK}>{tr('The story')}</a>}
         </nav>
         <span className="site-bar__acts">
           {session ? (
             <Link to="/trips" className="pill pill--dark">
-              Your trips ›
+              {tr('Your trips ›')}
             </Link>
           ) : (
             <>
               <Link to={DEMO_LINK} className="pill site-bar__demo">
-                Try the demo
+                {tr('Try the demo')}
               </Link>
               <Link to="/sign-in" className="site-bar__signin">
-                Sign in
+                {tr('Sign in')}
               </Link>
               <Link to="/sign-up" className="pill pill--dark site-bar__join">
-                Create my notebook
+                {tr('Create my notebook')}
               </Link>
             </>
           )}
@@ -78,7 +79,7 @@ export function SiteBar() {
             className="site-bar__burger"
             aria-expanded={open}
             aria-controls="site-menu"
-            aria-label={open ? 'Close the menu' : 'Menu'}
+            aria-label={open ? tr('Close the menu') : tr('Menu')}
             onClick={() => setOpen((o) => !o)}
           >
             {open ? '✕' : '☰'}
@@ -104,22 +105,22 @@ export function SiteBar() {
                 </li>
                 <li>
                   <a href={`mailto:${CONTACT}`} onClick={close}>
-                    Contact <small>{CONTACT}</small>
+                    {tr('Contact')} <small>{CONTACT}</small>
                   </a>
                 </li>
               </ul>
               <div className="site-menu__acts">
                 {session ? (
                   <Link to="/trips" className="button button--primary button--wide" onClick={close}>
-                    Your trips ›
+                    {tr('Your trips ›')}
                   </Link>
                 ) : (
                   <>
                     <Link to="/sign-up" className="button button--primary button--wide" onClick={close}>
-                      Create my notebook
+                      {tr('Create my notebook')}
                     </Link>
                     <Link to="/sign-in" className="button button--quiet button--wide" onClick={close}>
-                      Sign in
+                      {tr('Sign in')}
                     </Link>
                   </>
                 )}
@@ -138,34 +139,34 @@ export function SiteFooter() {
     <footer className="site-foot">
       <Link to="/" className="site-foot__brand">
         <img src="/illustrations/compass.svg" width={24} height={24} alt="" />
-        Voyage Fare
+        {tr('Voyage Fare')}
       </Link>
       <div className="site-foot__cols">
-        <nav aria-label="The app">
-          <p>The app</p>
+        <nav aria-label={tr('The app')}>
+          <p>{tr('The app')}</p>
           {LINKS.map((l) => (
             <Link key={l.to} to={l.to}>
               {l.label}
             </Link>
           ))}
           {session ? (
-            <Link to="/trips">Your trips</Link>
+            <Link to="/trips">{tr('Your trips')}</Link>
           ) : (
             <>
-              <Link to="/sign-up">Create my notebook</Link>
-              <Link to="/sign-in">Sign in</Link>
+              <Link to="/sign-up">{tr('Create my notebook')}</Link>
+              <Link to="/sign-in">{tr('Sign in')}</Link>
             </>
           )}
         </nav>
-        <nav aria-label="About">
-          <p>About</p>
+        <nav aria-label={tr('About')}>
+          <p>{tr('About')}</p>
           <Story />
-          <a href={`mailto:${CONTACT}`}>Contact</a>
-          <Link to="/privacy">Privacy</Link>
+          <a href={`mailto:${CONTACT}`}>{tr('Contact')}</a>
+          <Link to="/privacy">{tr('Privacy')}</Link>
         </nav>
       </div>
-      <p className="site-foot__made">Made by Djamina, for trips with her sisters.</p>
-      <p className="site-foot__small">© 2026 Voyage Fare · Made in Saint-Martin</p>
+      <p className="site-foot__made">{tr('Made by Djamina, for trips with her sisters.')}</p>
+      <p className="site-foot__small">{tr('© 2026 Voyage Fare · Made in Saint-Martin')}</p>
     </footer>
   )
 }

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useRef, useState } from 'react'
 import { copyText } from '../../lib/clipboard'
 import { useAuth } from '../../lib/authContext'
@@ -30,8 +31,8 @@ export function BookingMarks({ detail, item }: { detail: TripDetail; item: Item 
   return (
     <span className="booking-marks">
       {item.booking_ref && <span className="booking-mark">🎫 #{item.booking_ref}</span>}
-      {files > 0 && <span className="booking-mark">📎 {files === 1 ? '1 file' : `${files} files`}</span>}
-      {item.booking_link && !files && <span className="booking-mark">↗ booking</span>}
+      {files > 0 && <span className="booking-mark">📎 {files === 1 ? tr('1 file') : tr('{0} files', files)}</span>}
+      {item.booking_link && !files && <span className="booking-mark">{tr('↗ booking')}</span>}
     </span>
   )
 }
@@ -57,14 +58,14 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
   const id = `booking-${item.id}`
 
   const who = (f: ItemFile) => {
-    if (f.added_by && f.added_by === session?.user.id) return 'added by you'
+    if (f.added_by && f.added_by === session?.user.id) return tr('added by you')
     const t = detail.travellers.find((x) => x.user_id && x.user_id === f.added_by)
     return t ? `added by ${t.name}` : null
   }
 
   async function save() {
     if (link.trim() && !/^https?:\/\//i.test(link.trim())) {
-      setError('Paste the whole booking link, starting with https://')
+      setError(tr('Paste the whole booking link, starting with https://'))
       return
     }
     setError(undefined)
@@ -99,18 +100,18 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
       else window.location.href = url
     } catch {
       tab?.close()
-      setError('This file couldn’t be opened. Check your connection and try again.')
+      setError(tr('This file couldn’t be opened. Check your connection and try again.'))
     }
   }
 
   return (
     <section className="booking" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`} className="sheet-title">
-        Booking
+        {tr('Booking')}
       </h3>
       <div className="field">
         <label className="field__label" htmlFor={`${id}-ref`}>
-          Confirmation number
+          {tr('Confirmation number')}
         </label>
         <div className="booking__with">
           <input id={`${id}-ref`} className="field__input" value={ref} onChange={(e) => setRef(e.target.value)} />
@@ -125,14 +126,14 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
                 })
               }
             >
-              {copied ? '✓ Copied' : 'Copy'}
+              {copied ? tr('✓ Copied') : tr('Copy')}
             </button>
           )}
         </div>
       </div>
       <div className="field">
         <label className="field__label" htmlFor={`${id}-link`}>
-          Booking link
+          {tr('Booking link')}
         </label>
         <div className="booking__with">
           <input
@@ -145,14 +146,14 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
           />
           {item.booking_link && (
             <a className="paste-button" href={item.booking_link} target="_blank" rel="noopener noreferrer">
-              Open ↗
+              {tr('Open ↗')}
             </a>
           )}
         </div>
       </div>
       {changed && (
         <button type="button" className="button button--quiet" disabled={busy} onClick={() => void save()}>
-          Save the booking details
+          {tr('Save the booking details')}
         </button>
       )}
 
@@ -182,17 +183,17 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
                       }, setError)
                     }
                   >
-                    Remove
+                    {tr('Remove')}
                   </button>
                   <button type="button" className="link-button" onClick={() => setSure(null)}>
-                    Keep
+                    {tr('Keep')}
                   </button>
                 </span>
               ) : (
                 <button
                   type="button"
                   className="booking__remove"
-                  aria-label={`Remove ${f.name}`}
+                  aria-label={tr('Remove {0}', f.name)}
                   onClick={() => setSure(f.id)}
                 >
                   ✕
@@ -210,9 +211,11 @@ export function BookingPart({ detail, item, onChanged }: { detail: TripDetail; i
           onChange={(e) => void pick(e.target.files)}
           disabled={busy}
         />
-        {busy ? 'Sending…' : '＋ Add a ticket or voucher'}
+        {busy ? tr('Sending…') : tr('＋ Add a ticket or voucher')}
       </label>
-      <p className="booking__private">PDF or photo, up to 10 MB. Only the travellers on this trip can open them.</p>
+      <p className="booking__private">
+        {tr('PDF or photo, up to 10 MB. Only the travellers on this trip can open them.')}
+      </p>
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </section>
   )

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { mealsLeft } from '../../lib/itemDetails'
 import type { Item } from '../../lib/trips'
 
@@ -13,8 +14,8 @@ export function WhereWeSleep({ onAdd }: { onAdd: () => void }) {
     <button type="button" className="ghost-line" onClick={onAdd}>
       <span className="dot dot--none" aria-hidden="true" />
       <span>
-        <b>Where we sleep</b>
-        <small>add a place to stay, or compare a few</small>
+        <b>{tr('Where we sleep')}</b>
+        <small>{tr('add a place to stay, or compare a few')}</small>
       </span>
       <span className="ghost-line__go" aria-hidden="true">
         ›
@@ -44,18 +45,20 @@ export function DayPrompts({
         type="button"
         className="day-prompt"
         onClick={() => onAdd('activity')}
-        aria-label={`What we do on day ${day}`}
+        aria-label={tr('What we do on day {0}', day)}
       >
-        <i aria-hidden="true">+</i>What we do
+        <i aria-hidden="true">+</i>
+        {tr('What we do')}
       </button>
       {eat && (
         <button
           type="button"
           className="day-prompt"
           onClick={() => onAdd('restaurant')}
-          aria-label={`Where we eat on day ${day}`}
+          aria-label={tr('Where we eat on day {0}', day)}
         >
-          <i aria-hidden="true">+</i>Where we eat
+          <i aria-hidden="true">+</i>
+          {tr('Where we eat')}
         </button>
       )}
       {cash && (
@@ -63,9 +66,10 @@ export function DayPrompts({
           type="button"
           className="day-prompt"
           onClick={() => onAdd('cash')}
-          aria-label={`Cash paid on day ${day}`}
+          aria-label={tr('Cash paid on day {0}', day)}
         >
-          <i aria-hidden="true">+</i>Cash
+          <i aria-hidden="true">+</i>
+          {tr('Cash')}
         </button>
       )}
     </div>

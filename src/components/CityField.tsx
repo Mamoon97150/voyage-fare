@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   isShortMapsLink,
@@ -156,7 +157,7 @@ export function CityField({
       setFromGoogle(true)
       setActive(-1)
       setOpen(found.length > 0)
-      setGoogleError(found.length ? undefined : 'Not on Google Maps either: keep the name as it is.')
+      setGoogleError(found.length ? undefined : tr('Not on Google Maps either: keep the name as it is.'))
     } catch (e) {
       if (!signal?.aborted) setGoogleError((e as Error).message)
     } finally {
@@ -296,7 +297,12 @@ export function CityField({
                   if (no !== pickNo.current) return
                   onChange(
                     p.latitude !== null && p.longitude !== null
-                      ? { name: p.name ?? 'Pinned spot', country: null, latitude: p.latitude, longitude: p.longitude }
+                      ? {
+                          name: p.name ?? tr('Pinned spot'),
+                          country: null,
+                          latitude: p.latitude,
+                          longitude: p.longitude,
+                        }
                       : { name: '', country: null, latitude: null, longitude: null },
                   )
                 })
@@ -334,7 +340,7 @@ export function CityField({
           }}
         />
         {pinned && (
-          <span className="field__pin" title="On the map">
+          <span className="field__pin" title={tr('On the map')}>
             ◉
           </span>
         )}
@@ -364,7 +370,7 @@ export function CityField({
           ))}
           {fromGoogle && (
             <li role="presentation" className="suggest__credit">
-              from <span translate="no">Google Maps</span>
+              {tr('from')} <span translate="no">Google Maps</span>
             </li>
           )}
         </ul>
@@ -377,7 +383,7 @@ export function CityField({
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => void askGoogle(value.name)}
         >
-          {open ? 'Not in the list? Look on ' : 'Is it a place? Look on '}
+          {open ? tr('Not in the list? Look on ') : tr('Is it a place? Look on ')}
           <span translate="no">Google Maps</span>
         </button>
       )}
@@ -385,7 +391,7 @@ export function CityField({
         <div className="field__picked">
           {said && (
             <p className="field__hint" role="status">
-              {pinned ? 'Pinned: ' : 'Found: '}
+              {pinned ? tr('Pinned: ') : tr('Found: ')}
               <strong>{said.name}</strong>
               {said.detail && ` · ${said.detail}`}
               {said.googleId && (
@@ -396,9 +402,9 @@ export function CityField({
               )}
             </p>
           )}
-          {pinned && <p className="field__hint">Name it as you like above: the pin stays.</p>}
+          {pinned && <p className="field__hint">{tr('Name it as you like above: the pin stays.')}</p>}
           <button type="button" className="suggest__more" onClick={another}>
-            Not this one? Look again
+            {tr('Not this one? Look again')}
           </button>
         </div>
       )}

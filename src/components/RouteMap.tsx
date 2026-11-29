@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import { addBaseMap } from '../lib/baseMap'
@@ -109,7 +110,7 @@ export function RouteMap({ route, big = false, height }: { route: Route; big?: b
       className={big ? 'route-map route-map--big' : 'route-map'}
       style={{ height }}
       role="img"
-      aria-label={`Map of the route: ${route.pinned.map((s) => s.place.name).join(', ')}`}
+      aria-label={tr('Map of the route: {0}', route.pinned.map((s) => s.place.name).join(', '))}
     />
   )
 }

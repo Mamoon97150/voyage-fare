@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { hintSeen, markHintSeen } from '../../lib/hints'
 import { amountForInput, formatMoney, parseAmount } from '../../lib/money'
@@ -39,7 +40,7 @@ export function EstimateRows({
   const list = (detail.dailyEstimates ?? []).filter((e) => e.place_id === placeId)
   if (list.length === 0) return null
   return (
-    <ul className="item-list estimates" aria-label="Daily estimates">
+    <ul className="item-list estimates" aria-label={tr('Daily estimates')}>
       {list.map((e) =>
         editing === e.id ? (
           <li key={e.id} className="item-row item-row--editing">
@@ -106,7 +107,7 @@ function EstimateRow({
 
   return (
     <li className="item-row estimate-row">
-      <button type="button" className="item-row__tap" onClick={onOpen} aria-label={`Change ${estimate.label}`}>
+      <button type="button" className="item-row__tap" onClick={onOpen} aria-label={tr('Change {0}', estimate.label)}>
         <i className="dot dot--estimated" aria-hidden="true" />
         <span className="item-row__main">
           <span className="item-row__name">
@@ -116,13 +117,13 @@ function EstimateRow({
             {estimate.label}
           </span>
           <span className="estimate-row__calc">
-            {each} a day each ×{' '}
+            {each} {tr('a day each ×')}{' '}
             {flagged ? <span className="circled">{plural(estimate.days, 'day')}</span> : plural(estimate.days, 'day')}
           </span>
         </span>
         <span className="item-row__amount num">
           <b>{line.amount === null ? '—' : formatMoney(Math.round(line.amount), currency)}</b>
-          <span className="item-row__status item-row__status--estimated">Estimated</span>
+          <span className="item-row__status item-row__status--estimated">{tr('Estimated')}</span>
         </span>
         <span className="item-row__chev" aria-hidden="true">
           ›
@@ -133,12 +134,12 @@ function EstimateRow({
           <p className="estimate-row__note">
             ↑{' '}
             {where
-              ? `${where.name} has ${plural(line.expectedDays!, 'night')} now`
-              : `the trip is ${plural(line.expectedDays!, 'day')} now`}
+              ? tr('{0} has {1} now', where.name, plural(line.expectedDays!, 'night'))
+              : tr('the trip is {0} now', plural(line.expectedDays!, 'day'))}
           </p>
           <div className="estimate-row__fix">
             <button type="button" className="button button--small" onClick={fix} disabled={busy}>
-              Make it {plural(line.expectedDays!, 'day')}
+              {tr('Make it')} {plural(line.expectedDays!, 'day')}
             </button>
             <button
               type="button"
@@ -148,7 +149,7 @@ function EstimateRow({
                 setKept(true)
               }}
             >
-              Keep {estimate.days}
+              {tr('Keep')} {estimate.days}
             </button>
           </div>
           {error && <FormMessage tone="error">{error}</FormMessage>}
@@ -182,7 +183,7 @@ export function EstimateForm({
         .map((p) => p.traveller_id as string)
     : travellers.map((t) => t.id)
   const [category, setCategory] = useState(estimate?.category ?? 'food')
-  const [label, setLabel] = useState(estimate?.label ?? 'Food & drinks')
+  const [label, setLabel] = useState(estimate?.label ?? tr('Food & drinks'))
   const [amount, setAmount] = useState(estimate ? amountForInput(Number(estimate.amount)) : '')
   const [days, setDays] = useState(String(estimate?.days ?? (defaultDays || '')))
   const [people, setPeople] = useState<string[]>(startPeople.length ? startPeople : travellers.map((t) => t.id))
@@ -208,11 +209,12 @@ export function EstimateForm({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!label.trim()) found.label = 'Give it a name, like “Food”.'
-    if (perDay === null) found.amount = 'Enter an amount a day, like 30.'
-    if (!dayCount || dayCount < 1) found.days = 'How many days? At least 1.'
+    if (!label.trim()) found.label = tr('Give it a name, like “Food”.')
+    if (perDay === null) found.amount = tr('Enter an amount a day, like 30.')
+    if (!dayCount || dayCount < 1) found.days = tr('How many days? At least 1.')
     const foreign = rate.currency !== trip.currency
-    if (foreign && rate.rate === null) found.rate = `What’s the rate? 1 ${rate.currency} is how many ${trip.currency}?`
+    if (foreign && rate.rate === null)
+      found.rate = tr('What’s the rate? 1 {0} is how many {1}?', rate.currency, trip.currency)
     setErrors(found)
     if (Object.keys(found).length) return
     await run(async () => {
@@ -240,13 +242,13 @@ export function EstimateForm({
   return (
     <form onSubmit={submit} noValidate className="add-item estimate-form">
       <FormTitle
-        title={estimate ? 'Daily estimate' : `Daily estimate · ${place ? place.name : 'whole trip'}`}
-        note="for what you won’t plan line by line"
+        title={estimate ? tr('Daily estimate') : `Daily estimate · ${place ? place.name : tr('whole trip')}`}
+        note={tr('for what you won’t plan line by line')}
       />
       {formError && <FormMessage tone="error">{formError}</FormMessage>}
       <div className="field" role="radiogroup" aria-labelledby={`${id}-for`}>
         <span id={`${id}-for`} className="field__label">
-          For
+          {tr('For')}
         </span>
         <div className="chip-grid">
           {ESTIMATE_CATEGORIES.map((c) => (
@@ -268,7 +270,7 @@ export function EstimateForm({
       </div>
       <div className={`field${errors.label ? ' field--error' : ''}`}>
         <label htmlFor={`${id}-label`} className="field__label">
-          Name
+          {tr('Name')}
         </label>
         <input
           id={`${id}-label`}
@@ -282,7 +284,7 @@ export function EstimateForm({
       <div className="estimate-form__row">
         <div className={`field${errors.amount ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-amount`} className="field__label">
-            A day, each
+            {tr('A day, each')}
           </label>
           <div className="field__box">
             <input
@@ -300,7 +302,7 @@ export function EstimateForm({
         </div>
         <div className={`field${errors.days ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-days`} className="field__label">
-            Days
+            {tr('Days')}
           </label>
           <input
             id={`${id}-days`}
@@ -316,15 +318,15 @@ export function EstimateForm({
       {defaultDays > 0 && (
         <p className="hand estimate-form__days">
           {place
-            ? `= the ${plural(defaultDays, 'night')} in ${place.name}`
-            : `= the ${plural(defaultDays, 'day')} of the trip`}
+            ? tr('= the {0} in {1}', plural(defaultDays, 'night'), place.name)
+            : tr('= the {0} of the trip', plural(defaultDays, 'day'))}
         </p>
       )}
       <RateField id={`${id}-rate`} rate={rate} amount={perDay} error={errors.rate} />
       {travellers.length > 1 && (
         <div className="field" role="group" aria-labelledby={`${id}-who`}>
           <span id={`${id}-who`} className="field__label">
-            Who
+            {tr('Who')}
           </span>
           <div className="chips">
             {travellers.map((t) => (
@@ -350,7 +352,7 @@ export function EstimateForm({
       </div>
       <FormActions
         busy={busy}
-        submitLabel={estimate ? 'Save' : 'Add'}
+        submitLabel={estimate ? tr('Save') : tr('Add')}
         onCancel={onCancel}
         onDelete={
           estimate

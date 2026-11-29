@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { formatMoney } from '../lib/money'
 import type { RateState } from '../lib/rates'
 import { CURRENCIES } from '../lib/tripText'
@@ -45,7 +46,7 @@ export function RateField({
   return (
     <div className={`field${error ? ' field--error' : ''}`}>
       <label htmlFor={id} className="field__label">
-        Rate
+        {tr('Rate')}
       </label>
       <div className="field__box rate">
         <span className="rate__left num">1 {left} =</span>
@@ -64,12 +65,12 @@ export function RateField({
       {error && <p className="field__error">{error}</p>}
       <p id={`${id}-hint`} className="field__hint">
         {rate.state === 'loading'
-          ? 'Getting today’s rate…'
+          ? tr('Getting today’s rate…')
           : rate.state === 'failed'
-            ? 'Couldn’t get today’s rate: type it from your bank or the booking.'
+            ? tr('Couldn’t get today’s rate: type it from your bank or the booking.')
             : rate.state === 'saved'
-              ? 'The rate saved with the price.'
-              : 'Today’s rate, saved with the price.'}
+              ? tr('The rate saved with the price.')
+              : tr('Today’s rate, saved with the price.')}
         {converted !== null && <b className="num"> ≈ {formatMoney(Math.round(converted), rate.tripCurrency)}</b>}
       </p>
     </div>

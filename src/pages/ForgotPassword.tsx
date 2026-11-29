@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
@@ -39,29 +40,33 @@ export function ForgotPassword() {
   if (sentTo) {
     return (
       <AuthSheet
-        title="Check your inbox"
+        title={tr('Check your inbox')}
         // Same answer whether the account exists or not: nobody can test which emails are signed up.
         intro={
           <>
-            If an account exists for <strong>{sentTo}</strong>, we sent it a link to choose a new password.
+            {tr('If an account exists for')} <strong>{sentTo}</strong>
+            {tr(', we sent it a link to choose a new password.')}
           </>
         }
       >
         <p className="auth__switch">
-          <Link to="/sign-in">Back to sign in</Link>
+          <Link to="/sign-in">{tr('Back to sign in')}</Link>
         </p>
       </AuthSheet>
     )
   }
 
   return (
-    <AuthSheet title="Forgot your password?" intro="Enter your email and we’ll send you a link to choose a new one.">
+    <AuthSheet
+      title={tr('Forgot your password?')}
+      intro="Enter your email and we’ll send you a link to choose a new one."
+    >
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
         <SketchBox tape="mustard" className="form__sheet">
           <TextField
             field="email"
-            label="Email"
+            label={tr('Email')}
             type="email"
             value={email}
             onChange={setEmail}
@@ -70,10 +75,10 @@ export function ForgotPassword() {
             autoFocus
           />
         </SketchBox>
-        <SubmitButton busy={busy} label="Send the link" busyLabel="Sending…" />
+        <SubmitButton busy={busy} label={tr('Send the link')} busyLabel="Sending…" />
       </form>
       <p className="auth__switch">
-        <Link to="/sign-in">Back to sign in</Link>
+        <Link to="/sign-in">{tr('Back to sign in')}</Link>
       </p>
     </AuthSheet>
   )

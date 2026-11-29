@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { formatMoney, formatWhole } from '../../lib/money'
 import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
 import type { Item, Place, TicketMode } from '../../lib/trips'
@@ -60,7 +61,7 @@ export function OptionCard({
     ? `${formatMoney(details.prices[0], own)} + ${formatMoney(details.prices[1], own)}`
     : whole !== null
       ? `${formatMoney(foreign ? Number(option.amount) : whole, own)} for ${travellers}`
-      : 'No price yet'
+      : tr('No price yet')
   const meta = [
     price,
     foreign && whole !== null ? `≈ ${formatWhole(whole, currency)}` : null,
@@ -82,7 +83,7 @@ export function OptionCard({
         onClick={chosen || readOnly ? undefined : onChoose}
         disabled={busy || (readOnly && !chosen)}
         aria-pressed={chosen}
-        aria-label={chosen ? `${option.name}: chosen` : `Choose ${option.name}`}
+        aria-label={chosen ? tr('{0}: chosen', option.name) : tr('Choose {0}', option.name)}
       >
         {chosen && <span aria-hidden="true">✓</span>}
       </button>
@@ -91,26 +92,26 @@ export function OptionCard({
         type="button"
         className="opt__tap"
         onClick={onEdit}
-        aria-label={readOnly ? option.name : `Change ${option.name}`}
+        aria-label={readOnly ? option.name : tr('Change {0}', option.name)}
       >
         {photo && <GluedPhoto src={photo} className="opt__photo" />}
         <span className="opt__name">
           {chosen ? <Underlined>{option.name}</Underlined> : option.name}
-          {details.prices && <span className="opt__pill">2 one-way tickets</span>}
+          {details.prices && <span className="opt__pill">{tr('2 one-way tickets')}</span>}
         </span>
         <span className="opt__meta num">{meta}</span>
 
         {item.kind === 'transport' && (
           <>
-            <WayLine label={roundTrip ? 'Out' : 'Go'} way={details.out} fast={fastest && !roundTrip} />
-            {roundTrip && <WayLine label="Back" way={details.back} />}
+            <WayLine label={roundTrip ? tr('Out') : tr('Go')} way={details.out} fast={fastest && !roundTrip} />
+            {roundTrip && <WayLine label={tr('Back')} way={details.back} />}
           </>
         )}
 
         {item.kind === 'housing' && (details.looks || details.location) && (
           <span className="opt__meta">
             {details.looks ? (
-              <span className="stars" aria-label={`Looks ${details.looks} out of 5`}>
+              <span className="stars" aria-label={tr('Looks {0} out of 5', details.looks)}>
                 {'★'.repeat(details.looks)}
                 <i>{'★'.repeat(5 - details.looks)}</i>
               </span>
@@ -128,18 +129,22 @@ export function OptionCard({
         <Flags item={item} line={line} mode={mode} />
         {option.note && <span className="opt__meta opt__note">{option.note}</span>}
         {fastest && minutes !== null && roundTrip && (
-          <span className="opt__meta opt__fast">Fastest · {formatMinutes(minutes)} in all</span>
+          <span className="opt__meta opt__fast">
+            {tr('Fastest ·')} {formatMinutes(minutes)} {tr('in all')}
+          </span>
         )}
       </button>
 
       <span className="opt__side">
-        <b className="opt__amount num">{covered ? 'in the' : share === null ? '—' : formatWhole(share, currency)}</b>
+        <b className="opt__amount num">
+          {covered ? tr('in the') : share === null ? '—' : formatWhole(share, currency)}
+        </b>
         {covered ? (
-          <span className="opt__tag opt__tag--package">Package</span>
+          <span className="opt__tag opt__tag--package">{tr('Package')}</span>
         ) : settled ? (
-          <span className="opt__tag opt__tag--settled">● {item.status === 'paid' ? 'Paid' : 'Booked'}</span>
+          <span className="opt__tag opt__tag--settled">● {item.status === 'paid' ? tr('Paid') : tr('Booked')}</span>
         ) : cheapest ? (
-          <span className="opt__tag opt__tag--best">Cheapest</span>
+          <span className="opt__tag opt__tag--best">{tr('Cheapest')}</span>
         ) : more ? (
           <span className="opt__tag">+{formatWhole(more, currency)}</span>
         ) : null}
@@ -149,7 +154,9 @@ export function OptionCard({
           onClick={readOnly ? undefined : onFavourite}
           disabled={busy || readOnly}
           aria-pressed={option.is_favourite}
-          aria-label={option.is_favourite ? `Not my coup de cœur: ${option.name}` : `My coup de cœur: ${option.name}`}
+          aria-label={
+            option.is_favourite ? tr('Not my coup de cœur: {0}', option.name) : tr('My coup de cœur: {0}', option.name)
+          }
         >
           {option.is_favourite ? '♥' : '♡'}
         </button>
@@ -162,7 +169,11 @@ function WayLine({ label, way, fast = false }: { label: string; way?: Way; fast?
   if (!way?.leaves && !way?.arrives && !way?.stops && !way?.via) return null
   const minutes = wayMinutes(way)
   const stops =
-    way.stops === undefined ? null : way.stops === 0 ? 'Direct' : `${way.stops} ${way.stops === 1 ? 'stop' : 'stops'}`
+    way.stops === undefined
+      ? null
+      : way.stops === 0
+        ? tr('Direct')
+        : `${way.stops} ${way.stops === 1 ? 'stop' : 'stops'}`
   return (
     <span className="opt__way num">
       <span className="opt__way-label">{label}</span>
@@ -186,14 +197,14 @@ function Flags({ item, line, mode }: { item: Item; line: OptionLine; mode: Ticke
       ? [
           // Trains, buses and ferries almost always include luggage (13 Nov): no bag line for them.
           ...(mode === 'plane'
-            ? [[d.bag, 'Checked bag', 'No checked bag'] as [boolean | undefined, string, string]]
+            ? [[d.bag, tr('Checked bag'), tr('No checked bag')] as [boolean | undefined, string, string]]
             : []),
-          [d.refundable, 'Refundable', 'Not refundable'],
+          [d.refundable, tr('Refundable'), tr('Not refundable')],
         ]
       : item.kind === 'housing'
         ? [
-            [d.breakfast, 'Breakfast', 'No breakfast'],
-            [d.freeCancellation, 'Free cancellation', 'No free cancellation'],
+            [d.breakfast, tr('Breakfast'), tr('No breakfast')],
+            [d.freeCancellation, tr('Free cancellation'), tr('No free cancellation')],
           ]
         : []
   const shown = flags.filter(([v]) => v !== undefined)

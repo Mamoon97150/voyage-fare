@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useSaving } from '../../lib/useSaving'
@@ -68,7 +69,7 @@ export function TicketForm({
   }
 
   const gapLabel = (gap: string) => {
-    if (gap === START) return places[0] ? `Before ${places[0].name} (the start)` : 'At the start'
+    if (gap === START) return places[0] ? `Before ${places[0].name} (the start)` : tr('At the start')
     const i = places.findIndex((p) => p.id === gap)
     return i === places.length - 1 ? `After ${places[i].name} (the end)` : `After ${places[i].name}`
   }
@@ -78,10 +79,10 @@ export function TicketForm({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!from.trim()) found.from = 'Where does it leave from?'
-    if (!to.trim()) found.to = 'Where does it go?'
+    if (!from.trim()) found.from = tr('Where does it leave from?')
+    if (!to.trim()) found.to = tr('Where does it go?')
     const amount = price.trim() ? parseAmount(price) : null
-    if (price.trim() && amount === null) found.price = 'Enter an amount, like 900 or 1 200,50.'
+    if (price.trim() && amount === null) found.price = tr('Enter an amount, like 900 or 1 200,50.')
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -131,7 +132,7 @@ export function TicketForm({
       {places.length > 0 && (
         <div className="field">
           <label htmlFor="ticket-where" className="field__label">
-            In the route
+            {tr('In the route')}
           </label>
           <select id="ticket-where" className="field__input" value={where} onChange={(e) => moveTo(e.target.value)}>
             {gaps.map((g) => (
@@ -144,14 +145,14 @@ export function TicketForm({
       )}
 
       <div className="row2">
-        {field('from', 'From', from, setFrom, trip.home_city ?? 'St Martin')}
-        {field('to', 'To', to, setTo, places[0]?.name ?? 'Cartagena')}
+        {field('from', tr('From'), from, setFrom, trip.home_city ?? tr('St Martin'))}
+        {field('to', tr('To'), to, setTo, places[0]?.name ?? tr('Cartagena'))}
       </div>
 
       <div className="row2">
         <div className="field">
           <label htmlFor="ticket-mode" className="field__label">
-            By
+            {tr('By')}
           </label>
           <select
             id="ticket-mode"
@@ -166,17 +167,17 @@ export function TicketForm({
             ))}
           </select>
         </div>
-        {field('via', 'Via (optional)', via, setVia, 'Panama')}
+        {field('via', tr('Via (optional)'), via, setVia, tr('Panama'))}
       </div>
 
       <label className="check">
         <input type="checkbox" checked={roundTrip} onChange={(e) => setRoundTrip(e.target.checked)} />
-        Round trip, one ticket
+        {tr('Round trip, one ticket')}
       </label>
       {roundTrip && places.length > 0 && (
         <div className="field">
           <label htmlFor="ticket-return" className="field__label">
-            The way back
+            {tr('The way back')}
           </label>
           <select
             id="ticket-return"
@@ -190,19 +191,19 @@ export function TicketForm({
               </option>
             ))}
           </select>
-          <p className="field__hint">Counted once: the way back shows “included”.</p>
+          <p className="field__hint">{tr('Counted once: the way back shows “included”.')}</p>
         </div>
       )}
 
       {options ? (
         <div className="field">
-          <span className="field__label">Price</span>
+          <span className="field__label">{tr('Price')}</span>
           <p className="options-note">
             {options.text}
             {options.link && (
               <>
                 {' · '}
-                <Link to={options.link}>Open in Compare</Link>
+                <Link to={options.link}>{tr('Open in Compare')}</Link>
               </>
             )}
           </p>
@@ -210,7 +211,8 @@ export function TicketForm({
       ) : (
         <div className={`field${errors.price ? ' field--error' : ''}`}>
           <label htmlFor="ticket-price" className="field__label">
-            Price{roundTrip ? ' (both ways)' : ''}
+            {tr('Price')}
+            {roundTrip ? tr(' (both ways)') : ''}
           </label>
           <div className="field__box">
             <input
@@ -231,7 +233,7 @@ export function TicketForm({
             </p>
           ) : (
             <p id="ticket-price-hint" className="field__hint">
-              For everyone on the ticket. No price yet? Leave it empty: it stays an idea.
+              {tr('For everyone on the ticket. No price yet? Leave it empty: it stays an idea.')}
             </p>
           )}
         </div>

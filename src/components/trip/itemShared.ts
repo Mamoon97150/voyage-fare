@@ -1,10 +1,16 @@
+import { tr } from '../../lib/i18n'
 import { formatMoney, formatWhole } from '../../lib/money'
 import { compareLink, optionCount } from '../../lib/options'
 import type { Item, TripDetail } from '../../lib/trips'
 import type { ItemLine } from '../../lib/tripView'
 
 // "Chosen" is the default and stays silent: the dot already says estimated or confirmed (review 13 Nov).
-const STATUS: Record<string, string | undefined> = { idea: 'Idea', booked: 'Booked', paid: 'Paid', dropped: 'Dropped' }
+const STATUS: Record<string, string | undefined> = {
+  idea: tr('Idea'),
+  booked: tr('Booked'),
+  paid: tr('Paid'),
+  dropped: tr('Dropped'),
+}
 
 /**
  * What a line says on the right: your share in whole units; 0 is "Included" when it's booked
@@ -13,9 +19,9 @@ const STATUS: Record<string, string | undefined> = { idea: 'Idea', booked: 'Book
 export function amountText(line: ItemLine, item: Item, currency: string): string {
   if (item.status === 'dropped') return '—'
   // Covered by a package (build 6): no price of its own.
-  if (item.package_id) return 'in the'
-  if (!line.concernsViewer) return 'Not yours'
-  if (line.amount === 0) return item.status === 'booked' || item.status === 'paid' ? 'Included' : 'Free'
+  if (item.package_id) return tr('in the')
+  if (!line.concernsViewer) return tr('Not yours')
+  if (line.amount === 0) return item.status === 'booked' || item.status === 'paid' ? tr('Included') : tr('Free')
   return formatWhole(line.amount, currency)
 }
 
@@ -35,7 +41,12 @@ export function priceInCompare(detail: TripDetail, item: Item): { text: string; 
   const foreign = chosen !== undefined && chosen.amount !== null && chosen.currency !== detail.trip.currency
   if (count < 2 && !foreign) return undefined
   const parts: string[] = []
-  if (count >= 2) parts.push(`${count} options compared${chosen ? ` · chosen: ${chosen.name}` : ' · none chosen yet'}`)
+  if (count >= 2)
+    parts.push(
+      chosen
+        ? tr('{0} options compared · chosen: {1}', count, chosen.name)
+        : tr('{0} options compared · none chosen yet', count),
+    )
   if (foreign) {
     const amount = Number(chosen.amount)
     parts.push(
@@ -48,7 +59,7 @@ export function priceInCompare(detail: TripDetail, item: Item): { text: string; 
 /** The small word under the amount: the status, or "Package" (blue) for a line a package covers. */
 export function statusWord(item: Item): { text: string; className: string } | null {
   if (item.package_id && item.status !== 'dropped')
-    return { text: 'Package', className: 'item-row__status item-row__status--package' }
+    return { text: tr('Package'), className: 'item-row__status item-row__status--package' }
   const text = STATUS[item.status]
   return text ? { text, className: 'item-row__status' } : null
 }

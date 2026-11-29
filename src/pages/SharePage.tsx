@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -57,10 +58,12 @@ export function SharePage() {
         {!loadError && !offline && trips === undefined && <Loading />}
         {trips && ordered.length === 0 && (
           <SketchBox tape="mustard" className="share-sheet" seed={23}>
-            <h1 className="share-sheet__title">To try</h1>
-            <p className="empty__lead">Start a trip first: a restaurant to try is kept with one of its places.</p>
+            <h1 className="share-sheet__title">{tr('To try')}</h1>
+            <p className="empty__lead">
+              {tr('Start a trip first: a restaurant to try is kept with one of its places.')}
+            </p>
             <Link to="/trips/new" className="button button--primary">
-              + Start a trip
+              {tr('+ Start a trip')}
             </Link>
           </SketchBox>
         )}
@@ -111,8 +114,8 @@ function ShareForm({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!placeId) found.place = 'Pick the place it’s in.'
-    if (!name.trim()) found.name = 'Give it a name, like “El Cielo”.'
+    if (!placeId) found.place = tr('Pick the place it’s in.')
+    if (!name.trim()) found.name = tr('Give it a name, like “El Cielo”.')
     setErrors(found)
     if (Object.keys(found).length || !placeId) return
     await run(async () => {
@@ -125,8 +128,12 @@ function ShareForm({
     <SketchBox tape="mustard" className="share-sheet" seed={23}>
       <form onSubmit={submit} noValidate className="add-item">
         <h1 className="share-sheet__title">
-          To try
-          {source && <small className="hand">shared from {source.label}</small>}
+          {tr('To try')}
+          {source && (
+            <small className="hand">
+              {tr('shared from')} {source.label}
+            </small>
+          )}
         </h1>
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
         {source && link && (
@@ -143,7 +150,7 @@ function ShareForm({
         {trips.length > 1 && (
           <div className="field" role="radiogroup" aria-labelledby="share-trip">
             <span id="share-trip" className="field__label">
-              Which trip?
+              {tr('Which trip?')}
             </span>
             <div className="chips">
               {trips.map((t) => (
@@ -163,11 +170,11 @@ function ShareForm({
         )}
         <div className={`field${errors.place ? ' field--error' : ''}`} role="radiogroup" aria-labelledby="share-where">
           <span id="share-where" className="field__label">
-            Where?
+            {tr('Where?')}
           </span>
           {trip.places.length === 0 ? (
             <p className="field__hint">
-              {trip.name} has no places yet: <Link to={`/trips/${trip.id}`}>add one first</Link>.
+              {trip.name} {tr('has no places yet:')} <Link to={`/trips/${trip.id}`}>{tr('add one first')}</Link>.
             </p>
           ) : (
             <div className="chips">
@@ -189,7 +196,7 @@ function ShareForm({
         </div>
         <div className={`field${errors.name ? ' field--error' : ''}`}>
           <label htmlFor="share-name" className="field__label">
-            Name
+            {tr('Name')}
           </label>
           <input
             id="share-name"
@@ -202,16 +209,16 @@ function ShareForm({
         </div>
         <div className="field">
           <label htmlFor="share-note" className="field__label">
-            A note <span className="field__optional">(optional)</span>
+            {tr('A note')} <span className="field__optional">{tr('(optional)')}</span>
           </label>
           <input id="share-note" className="field__input" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
         <div className="add-item__actions">
           <button type="button" className="button button--quiet" onClick={onCancel}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button type="submit" className="button button--primary" disabled={busy || trip.places.length === 0}>
-            Add to To try
+            {tr('Add to To try')}
           </button>
         </div>
       </form>

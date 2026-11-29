@@ -1,3 +1,5 @@
+import { tr } from './i18n'
+import { plural } from './tripText'
 // The route map (build 6, mockup route-map-v4): what to pin and where home is, worked out from
 // the trip. The map itself (Leaflet) only draws this.
 import type { Place, TripDetail } from './trips'
@@ -66,7 +68,7 @@ export function homeDirection(pinned: LatLng[], home: LatLng): { arrow: string; 
 /** "from St Martin → 5 places → back home · 14 nights" */
 export function routeSummary(route: Route): string {
   const nights = route.stops.reduce((s, x) => s + x.place.nights, 0)
-  const places = route.stops.length === 1 ? route.stops[0].place.name : `${route.stops.length} places`
-  const parts = route.home ? [`from ${route.home.name}`, places, 'back home'] : [places]
-  return `${parts.join(' → ')}${nights ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}`
+  const places = route.stops.length === 1 ? route.stops[0].place.name : plural(route.stops.length, 'place')
+  const parts = route.home ? [tr('from {0}', route.home.name), places, tr('back home')] : [places]
+  return `${parts.join(' → ')}${nights ? ` · ${plural(nights, 'night')}` : ''}`
 }

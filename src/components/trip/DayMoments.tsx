@@ -1,7 +1,8 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { tripBase } from '../../lib/demo'
-import type { DaySection } from '../../lib/moments'
+import { momentName, type DaySection } from '../../lib/moments'
 import { dayLabel } from '../../lib/tripView'
 import { plural } from '../../lib/tripText'
 import { deleteMoment, updateMoment, type Item, type Moment, type TripDetail } from '../../lib/trips'
@@ -45,17 +46,17 @@ export function DayMoments({
         const { moment, picked, ideas } = section.at
         const to = `${tripBase(detail.trip)}/compare?tab=days&page=${moment.place_id}&day=${moment.day_number}`
         return (
-          <section key={moment.id} className="moment" aria-label={moment.name}>
+          <section key={moment.id} className="moment" aria-label={momentName(moment)}>
             <header className="moment__head">
-              <h3 className="moment__name">{moment.name}</h3>
+              <h3 className="moment__name">{momentName(moment)}</h3>
               {!readOnly && editing !== moment.id && (
                 <button
                   type="button"
                   className="place__edit"
-                  aria-label={`Change ${moment.name}`}
+                  aria-label={tr('Change {0}', momentName(moment))}
                   onClick={() => setEditing(moment.id)}
                 >
-                  Edit
+                  {tr('Edit')}
                 </button>
               )}
             </header>
@@ -75,15 +76,15 @@ export function DayMoments({
             {picked.length === 0 ? (
               <Link to={to} className="ghost-line moment__empty">
                 <span className="dot dot--none" aria-hidden="true" />
-                <span>nothing picked yet</span>
+                <span>{tr('nothing picked yet')}</span>
                 <span className="ghost-line__go">
-                  {ideas.length ? `see ${plural(ideas.length, 'idea')}` : 'add ideas'} ›
+                  {ideas.length ? tr('see {0}', plural(ideas.length, 'idea')) : tr('add ideas')} ›
                 </span>
               </Link>
             ) : (
               ideas.length > 0 && (
                 <Link to={to} className="moment__more">
-                  {plural(ideas.length, 'more idea')} in Compare ›
+                  {plural(ideas.length, 'more idea')} {tr('in Compare ›')}
                 </Link>
               )
             )}
@@ -121,8 +122,8 @@ function MomentForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!name.trim()) return setError('Give it a name.')
-    if (taken(Number(day))) return setError(`There’s already a ${moment.meal} that day.`)
+    if (!name.trim()) return setError(tr('Give it a name.'))
+    if (taken(Number(day))) return setError(tr('There’s already a {0} that day.', tr(moment.meal as string)))
     await run(async () => {
       await updateMoment(moment.id, { name: name.trim(), day_number: Number(day) })
       onDone()
@@ -134,7 +135,7 @@ function MomentForm({
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="field">
         <label htmlFor={`moment-${moment.id}`} className="field__label">
-          Name
+          {tr('Name')}
         </label>
         <input
           id={`moment-${moment.id}`}
@@ -146,7 +147,7 @@ function MomentForm({
       </div>
       <div className="field">
         <label htmlFor={`moment-day-${moment.id}`} className="field__label">
-          Day
+          {tr('Day')}
         </label>
         <select
           id={`moment-day-${moment.id}`}
@@ -160,14 +161,14 @@ function MomentForm({
             </option>
           ))}
         </select>
-        <p className="field__hint">What’s in it follows.</p>
+        <p className="field__hint">{tr('What’s in it follows.')}</p>
       </div>
       <FormActions
         busy={busy}
-        submitLabel="Save"
+        submitLabel={tr('Save')}
         onCancel={onCancel}
-        deleteName={moment.name}
-        deleteNote="What’s picked stays on its day, the ideas go to To try."
+        deleteName={momentName(moment)}
+        deleteNote={tr('What’s picked stays on its day, the ideas go to To try.')}
         onDelete={async () => {
           await deleteMoment(moment.id)
           onDone()

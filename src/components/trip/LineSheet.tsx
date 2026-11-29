@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { DeleteLine } from './DeleteLine'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -22,9 +23,9 @@ import { WhoFor } from './WhoFor'
 export type Pane = 'summary' | 'edit' | 'who' | 'status' | 'book' | 'pay' | 'parts' | 'booking'
 
 const STEPS = [
-  ['chosen', 'Chosen'],
-  ['booked', 'Booked'],
-  ['paid', 'Paid'],
+  ['chosen', tr('Chosen')],
+  ['booked', tr('Booked')],
+  ['paid', tr('Paid')],
 ] as const
 
 export function LineSheet({
@@ -75,19 +76,19 @@ export function LineSheet({
   if (pane === 'edit') return <div className="line-sheet line-sheet--pane">{edit(saved)}</div>
   if (pane === 'who')
     return (
-      <Pane title="Who it’s for" onDone={back}>
+      <Pane title={tr('Who it’s for')} onDone={back}>
         <WhoFor detail={detail} item={item} onChanged={onChanged} />
       </Pane>
     )
   if (pane === 'booking')
     return (
-      <Pane title="Booking" onDone={back}>
+      <Pane title={tr('Booking')} onDone={back}>
         <BookingPart detail={detail} item={item} onChanged={onChanged} />
       </Pane>
     )
   if (pane === 'parts')
     return (
-      <Pane title="Pay in parts" onDone={back}>
+      <Pane title={tr('Pay in parts')} onDone={back}>
         <PaymentsPanel detail={detail} item={item} viewer={viewer} onChanged={onChanged} />
       </Pane>
     )
@@ -111,40 +112,40 @@ export function LineSheet({
   else if (!chosen && options >= 2 && compare)
     next = (
       <Link to={compare} className="button button--primary button--wide">
-        Choose in Compare
+        {tr('Choose in Compare')}
       </Link>
     )
   else if (!chosen)
     next = (
       <button type="button" className="button button--primary button--wide" onClick={() => setPane('edit')}>
-        Add a price
+        {tr('Add a price')}
       </button>
     )
   else if (item.status === 'chosen' && !item.package_id)
     next = (
       <button type="button" className="button button--primary button--wide" onClick={() => setPane('book')}>
-        Mark it booked
+        {tr('Mark it booked')}
       </button>
     )
   else if (item.status === 'booked' && hasPayments)
     next = (
       <button type="button" className="button button--primary button--wide" onClick={() => setPane('parts')}>
-        Payments
+        {tr('Payments')}
       </button>
     )
   else if (item.status === 'booked')
     next = (
       <>
         <button type="button" className="button button--primary button--wide" onClick={() => setPane('pay')}>
-          Mark it paid
+          {tr('Mark it paid')}
         </button>
         {leftLine(detail, item, viewer, 'total') && (
           <p className="line-sheet__or hand">
-            or{' '}
+            {tr('or')}{' '}
             <button type="button" className="link-button" onClick={() => setPane('parts')}>
-              pay in parts
+              {tr('pay in parts')}
             </button>{' '}
-            (deposit, balance…)
+            {tr('(deposit, balance…)')}
           </p>
         )}
       </>
@@ -155,7 +156,7 @@ export function LineSheet({
       <div className="line-sheet__head">
         <h3 className="line-sheet__title">{title}</h3>
         <b className="line-sheet__amount num">{amount}</b>
-        <button type="button" className="round-button line-sheet__close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="round-button line-sheet__close" aria-label={tr('Close')} onClick={onClose}>
           ✕
         </button>
         <p className="line-sheet__meta">
@@ -165,12 +166,12 @@ export function LineSheet({
       </div>
 
       {dropped ? (
-        <p className="field__hint line-sheet__dropped">Dropped: kept for the record, not counted.</p>
+        <p className="field__hint line-sheet__dropped">{tr('Dropped: kept for the record, not counted.')}</p>
       ) : (
         <button
           type="button"
           className="line-track"
-          aria-label={`Where it stands: ${step >= 0 ? STEPS[step][1] : 'not chosen yet'}. Change it`}
+          aria-label={`Where it stands: ${step >= 0 ? STEPS[step][1] : tr('not chosen yet')}. Change it`}
           disabled={!chosen}
           onClick={() => setPane('status')}
         >
@@ -196,7 +197,7 @@ export function LineSheet({
         {booked && (
           <Row
             icon="🎫"
-            label="Booking"
+            label={tr('Booking')}
             sub={
               [
                 item.booking_ref ? `#${item.booking_ref}` : null,
@@ -204,19 +205,19 @@ export function LineSheet({
                 filesText(detail, item),
               ]
                 .filter(Boolean)
-                .join(' · ') || 'number, link, tickets'
+                .join(' · ') || tr('number, link, tickets')
             }
             onClick={() => setPane('booking')}
           />
         )}
         <Row
           icon="✎"
-          label="Name, day, price"
+          label={tr('Name, day, price')}
           sub={[title, meta].filter(Boolean).join(' · ')}
           onClick={() => setPane('edit')}
         />
         {detail.travellers.length > 1 && (
-          <Row icon="👥" label="Who it’s for" sub={who ?? 'everyone'} onClick={() => setPane('who')} />
+          <Row icon="👥" label={tr('Who it’s for')} sub={who ?? 'everyone'} onClick={() => setPane('who')} />
         )}
         {options >= 2 && compare && (
           <li>
@@ -225,8 +226,10 @@ export function LineSheet({
                 ⇄
               </span>
               <span>
-                Compare the options
-                <small>{options} options</small>
+                {tr('Compare the options')}
+                <small>
+                  {options} {tr('options')}
+                </small>
               </span>
               <span className="line-row__go" aria-hidden="true">
                 ›
@@ -244,7 +247,7 @@ export function LineSheet({
             aria-expanded={more}
             onClick={() => setMore((m) => !m)}
           >
-            {more ? 'Less ▴' : 'More ▾'}
+            {more ? tr('Less ▴') : tr('More ▾')}
           </button>
         </div>
       )}
@@ -286,7 +289,7 @@ function Pane({ title, onDone, children }: { title: string; onDone: () => void; 
       {children}
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" onClick={onDone}>
-          Done
+          {tr('Done')}
         </button>
       </div>
     </div>
@@ -297,7 +300,7 @@ function Pane({ title, onDone, children }: { title: string; onDone: () => void; 
 function whoText(detail: TripDetail, item: Item): string | null {
   if (detail.travellers.length < 2) return null
   const ids = detail.shares.filter((s) => s.item_id === item.id && Number(s.fraction) > 0).map((s) => s.traveller_id)
-  if (!ids.length || ids.length === detail.travellers.length) return 'everyone'
+  if (!ids.length || ids.length === detail.travellers.length) return tr('everyone')
   const names = detail.travellers.filter((t) => ids.includes(t.id)).map((t) => t.name)
   return names.length <= 2 ? names.join(' & ') : `${names.length} people`
 }

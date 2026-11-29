@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AiProblem, Reading, WhereItGoes } from '../components/AiReading'
@@ -36,8 +37,8 @@ export function BookingEmail() {
   if (detail === undefined && !loadError) return <Loading />
   if (loadError || !detail || detail.trip.is_demo)
     return (
-      <Shell back={`/trips/${tripId}`} title="Paste a booking email">
-        <FormMessage tone="error">{loadError ?? 'This trip isn’t here.'}</FormMessage>
+      <Shell back={`/trips/${tripId}`} title={tr('Paste a booking email')}>
+        <FormMessage tone="error">{loadError ?? tr('This trip isn’t here.')}</FormMessage>
       </Shell>
     )
   return <BookingEmailFor detail={detail} />
@@ -57,7 +58,7 @@ function Shell({
   return (
     <div className="screen import">
       <header className="screen__top">
-        <Link to={back} className="screen__back" aria-label="Back">
+        <Link to={back} className="screen__back" aria-label={tr('Back')}>
           ‹
         </Link>
         <div className="screen__heading">
@@ -85,8 +86,8 @@ function BookingEmailFor({ detail }: { detail: TripDetail }) {
     return <Found detail={detail} found={forwarded} mailId={mail.id} onBack={() => navigate(back)} />
   if (params.get('mail'))
     return (
-      <Shell back={back} title="From the email">
-        <FormMessage tone="info">This email was already checked.</FormMessage>
+      <Shell back={back} title={tr('From the email')}>
+        <FormMessage tone="info">{tr('This email was already checked.')}</FormMessage>
       </Shell>
     )
   if (found) return <Found detail={detail} found={found} onBack={() => setFound(null)} />
@@ -104,21 +105,22 @@ function BookingEmailFor({ detail }: { detail: TripDetail }) {
   }
 
   return (
-    <Shell back={back} title="Paste a booking email" sub={detail.trip.name}>
+    <Shell back={back} title={tr('Paste a booking email')} sub={detail.trip.name}>
       {error !== null && <AiProblem error={error} />}
       <SketchBox tape="mustard" className="import__sheet" seed={84}>
         <label htmlFor="booking-email">
-          <b>The confirmation email</b>
+          <b>{tr('The confirmation email')}</b>
         </label>
         <p className="ai-offer__lead">
-          From the hotel, the airline, Booking… Open it, select all, copy, paste here. It finds the line and marks it
-          booked.
+          {tr(
+            'From the hotel, the airline, Booking… Open it, select all, copy, paste here. It finds the line and marks it booked.',
+          )}
         </p>
         <div className="import__paste">
           <textarea
             id="booking-email"
             className="field__input import__answer"
-            placeholder="Paste the email…"
+            placeholder={tr('Paste the email…')}
             value={text}
             onChange={(e) => {
               setText(e.target.value)
@@ -136,7 +138,7 @@ function BookingEmailFor({ detail }: { detail: TripDetail }) {
                   .catch(() => {})
               }
             >
-              <span aria-hidden="true">📋</span> Paste
+              <span aria-hidden="true">📋</span> {tr('Paste')}
             </button>
           )}
         </div>
@@ -146,7 +148,7 @@ function BookingEmailFor({ detail }: { detail: TripDetail }) {
         ) : (
           <div className="add-item__actions">
             <Link to={back} className="button button--quiet">
-              Cancel
+              {tr('Cancel')}
             </Link>
             <button
               type="button"
@@ -154,12 +156,12 @@ function BookingEmailFor({ detail }: { detail: TripDetail }) {
               disabled={!text.trim()}
               onClick={() => void read()}
             >
-              Read it
+              {tr('Read it')}
             </button>
           </div>
         )}
       </SketchBox>
-      <p className="hand import__hint">nothing is saved before you check it</p>
+      <p className="hand import__hint">{tr('nothing is saved before you check it')}</p>
     </Shell>
   )
 }
@@ -214,12 +216,14 @@ function Found({
 
   if (!found.is_booking)
     return (
-      <Shell back={`/trips/${detail.trip.id}`} title="From the email">
+      <Shell back={`/trips/${detail.trip.id}`} title={tr('From the email')}>
         <FormMessage tone="error">
-          This doesn’t look like a booking confirmation. Paste the email that confirms the booking (with its number).
+          {tr(
+            'This doesn’t look like a booking confirmation. Paste the email that confirms the booking (with its number).',
+          )}
         </FormMessage>
         <button type="button" className="button button--quiet button--wide" onClick={onBack}>
-          Back to the text
+          {tr('Back to the text')}
         </button>
       </Shell>
     )
@@ -239,7 +243,7 @@ function Found({
     notes.push(
       `The price was ${formatMoney(before.amount, before.currency)}${item.status === 'chosen' || !item.actual_amount ? ' (estimated)' : ''}. The email says ${formatMoney(found.price, currency)}: it takes the email’s.`,
     )
-  if (paid) notes.push('This line is already paid: it stays paid. Only the confirmation number and link are added.')
+  if (paid) notes.push(tr('This line is already paid: it stays paid. Only the confirmation number and link are added.'))
 
   async function save() {
     setSaveError(undefined)
@@ -268,37 +272,38 @@ function Found({
   return (
     <div className="screen import">
       <header className="screen__top">
-        <button type="button" className="screen__back" aria-label="Back to the text" onClick={onBack}>
+        <button type="button" className="screen__back" aria-label={tr('Back to the text')} onClick={onBack}>
           ‹
         </button>
         <div className="screen__heading">
-          <h1 className="screen__title">From the email</h1>
-          <p className="screen__sub">check, then save</p>
+          <h1 className="screen__title">{tr('From the email')}</h1>
+          <p className="screen__sub">{tr('check, then save')}</p>
         </div>
       </header>
       <div className="screen__body">
         {saveError && <FormMessage tone="error">{saveError}</FormMessage>}
         <SketchBox tape="mustard" className="import__sheet" seed={85}>
-          <p className="import__kicker">{item ? 'It goes on this line' : 'Not in the trip yet'}</p>
+          <p className="import__kicker">{item ? tr('It goes on this line') : tr('Not in the trip yet')}</p>
           <div className="booking-match">
             <span>
               <b>{item?.name ?? plan.name}</b>
               <small>
                 {item
                   ? [placeOf(detail, item), optionNote(detail, item, plan.optionName)].filter(Boolean).join(' · ')
-                  : [detail.places.find((p) => p.id === plan.placeId)?.name ?? 'the whole trip', 'a new line'].join(
-                      ' · ',
-                    )}
+                  : [
+                      detail.places.find((p) => p.id === plan.placeId)?.name ?? tr('the whole trip'),
+                      tr('a new line'),
+                    ].join(' · ')}
               </small>
             </span>
             <button type="button" className="link-button" aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
-              {item ? 'Not this one' : 'Pick a line'}
+              {item ? tr('Not this one') : tr('Pick a line')}
             </button>
           </div>
           {picking && (
             <div className="field">
               <label className="field__label" htmlFor="booking-line">
-                Which line?
+                {tr('Which line?')}
               </label>
               <select
                 id="booking-line"
@@ -309,7 +314,9 @@ function Found({
                   setPicking(false)
                 }}
               >
-                <option value={NEW}>A new line: {plan.name}</option>
+                <option value={NEW}>
+                  {tr('A new line:')} {plan.name}
+                </option>
                 {plan.choices.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -321,17 +328,17 @@ function Found({
           )}
           <dl className="booking-found">
             <div>
-              <dt>Status</dt>
-              <dd className="booking-found__status">{paid ? 'Paid' : 'Booked'}</dd>
+              <dt>{tr('Status')}</dt>
+              <dd className="booking-found__status">{paid ? tr('Paid') : tr('Booked')}</dd>
             </div>
             <div>
-              <dt>Price</dt>
+              <dt>{tr('Price')}</dt>
               <dd className="num">
                 {found.price === null ? (
-                  <span className="booking-found__none">not in the email</span>
+                  <span className="booking-found__none">{tr('not in the email')}</span>
                 ) : (
                   <>
-                    {before && notes.some((n) => n.startsWith('The price was')) && !paid && (
+                    {before && notes.some((n) => n.startsWith(tr('The price was'))) && !paid && (
                       <s className="booking-found__was">{formatMoney(before.amount, before.currency)}</s>
                     )}
                     {formatMoney(found.price, currency)}
@@ -341,24 +348,25 @@ function Found({
             </div>
             {dates && (
               <div>
-                <dt>Dates</dt>
+                <dt>{tr('Dates')}</dt>
                 <dd>{dates}</dd>
               </div>
             )}
             <div>
-              <dt>Confirmation</dt>
-              <dd>{found.confirmation ?? <span className="booking-found__none">not in the email</span>}</dd>
+              <dt>{tr('Confirmation')}</dt>
+              <dd>{found.confirmation ?? <span className="booking-found__none">{tr('not in the email')}</span>}</dd>
             </div>
             {link && (
               <div>
-                <dt>Booking link</dt>
+                <dt>{tr('Booking link')}</dt>
                 <dd className="booking-found__link">{link.replace(/^https?:\/\//, '')}</dd>
               </div>
             )}
           </dl>
           {needsRate && rate === null && (
             <p className="form-message form-message--error" role="alert">
-              We couldn’t get today’s rate for {currency}. Check your connection, then{' '}
+              {tr('We couldn’t get today’s rate for')} {currency}
+              {tr('. Check your connection, then')}{' '}
               <button
                 type="button"
                 className="link-button"
@@ -367,7 +375,7 @@ function Found({
                   setAttempt((n) => n + 1)
                 }}
               >
-                try again
+                {tr('try again')}
               </button>
               .
             </p>
@@ -390,11 +398,11 @@ function Found({
                   }, setSaveError)
                 }
               >
-                Not for this trip
+                {tr('Not for this trip')}
               </button>
             ) : (
               <button type="button" className="button button--quiet" onClick={onBack}>
-                Cancel
+                {tr('Cancel')}
               </button>
             )}
             <button
@@ -403,7 +411,13 @@ function Found({
               disabled={busy || (needsRate && !rate)}
               onClick={() => void save()}
             >
-              {busy ? 'Saving…' : item ? (paid ? 'Add the details' : 'Mark it booked') : 'Add it, booked'}
+              {busy
+                ? tr('Saving…')
+                : item
+                  ? paid
+                    ? tr('Add the details')
+                    : tr('Mark it booked')
+                  : tr('Add it, booked')}
             </button>
           </div>
         </SketchBox>

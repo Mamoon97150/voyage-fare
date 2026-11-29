@@ -3,7 +3,7 @@ import './lib/linkAtStart'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
+import { startLanguage } from './lib/i18n'
 import { registerServiceWorker } from './lib/pwa'
 import { applyTheme, watchSystemTheme } from './lib/theme'
 
@@ -11,8 +11,13 @@ registerServiceWorker()
 applyTheme()
 watchSystemTheme()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// The language first: texts are read as the app's files load.
+void startLanguage()
+  .then(() => import('./App.tsx'))
+  .then(({ default: App }) =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
+  )

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { BookingMarks } from './Booking'
 import { LineSheet } from './LineSheet'
 import { useState } from 'react'
@@ -74,7 +75,7 @@ export function ItemRow({
     showDays ? daysText(item, detail.trip.start_date) : null,
     item.meal ? MEALS.find(([k]) => k === item.meal)?.[1].toLowerCase() : null,
     ...detailsText(item, detail.trip.currency),
-    optionCount(detail, item) >= 2 ? `${optionCount(detail, item)} options compared` : null,
+    optionCount(detail, item) >= 2 ? tr('{0} options compared', optionCount(detail, item)) : null,
     item.note,
   ]
     .filter(Boolean)
@@ -91,7 +92,7 @@ export function ItemRow({
       item={item}
       viewer={viewer}
       title={title}
-      amount={foodBudget ? 'in your food budget' : amountText(line, item, detail.trip.currency)}
+      amount={foodBudget ? tr('in your food budget') : amountText(line, item, detail.trip.currency)}
       meta={meta}
       catKey={item.kind}
       onChanged={onChanged}
@@ -115,9 +116,9 @@ export function ItemRow({
             price: amountForInput(price),
             details: detailsOf(item),
           }}
-          submitLabel="Save"
+          submitLabel={tr('Save')}
           options={inCompare}
-          nameLabel={decision ? 'What you’re deciding' : 'Name'}
+          nameLabel={decision ? tr('What you’re deciding') : tr('Name')}
           onSubmit={async ({ covers, details, toTry: _toTry, ...v }) => {
             await updateItem({ id: item.id, ...v, keepPrice: inCompare !== undefined })
             await setItemDetails(item.id, details)
@@ -144,14 +145,14 @@ export function ItemRow({
           onOpen?.()
         }}
         aria-expanded={readOnly ? peek : undefined}
-        aria-label={readOnly ? `Details of ${title}` : `Change ${title}`}
+        aria-label={readOnly ? tr('Details of {0}', title) : tr('Change {0}', title)}
       >
         {pin === undefined ? (
           <i className={`dot ${dot}`} aria-hidden="true" />
         ) : (
           <i
             className={`day-pin day-pin--${pin === '?' ? 'none' : item.kind}`}
-            aria-label={pin === '?' ? 'no place yet' : `stop ${pin} on the map`}
+            aria-label={pin === '?' ? tr('no place yet') : tr('stop {0} on the map', pin)}
           >
             {pin}
           </i>
@@ -160,7 +161,7 @@ export function ItemRow({
         <span className="item-row__main">
           <span className="item-row__name">
             {title}
-            {item.is_cash && <span className="cash-tag">cash</span>}
+            {item.is_cash && <span className="cash-tag">{tr('cash')}</span>}
           </span>
           {meta && <span className="item-row__meta">{meta}</span>}
           {(item.link || item.verdict) && (
@@ -169,7 +170,7 @@ export function ItemRow({
               {item.verdict && (
                 <span className={`verdict-word verdict-word--${item.verdict}`}>
                   {item.verdict === 'loved'
-                    ? '♥ loved it'
+                    ? tr('♥ loved it')
                     : VERDICTS.find(([k]) => k === item.verdict)?.[1].toLowerCase()}
                 </span>
               )}
@@ -183,7 +184,7 @@ export function ItemRow({
         </span>
         <span className="item-row__amount num">
           <b className={foodBudget ? 'item-row__food' : undefined}>
-            {foodBudget ? 'in your food budget' : amountText(line, item, detail.trip.currency)}
+            {foodBudget ? tr('in your food budget') : amountText(line, item, detail.trip.currency)}
           </b>
           {!foodBudget && statusWord(item) && (
             <span className={statusWord(item)!.className}>{statusWord(item)!.text}</span>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { setItemDropped, type Item } from '../../lib/trips'
 import { FormMessage } from '../AuthForm'
@@ -26,17 +27,17 @@ export function DropControl({ item, onChanged }: { item: Item; onChanged: () => 
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {dropped ? (
         <>
-          <p className="field__hint">Dropped: kept for the record, not counted.</p>
+          <p className="field__hint">{tr('Dropped: kept for the record, not counted.')}</p>
           <button type="button" className="button button--quiet" onClick={() => void toggle()} disabled={busy}>
-            Bring it back
+            {tr('Bring it back')}
           </button>
         </>
       ) : (
         <>
           <button type="button" className="link-button" onClick={() => void toggle()} disabled={busy}>
-            Drop it
+            {tr('Drop it')}
           </button>
-          <span className="field__hint"> kept for the record, out of the budget</span>
+          <span className="field__hint"> {tr('kept for the record, out of the budget')}</span>
         </>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
@@ -28,9 +29,12 @@ export function ResetPassword() {
 
   if (session === null) {
     return (
-      <AuthSheet title="This link has expired" intro="Reset links work once, for a short time. Ask for a new one.">
+      <AuthSheet
+        title={tr('This link has expired')}
+        intro="Reset links work once, for a short time. Ask for a new one."
+      >
         <p className="auth__switch">
-          <Link to="/forgot-password">Send me a new link</Link>
+          <Link to="/forgot-password">{tr('Send me a new link')}</Link>
         </p>
       </AuthSheet>
     )
@@ -61,23 +65,23 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthSheet title="Choose a new password">
+    <AuthSheet title={tr('Choose a new password')}>
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
         <SketchBox tape="mustard" className="form__sheet">
           <TextField
             field="password"
-            label="New password"
+            label={tr('New password')}
             type="password"
             value={password}
             onChange={setPassword}
             errors={errors}
             autoComplete="new-password"
-            hint={`At least ${MIN_PASSWORD} characters.`}
+            hint={tr('At least {0} characters.', MIN_PASSWORD)}
             autoFocus
           />
         </SketchBox>
-        <SubmitButton busy={busy} label="Save the new password" busyLabel="Saving…" />
+        <SubmitButton busy={busy} label={tr('Save the new password')} busyLabel="Saving…" />
       </form>
     </AuthSheet>
   )

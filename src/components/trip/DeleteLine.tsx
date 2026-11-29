@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { deleteItem, type Item } from '../../lib/trips'
 import { useSaving } from '../../lib/useSaving'
@@ -11,16 +12,18 @@ export function DeleteLine({ item, onDeleted }: { item: Item; onDeleted: () => v
   if (!asking)
     return (
       <button type="button" className="link-button add-item__delete" onClick={() => setAsking(true)}>
-        Delete this line
+        {tr('Delete this line')}
       </button>
     )
   return (
-    <div className="confirm-delete" role="group" aria-label="Delete">
+    <div className="confirm-delete" role="group" aria-label={tr('Delete')}>
       {error && <FormMessage tone="error">{error}</FormMessage>}
-      <p className="field__hint">{item.name} goes, with its options and payments. This can’t be undone.</p>
+      <p className="field__hint">
+        {item.name} {tr('goes, with its options and payments. This can’t be undone.')}
+      </p>
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" disabled={busy} onClick={() => setAsking(false)}>
-          Keep it
+          {tr('Keep it')}
         </button>
         <button
           type="button"
@@ -33,7 +36,7 @@ export function DeleteLine({ item, onDeleted }: { item: Item; onDeleted: () => v
             }, setError)
           }
         >
-          {busy ? 'Deleting…' : `Yes, delete ${item.name}`}
+          {busy ? tr('Deleting…') : tr('Yes, delete {0}', item.name)}
         </button>
       </div>
     </div>

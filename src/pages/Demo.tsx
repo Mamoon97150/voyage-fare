@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -35,8 +36,8 @@ export function Demo() {
   if (error || tripId === null)
     return (
       <div className="page">
-        <FormMessage tone="error">{error ?? 'The demo isn’t open right now.'}</FormMessage>
-        <Link to="/">Back to the welcome page</Link>
+        <FormMessage tone="error">{error ?? tr('The demo isn’t open right now.')}</FormMessage>
+        <Link to="/">{tr('Back to the welcome page')}</Link>
       </div>
     )
   if (!value) return <Loading />

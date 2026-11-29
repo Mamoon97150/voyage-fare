@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -18,7 +19,7 @@ type Step = 1 | 2 | 3
 export function NewTrip() {
   const navigate = useNavigate()
   const { session } = useAuth()
-  const me = (session?.user.user_metadata?.first_name as string | undefined) ?? 'Me'
+  const me = (session?.user.user_metadata?.first_name as string | undefined) ?? tr('Me')
 
   const [step, setStep] = useState<Step>(1)
   const [name, setName] = useState('')
@@ -85,22 +86,22 @@ export function NewTrip() {
     <div className="screen">
       <header className="screen__top">
         {step === 1 ? (
-          <Link to="/trips" className="round-button" aria-label="Cancel">
+          <Link to="/trips" className="round-button" aria-label={tr('Cancel')}>
             ✕
           </Link>
         ) : (
           <button
             type="button"
             className="round-button"
-            aria-label="Back"
+            aria-label={tr('Back')}
             onClick={() => setStep((s) => (s - 1) as Step)}
           >
             ‹
           </button>
         )}
-        <span className="screen__title">New trip</span>
-        <span className="steps" aria-label={`Step ${step} of 3`}>
-          <b>{step}</b> of 3
+        <span className="screen__title">{tr('New trip')}</span>
+        <span className="steps" aria-label={tr('Step {0} of 3', step)}>
+          <b>{step}</b> {tr('of 3')}
         </span>
       </header>
       <div className="stepbar" aria-hidden="true">
@@ -113,29 +114,30 @@ export function NewTrip() {
         {step === 1 && (
           <>
             <SketchBox weight="light" className="import-card" seed={51}>
-              <p className="import__kicker">Already planned it with your AI?</p>
-              <h2 className="import-card__title">Bring it from my AI</h2>
+              <p className="import__kicker">{tr('Already planned it with your AI?')}</p>
+              <h2 className="import-card__title">{tr('Bring it from my AI')}</h2>
               <p className="import-card__lead">
-                Claude, ChatGPT, Gemini… Your AI writes the trip in our format, you paste it here: places, nights,
-                hotels and ideas, with their prices.
+                {tr(
+                  'Claude, ChatGPT, Gemini… Your AI writes the trip in our format, you paste it here: places, nights, hotels and ideas, with their prices.',
+                )}
               </p>
               <Link to="/trips/import" className="button button--quiet button--wide">
-                Bring it from my AI
+                {tr('Bring it from my AI')}
               </Link>
             </SketchBox>
-            <p className="hand import-card__or">or start from a blank page</p>
-            <h1 className="screen__lead">Where are you going?</h1>
+            <p className="hand import-card__or">{tr('or start from a blank page')}</p>
+            <h1 className="screen__lead">{tr('Where are you going?')}</h1>
             <SketchBox tape="mustard" className="form__sheet" seed={11}>
               <div className={`field${errors.name ? ' field--error' : ''}`}>
                 <label htmlFor="trip-name" className="field__label">
-                  Trip name
+                  {tr('Trip name')}
                 </label>
                 <input
                   id="trip-name"
                   className="field__input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Colombia with my sisters"
+                  placeholder={tr('Colombia with my sisters')}
                   autoFocus
                   aria-invalid={errors.name ? true : undefined}
                   aria-describedby={errors.name ? 'trip-name-error' : undefined}
@@ -148,21 +150,21 @@ export function NewTrip() {
               </div>
               <CityField
                 id="home-city"
-                label="Leaving from"
+                label={tr('Leaving from')}
                 value={home}
                 onChange={setHome}
-                placeholder="St Martin"
-                hint="Where the trip starts and ends. Draws the route on the map."
+                placeholder={tr('St Martin')}
+                hint={tr('Where the trip starts and ends. Draws the route on the map.')}
               />
               <fieldset
                 className={`dates${errors.dates ? ' field--error' : ''}`}
                 aria-describedby={errors.dates ? 'dates-error' : undefined}
               >
-                <legend className="field__label">Dates</legend>
+                <legend className="field__label">{tr('Dates')}</legend>
                 {!noDates && (
                   <div className="row2">
                     <label className="field">
-                      <span className="field__hint">From</span>
+                      <span className="field__hint">{tr('From')}</span>
                       <input
                         type="date"
                         className="field__input"
@@ -171,7 +173,7 @@ export function NewTrip() {
                       />
                     </label>
                     <label className="field">
-                      <span className="field__hint">To</span>
+                      <span className="field__hint">{tr('To')}</span>
                       <input
                         type="date"
                         className="field__input"
@@ -184,7 +186,7 @@ export function NewTrip() {
                 )}
                 <label className="check">
                   <input type="checkbox" checked={noDates} onChange={(e) => setNoDates(e.target.checked)} />
-                  Dates not decided yet
+                  {tr('Dates not decided yet')}
                 </label>
                 {errors.dates && (
                   <p id="dates-error" className="field__error">
@@ -198,15 +200,15 @@ export function NewTrip() {
 
         {step === 2 && (
           <>
-            <h1 className="screen__lead">Who’s coming?</h1>
-            <p className="screen__intro">Names only. No account needed: each person gets their own share.</p>
+            <h1 className="screen__lead">{tr('Who’s coming?')}</h1>
+            <p className="screen__intro">{tr('Names only. No account needed: each person gets their own share.')}</p>
             <SketchBox tape="green" className="form__sheet" seed={12}>
               <ul className="people">
                 <li>
                   <span className="avatar avatar--me">{me.slice(0, 1).toUpperCase()}</span>
                   <span className="people__name">
                     <b>{me}</b>
-                    <small>You</small>
+                    <small>{tr('You')}</small>
                   </span>
                 </li>
                 {others.map((other, i) => (
@@ -214,8 +216,8 @@ export function NewTrip() {
                     <span className="avatar">{other.trim().slice(0, 1).toUpperCase() || '?'}</span>
                     <input
                       className="field__input people__input"
-                      aria-label={`Traveller ${i + 2}`}
-                      placeholder="Name"
+                      aria-label={tr('Traveller {0}', i + 2)}
+                      placeholder={tr('Name')}
                       value={other}
                       autoFocus={i === others.length - 1 && i > 0}
                       onChange={(e) => setOthers((list) => list.map((o, j) => (j === i ? e.target.value : o)))}
@@ -229,7 +231,7 @@ export function NewTrip() {
                     <button
                       type="button"
                       className="people__remove"
-                      aria-label={`Remove ${other.trim() || 'this traveller'}`}
+                      aria-label={tr('Remove {0}', other.trim() || 'this traveller')}
                       onClick={() => setOthers((list) => (list.length > 1 ? list.filter((_, j) => j !== i) : ['']))}
                     >
                       ✕
@@ -241,7 +243,7 @@ export function NewTrip() {
                 <span className="add-row__plus" aria-hidden="true">
                   +
                 </span>
-                Add a traveller
+                {tr('Add a traveller')}
               </button>
             </SketchBox>
             <PayTogether
@@ -251,7 +253,7 @@ export function NewTrip() {
               setGroups={setGroups}
               setBuilding={setBuilding}
             />
-            <p className="screen__note">You can invite them to edit the trip later, from its settings.</p>
+            <p className="screen__note">{tr('You can invite them to edit the trip later, from its settings.')}</p>
             <button
               type="button"
               className="link-button screen__skip"
@@ -260,19 +262,21 @@ export function NewTrip() {
                 setStep(3)
               }}
             >
-              It’s just me
+              {tr('It’s just me')}
             </button>
           </>
         )}
 
         {step === 3 && (
           <>
-            <h1 className="screen__lead">What’s the budget?</h1>
-            <p className="screen__intro">A target helps you see when you go over. You can change it any time.</p>
+            <h1 className="screen__lead">{tr('What’s the budget?')}</h1>
+            <p className="screen__intro">
+              {tr('A target helps you see when you go over. You can change it any time.')}
+            </p>
             <SketchBox tape="mustard" className="form__sheet" seed={13}>
               <div className="field">
                 <label htmlFor="currency" className="field__label">
-                  Main currency
+                  {tr('Main currency')}
                 </label>
                 <select
                   id="currency"
@@ -288,13 +292,14 @@ export function NewTrip() {
                   ))}
                 </select>
                 <p id="currency-hint" className="field__hint">
-                  Totals and who-owes-whom are in this currency. Prices in pesos or dollars are converted. You can
-                  change it until the first payment.
+                  {tr(
+                    'Totals and who-owes-whom are in this currency. Prices in pesos or dollars are converted. You can change it until the first payment.',
+                  )}
                 </p>
               </div>
               <div className={`field${errors.target ? ' field--error' : ''}`}>
                 <label htmlFor="target" className="field__label">
-                  Target
+                  {tr('Target')}
                 </label>
                 <div className="field__box">
                   <input
@@ -314,17 +319,17 @@ export function NewTrip() {
                     {errors.target}
                   </p>
                 )}
-                <div className="switch" role="radiogroup" aria-label="Target for">
+                <div className="switch" role="radiogroup" aria-label={tr('Target for')}>
                   <button
                     type="button"
                     role="radio"
                     aria-checked={scope === 'per_person'}
                     onClick={() => setScope('per_person')}
                   >
-                    Per person
+                    {tr('Per person')}
                   </button>
                   <button type="button" role="radio" aria-checked={scope === 'total'} onClick={() => setScope('total')}>
-                    Whole trip
+                    {tr('Whole trip')}
                   </button>
                 </div>
               </div>
@@ -340,11 +345,11 @@ export function NewTrip() {
           disabled={busy}
           aria-busy={busy || undefined}
         >
-          {step < 3 ? 'Next' : busy ? 'Creating the trip…' : 'Create the trip'}
+          {step < 3 ? tr('Next') : busy ? tr('Creating the trip…') : tr('Create the trip')}
         </button>
         {step === 3 && (
           <button type="button" className="link-button screen__skip" disabled={busy} onClick={() => void create(false)}>
-            No target for now
+            {tr('No target for now')}
           </button>
         )}
       </form>
@@ -372,13 +377,13 @@ function PayTogether({
   const toggle = (i: number) => setBuilding(building.includes(i) ? building.filter((x) => x !== i) : [...building, i])
   return (
     <SketchBox className="form__sheet pay-together" seed={13}>
-      <h2 className="sheet-title">Anyone paying together?</h2>
-      <p className="hand-note">a couple, a family… they’ll settle up as one</p>
+      <h2 className="sheet-title">{tr('Anyone paying together?')}</h2>
+      <p className="hand-note">{tr('a couple, a family… they’ll settle up as one')}</p>
       {groups.map((g, k) => (
         <p key={k} className="pay-together__done">
-          {label(g)} pay together{' '}
+          {label(g)} {tr('pay together')}{' '}
           <button type="button" className="link-button" onClick={() => setGroups(groups.filter((_, j) => j !== k))}>
-            Undo
+            {tr('Undo')}
           </button>
         </p>
       ))}
@@ -390,14 +395,16 @@ function PayTogether({
               <span className={`avatar${i === 0 ? ' avatar--me' : ''}`} aria-hidden="true">
                 {n.slice(0, 1).toUpperCase()}
               </span>
-              <span>{i === 0 ? `${n} (you)` : n}</span>
+              <span>{i === 0 ? tr('{0} (you)', n) : n}</span>
             </label>
           ),
         )}
       </div>
       {building.length >= 2 && (
         <>
-          <p className="field__hint">{label(building)} will pay together</p>
+          <p className="field__hint">
+            {label(building)} {tr('will pay together')}
+          </p>
           <button
             type="button"
             className="add-row"
@@ -409,7 +416,7 @@ function PayTogether({
             <span className="add-row__plus" aria-hidden="true">
               +
             </span>
-            Add another group
+            {tr('Add another group')}
           </button>
         </>
       )}

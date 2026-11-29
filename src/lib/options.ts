@@ -1,6 +1,7 @@
 // Options: the candidates for one item, side by side on Compare (mockups 2 and 10).
 // The database keeps their kind-specific details in options.details; this file reads them,
 // works out durations, shares and the order, and groups items into Compare's pages.
+import { tr } from './i18n'
 import { tripBase } from './demo'
 import type { Item, ItemKind, Place, RoomInput, TicketMode, TripDetail, TripOption } from './trips'
 import { addDays, formatShortDates } from './tripText'
@@ -66,7 +67,7 @@ export function formatMinutes(m: number | null): string {
   if (m === null) return '—'
   const h = Math.floor(m / 60)
   const min = m % 60
-  return h === 0 ? `${min} min` : `${h} h ${String(min).padStart(2, '0')}`
+  return h === 0 ? tr('{0} min', min) : `${h} h ${String(min).padStart(2, '0')}`
 }
 
 /** Out + back, or null when a way is missing a time (it then can't be "fastest"). */
@@ -147,17 +148,17 @@ export function optionLines(
 export type Tab = 'travel' | 'stay' | 'around' | 'activities' | 'food' | 'days'
 
 export const TABS: { key: Tab; label: string; kinds: ItemKind[] }[] = [
-  { key: 'travel', label: 'Travel', kinds: ['transport'] },
-  { key: 'stay', label: 'Stay', kinds: ['housing'] },
-  { key: 'around', label: 'Getting around', kinds: ['car_rental', 'transport'] },
-  { key: 'activities', label: 'Activities', kinds: ['activity'] },
-  { key: 'food', label: 'Food', kinds: ['restaurant'] },
+  { key: 'travel', label: tr('Travel'), kinds: ['transport'] },
+  { key: 'stay', label: tr('Stay'), kinds: ['housing'] },
+  { key: 'around', label: tr('Getting around'), kinds: ['car_rental', 'transport'] },
+  { key: 'activities', label: tr('Activities'), kinds: ['activity'] },
+  { key: 'food', label: tr('Food'), kinds: ['restaurant'] },
 ]
 
 /** Days (28 Nov) takes the place of Activities and Food, once the database has moments. */
 export const tabsFor = (detail: Pick<TripDetail, 'moments'>) =>
   detail.moments ? [...TABS.filter((t) => t.key !== 'activities' && t.key !== 'food'), DAYS] : TABS
-const DAYS: (typeof TABS)[number] = { key: 'days', label: 'Days', kinds: ['activity', 'restaurant'] }
+const DAYS: (typeof TABS)[number] = { key: 'days', label: tr('Days'), kinds: ['activity', 'restaurant'] }
 /** The tab asked for; an old link to Activities or Food lands on Days. */
 export function tabOr(detail: Pick<TripDetail, 'moments'>, key: string | null): Tab {
   const asked = detail.moments && (key === 'activities' || key === 'food') ? 'days' : key
@@ -200,7 +201,13 @@ export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
     const withoutRoute = items.filter((i) => !ordered.includes(i))
     return [...ordered, ...withoutRoute].map((item) => {
       const roundTrip = detail.legs.some((l) => l.item_id === item.id && l.leg_number === 2)
-      return { key: item.id, title: item.name, note: roundTrip ? 'Round trip' : 'One way', items: [item], place: null }
+      return {
+        key: item.id,
+        title: item.name,
+        note: roundTrip ? tr('Round trip') : tr('One way'),
+        items: [item],
+        place: null,
+      }
     })
   }
   // Each place's dates, from the trip's start and the nights before it.
@@ -212,7 +219,7 @@ export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
     key: place.id,
     title: place.name,
     note: [
-      place.nights ? `${place.nights} ${place.nights === 1 ? 'night' : 'nights'}` : 'nights not set',
+      place.nights ? `${place.nights} ${place.nights === 1 ? 'night' : 'nights'}` : tr('nights not set'),
       start && place.nights
         ? formatShortDates(
             addDays(start, offset.get(place.id) ?? 0),
@@ -227,7 +234,7 @@ export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
   }))
   const whole = items.filter((i) => !i.place_id)
   if (whole.length)
-    pages.push({ key: 'trip', title: 'Whole trip', note: 'not tied to a place', items: whole, place: null })
+    pages.push({ key: 'trip', title: tr('Whole trip'), note: tr('not tied to a place'), items: whole, place: null })
   return pages
 }
 

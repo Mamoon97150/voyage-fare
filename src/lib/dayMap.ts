@@ -1,6 +1,7 @@
 // What a day's map shows (build 9, mockup maps-v6): where you sleep that night, then the day's
 // lines that have a place, numbered in the day's order. Straight lines only: real walking times
 // need a paid service.
+import { tr } from './i18n'
 import { kmBetween } from './places'
 import type { Item, Place, TripDetail } from './trips'
 
@@ -56,6 +57,6 @@ export function dayMap(
 
 /** "about 9 km in all, as the crow flies"; under 1 km in metres. */
 export function kmText(km: number): string {
-  if (km < 1) return `about ${Math.max(100, Math.round(km * 10) * 100)} m in all, as the crow flies`
-  return `about ${km < 10 ? Math.round(km * 10) / 10 : Math.round(km)} km in all, as the crow flies`
+  if (km < 1) return tr('about {0} m in all, as the crow flies', Math.max(100, Math.round(km * 10) * 100))
+  return tr('about {0} km in all, as the crow flies', km < 10 ? Math.round(km * 10) / 10 : Math.round(km))
 }

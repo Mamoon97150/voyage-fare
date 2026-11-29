@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { formatWhole as formatMoney } from '../lib/money'
 import type { BudgetView, Mode } from '../lib/tripView'
@@ -15,7 +16,7 @@ export function TripBudget({
   currency,
   mode,
   onMode,
-  mineLabel = 'your share',
+  mineLabel = tr('your share'),
   solo,
 }: {
   view: BudgetView
@@ -49,19 +50,19 @@ export function TripBudget({
   )
 
   return (
-    <section className={`trip-budget${compact ? ' trip-budget--compact' : ''}`} aria-label="Budget">
+    <section className={`trip-budget${compact ? ' trip-budget--compact' : ''}`} aria-label={tr('Budget')}>
       <div className="trip-budget__row">
         {/* Pesos and other big currencies make long figures: keep them on one line. */}
         <p className={`trip-budget__figure num${figure.length > 9 ? ' trip-budget__figure--long' : ''}`}>
           {figure}
-          {solo && <small> the trip</small>}
+          {solo && <small> {tr('the trip')}</small>}
         </p>
         {/* Solo: your share is the total, so there's nothing to switch (13 Nov rule). */}
         {!solo && (
-          <div className="words-switch" role="radiogroup" aria-label="Amounts shown">
+          <div className="words-switch" role="radiogroup" aria-label={tr('Amounts shown')}>
             {word('mine', mineLabel)}
             <span aria-hidden="true"> · </span>
-            {word('total', 'total')}
+            {word('total', tr('total'))}
           </div>
         )}
       </div>
@@ -73,10 +74,11 @@ export function TripBudget({
       />
       <div className="trip-budget__legend num">
         <span>
-          <b className="trip-budget__confirmed-figure">{formatMoney(view.confirmed, currency)}</b> confirmed
+          <b className="trip-budget__confirmed-figure">{formatMoney(view.confirmed, currency)}</b> {tr('confirmed')}
         </span>
         <span>
-          <b className="trip-budget__estimated-figure">{formatMoney(view.estimated, currency)}</b> still estimated
+          <b className="trip-budget__estimated-figure">{formatMoney(view.estimated, currency)}</b>{' '}
+          {tr('still estimated')}
         </span>
       </div>
       {view.target !== null && (
@@ -87,8 +89,8 @@ export function TripBudget({
       {view.missing > 0 && (
         <p className="trip-budget__missing">
           {view.missing === 1
-            ? '1 chosen item has no price yet: not counted.'
-            : `${view.missing} chosen items have no price yet: not counted.`}
+            ? tr('1 chosen item has no price yet: not counted.')
+            : tr('{0} chosen items have no price yet: not counted.', view.missing)}
         </p>
       )}
     </section>
@@ -97,10 +99,10 @@ export function TripBudget({
 
 function targetText(view: BudgetView, currency: string): string {
   if (view.target === null) return ''
-  if (view.difference === null) return `Target ${formatMoney(view.target, currency)}. Nothing priced yet.`
+  if (view.difference === null) return tr('Target {0}. Nothing priced yet.', formatMoney(view.target, currency))
   if (view.difference > 0)
-    return `${formatMoney(view.difference, currency)} over your ${formatMoney(view.target, currency)} target`
+    return tr('{0} over your {1} target', formatMoney(view.difference, currency), formatMoney(view.target, currency))
   if (view.difference < 0)
-    return `${formatMoney(-view.difference, currency)} under your ${formatMoney(view.target, currency)} target`
-  return `Right on your ${formatMoney(view.target, currency)} target`
+    return tr('{0} under your {1} target', formatMoney(-view.difference, currency), formatMoney(view.target, currency))
+  return tr('Right on your {0} target', formatMoney(view.target, currency))
 }

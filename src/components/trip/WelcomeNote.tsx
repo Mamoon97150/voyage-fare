@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import { hintSeen, markHintSeen } from '../../lib/hints'
 import { getMyWelcome, type Traveller } from '../../lib/trips'
@@ -41,11 +42,12 @@ export function WelcomeNote({
   if (!invited || hidden || from === undefined || !me) return null
 
   return (
-    <aside className="welcome-note" aria-label="Welcome">
+    <aside className="welcome-note" aria-label={tr('Welcome')}>
       <span className="tape tape--mustard" aria-hidden="true" />
       <p>
-        Welcome aboard, {me.name}! Every amount here is <u>your</u> share. Add or change things like everyone
-        {from ? ', I’ll see it.' : '.'}
+        {tr('Welcome aboard,')} {me.name}
+        {tr('! Every amount here is')} <u>{tr('your')}</u> {tr('share. Add or change things like everyone')}
+        {from ? tr(', I’ll see it.') : '.'}
       </p>
       {from && <p className="welcome-note__sign">— {from}</p>}
       <button
@@ -56,7 +58,7 @@ export function WelcomeNote({
           setHidden(true)
         }}
       >
-        got it ✓
+        {tr('got it ✓')}
       </button>
     </aside>
   )

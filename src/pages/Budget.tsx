@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { tripBase } from '../lib/demo'
 import { Link } from 'react-router'
 import { HandBar } from '../components/HandBar'
@@ -22,20 +23,20 @@ export function Budget() {
           mode === 'mine' && viewer
             ? detail.travellerShares.find((s) => s.traveller_id === viewer)?.share_current
             : detail.budget?.current_total
-        const whose = solo ? 'the trip' : mode === 'mine' ? 'your share' : 'whole trip'
+        const whose = solo ? tr('the trip') : mode === 'mine' ? tr('your share') : tr('whole trip')
         const missing = notCounted(detail)
         const left = leftToPayLines(detail, viewer, mode)
         return (
           <>
             {left.lines.length > 0 && <LeftToPayCard left={left} currency={currency} whose={whose} />}
             <Card
-              title="By category"
+              title={tr('By category')}
               small={whose}
               total={formatWhole(figure === null || figure === undefined ? null : Number(figure), currency)}
               seed={71}
             >
               {cats.length === 0 ? (
-                <p className="card__note">nothing priced yet</p>
+                <p className="card__note">{tr('nothing priced yet')}</p>
               ) : (
                 <ul className="lines">
                   {cats.map((c) => (
@@ -66,7 +67,7 @@ export function Budget() {
             </Card>
 
             {places.length > 0 && (
-              <Card title="By place" small={whose} seed={72}>
+              <Card title={tr('By place')} small={whose} seed={72}>
                 <ul className="lines">
                   {places.map((p) => (
                     <li key={p.key} className="line">
@@ -79,15 +80,21 @@ export function Budget() {
                   ))}
                 </ul>
                 {packages > 0 && (
-                  <p className="card__note">+ {formatWhole(packages, currency)} package, for the whole trip</p>
+                  <p className="card__note">
+                    + {formatWhole(packages, currency)} {tr('package, for the whole trip')}
+                  </p>
                 )}
-                {untied > 0 && <p className="card__note">+ {formatWhole(untied, currency)} not tied to a place</p>}
+                {untied > 0 && (
+                  <p className="card__note">
+                    + {formatWhole(untied, currency)} {tr('not tied to a place')}
+                  </p>
+                )}
               </Card>
             )}
 
             {!solo && (
               <Card
-                title="Everyone’s share"
+                title={tr('Everyone’s share')}
                 small="the whole trip"
                 total={formatWhole(
                   detail.budget?.current_total === null || detail.budget?.current_total === undefined
@@ -115,10 +122,10 @@ export function Budget() {
             )}
 
             {missing.length > 0 && (
-              <Card title="Not counted yet" small={`${missing.length} without a price`} dashed seed={74}>
+              <Card title={tr('Not counted yet')} small={`${missing.length} without a price`} dashed seed={74}>
                 <p className="card__note">{missing.join(' · ')}</p>
                 <Link to={`${tripBase(detail.trip)}/compare`} className="quiet-link">
-                  Price them in Compare ›
+                  {tr('Price them in Compare ›')}
                 </Link>
               </Card>
             )}
@@ -140,13 +147,13 @@ function LeftToPayCard({
   whose: string
 }) {
   return (
-    <Card title="What’s left to pay" small={whose} seed={70}>
+    <Card title={tr('What’s left to pay')} small={whose} seed={70}>
       <div className="left-total">
-        <p>Still to pay</p>
+        <p>{tr('Still to pay')}</p>
         <b className="num">{formatWhole(left.total, currency)}</b>
         <span>
-          on {left.lines.length} {left.lines.length === 1 ? 'line' : 'lines'}
-          {left.late ? ` · ${left.late} late` : ''}
+          {tr('on')} {left.lines.length} {left.lines.length === 1 ? 'line' : 'lines'}
+          {left.late ? tr(' · {0} late', left.late) : ''}
         </span>
       </div>
       <ul className="lines">
@@ -163,16 +170,16 @@ function LeftToPayCard({
                   {l.due ? (
                     late ? (
                       <>
-                        was due <span className="circled">{shortDay(l.due)}</span>
+                        {tr('was due')} <span className="circled">{shortDay(l.due)}</span>
                       </>
                     ) : (
-                      `by ${shortDay(l.due)}`
+                      tr('by {0}', shortDay(l.due))
                     )
                   ) : (
-                    'no date'
+                    tr('no date')
                   )}
                 </span>
-                {late && <span className="left-late">↑ late: pay it or change the date</span>}
+                {late && <span className="left-late">{tr('↑ late: pay it or change the date')}</span>}
               </span>
               <b className="line__amount num">{formatWhole(l.amount, currency)}</b>
             </li>

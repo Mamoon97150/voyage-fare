@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { setItemPackage, type Item, type TripDetail } from '../../lib/trips'
 import { itemTitle, kindLabel, packagesOf } from '../../lib/tripView'
@@ -26,7 +27,7 @@ export function CoversPicker({
   const groups = [
     {
       key: 'trip',
-      label: 'Getting there and back · whole trip',
+      label: tr('Getting there and back · whole trip'),
       items: detail.items.filter((i) => !i.place_id && free(i)),
     },
     ...[...detail.places]
@@ -42,9 +43,9 @@ export function CoversPicker({
 
   return (
     <fieldset className="covers">
-      <legend className="field__label">What it covers</legend>
+      <legend className="field__label">{tr('What it covers')}</legend>
       {groups.length === 0 ? (
-        <p className="field__hint">Nothing in the trip yet. Add the hotels and tickets, then tick them here.</p>
+        <p className="field__hint">{tr('Nothing in the trip yet. Add the hotels and tickets, then tick them here.')}</p>
       ) : (
         groups.map((g) => (
           <div key={g.key} className="covers__group">
@@ -65,7 +66,7 @@ export function CoversPicker({
           </div>
         ))
       )}
-      <p className="hand covers__note">tick what’s in it: those lines won’t need a price</p>
+      <p className="hand covers__note">{tr('tick what’s in it: those lines won’t need a price')}</p>
     </fieldset>
   )
 }
@@ -89,7 +90,7 @@ export function PartOfPackage({ detail, item, onChanged }: { detail: TripDetail;
   return (
     <div className="field part-of">
       <label htmlFor={id} className="field__label">
-        Part of a package
+        {tr('Part of a package')}
       </label>
       <select
         id={id}
@@ -98,14 +99,14 @@ export function PartOfPackage({ detail, item, onChanged }: { detail: TripDetail;
         onChange={(e) => void change(e.target.value)}
         disabled={busy}
       >
-        <option value="">Not in a package</option>
+        <option value="">{tr('Not in a package')}</option>
         {packages.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}
           </option>
         ))}
       </select>
-      {item.package_id && <p className="field__hint">It has no price of its own: the package pays for it.</p>}
+      {item.package_id && <p className="field__hint">{tr('It has no price of its own: the package pays for it.')}</p>}
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </div>
   )

@@ -1,3 +1,4 @@
+import { locale, tr } from '../../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { copyText } from '../../lib/clipboard'
@@ -30,7 +31,7 @@ export function TripAddress({ detail }: { detail: TripDetail }) {
           // after the page has settled (the sketched boxes draw themselves first)
           setTimeout(() => document.getElementById('trip-address')?.scrollIntoView?.({ block: 'start' }), 300)
       })
-      .catch(() => active && setError('The address isn’t available right now.'))
+      .catch(() => active && setError(tr('The address isn’t available right now.')))
     return () => {
       active = false
     }
@@ -38,9 +39,9 @@ export function TripAddress({ detail }: { detail: TripDetail }) {
 
   return (
     <SketchBox weight="light" className="form__sheet trip-address" seed={89}>
-      <section id="trip-address" aria-label="The trip’s email address">
-        <p className="import__kicker">The trip’s email address</p>
-        <h2 className="ai-offer__title">Forward your bookings here</h2>
+      <section id="trip-address" aria-label={tr('The trip’s email address')}>
+        <p className="import__kicker">{tr('The trip’s email address')}</p>
+        <h2 className="ai-offer__title">{tr('Forward your bookings here')}</h2>
         {error && <FormMessage tone="error">{error}</FormMessage>}
         {address && (
           <div className="booking-match trip-address__box">
@@ -50,30 +51,33 @@ export function TripAddress({ detail }: { detail: TripDetail }) {
               className="button button--quiet trip-address__copy"
               onClick={() => void copyText(address).then((ok) => setCopied(ok))}
             >
-              {copied ? '✓ Copied' : 'Copy'}
+              {copied ? tr('✓ Copied') : tr('Copy')}
             </button>
           </div>
         )}
         <ol className="trip-address__steps">
-          <li>Open the confirmation email (hotel, airline, Booking…).</li>
+          <li>{tr('Open the confirmation email (hotel, airline, Booking…).')}</li>
           <li>
-            <b>Forward</b> it to this address.
+            <b>{tr('Forward')}</b> {tr('it to this address.')}
           </li>
           <li>
-            It shows up in <b>To review</b> at the top of the trip.
+            {tr('It shows up in')} <b>{tr('To review')}</b> {tr('at the top of the trip.')}
           </li>
         </ol>
         <p className="ai-who">
-          Only emails <b>from the travellers’ own addresses</b>
-          {names.length ? ` (${names.join(', ')})` : ''}, the ones they sign in with, are read. Others are ignored. Each
-          one is read by <b>Claude</b> (Anthropic); we keep what it found, not the email.
+          {tr('Only emails')} <b>{tr('from the travellers’ own addresses')}</b>
+          {names.length ? ` (${names.join(', ')})` : ''}
+          {tr(', the ones they sign in with, are read. Others are ignored. Each one is read by')} <b>{tr('Claude')}</b>{' '}
+          {tr('(Anthropic); we keep what it found, not the email.')}
         </p>
         {renewing ? (
           <div className="trip-address__renew">
-            <p className="ai-offer__lead">The old address stops working. Forwarding to it won’t reach the trip.</p>
+            <p className="ai-offer__lead">
+              {tr('The old address stops working. Forwarding to it won’t reach the trip.')}
+            </p>
             <div className="add-item__actions">
               <button type="button" className="button button--quiet" onClick={() => setRenewing(false)}>
-                Keep this one
+                {tr('Keep this one')}
               </button>
               <button
                 type="button"
@@ -87,16 +91,16 @@ export function TripAddress({ detail }: { detail: TripDetail }) {
                   }, setError)
                 }
               >
-                Get a new address
+                {tr('Get a new address')}
               </button>
             </div>
           </div>
         ) : (
           <>
             <button type="button" className="button button--quiet button--wide" onClick={() => setRenewing(true)}>
-              Get a new address
+              {tr('Get a new address')}
             </button>
-            <p className="hand trip-address__hint">if it leaked: the old one stops working</p>
+            <p className="hand trip-address__hint">{tr('if it leaked: the old one stops working')}</p>
           </>
         )}
       </section>
@@ -104,17 +108,17 @@ export function TripAddress({ detail }: { detail: TripDetail }) {
   )
 }
 
-const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+const when = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' })
 
 /** One line about what the AI found in a forwarded email. */
 function summary(mail: TripMail): string {
   const f = foundIn(mail)
-  if (mail.problem === 'not_booking') return 'not a booking confirmation'
-  if (mail.problem === 'paused') return 'not read yet: AI reading is paused'
-  if (mail.problem === 'too_long') return 'too long to read'
-  if (!f || mail.problem) return 'couldn’t be read'
+  if (mail.problem === 'not_booking') return tr('not a booking confirmation')
+  if (mail.problem === 'paused') return tr('not read yet: AI reading is paused')
+  if (mail.problem === 'too_long') return tr('too long to read')
+  if (!f || mail.problem) return tr('couldn’t be read')
   return [
-    'Booked',
+    tr('Booked'),
     f.price !== null && f.currency ? formatMoney(f.price, f.currency) : null,
     f.confirmation ? `#${f.confirmation}` : null,
   ]
@@ -131,8 +135,10 @@ export function ToReview({ detail, onChanged }: { detail: TripDetail; onChanged:
   return (
     <div className="screen__body screen__body--note">
       <SketchBox tape="mustard" className="to-review" seed={90}>
-        <section aria-label="To review">
-          <p className="import__kicker">To review · {mails.length}</p>
+        <section aria-label={tr('To review')}>
+          <p className="import__kicker">
+            {tr('To review ·')} {mails.length}
+          </p>
           {error && <FormMessage tone="error">{error}</FormMessage>}
           <ul className="to-review__list">
             {mails.map((m) => {
@@ -141,16 +147,16 @@ export function ToReview({ detail, onChanged }: { detail: TripDetail; onChanged:
               return (
                 <li key={m.id} className="booking-match">
                   <span>
-                    <b>{readable ? (f.name ?? f.provider ?? m.subject) : (m.subject ?? 'A forwarded email')}</b>
+                    <b>{readable ? (f.name ?? f.provider ?? m.subject) : (m.subject ?? tr('A forwarded email'))}</b>
                     <small>
-                      forwarded by {m.forwarder ?? 'a traveller'} · {when.format(new Date(m.received_at))} ·{' '}
+                      {tr('forwarded by')} {m.forwarder ?? tr('a traveller')} · {when.format(new Date(m.received_at))} ·{' '}
                       {summary(m)}
                     </small>
                   </span>
                   <span className="to-review__acts">
                     {readable && (
                       <Link to={`/trips/${detail.trip.id}/booking-email?mail=${m.id}`} className="link-button">
-                        Check
+                        {tr('Check')}
                       </Link>
                     )}
                     <button
@@ -163,14 +169,14 @@ export function ToReview({ detail, onChanged }: { detail: TripDetail; onChanged:
                         }, setError)
                       }
                     >
-                      {readable ? 'Not for this trip' : 'Remove'}
+                      {readable ? tr('Not for this trip') : tr('Remove')}
                     </button>
                   </span>
                 </li>
               )
             })}
           </ul>
-          <p className="hand">nothing goes in until someone checks it</p>
+          <p className="hand">{tr('nothing goes in until someone checks it')}</p>
         </section>
       </SketchBox>
     </div>
@@ -199,13 +205,13 @@ export function BringIn({ detail }: { detail: TripDetail }) {
 
   return (
     <SketchBox weight="light" dashed className="bring-in" seed={88}>
-      <h2 className="bring-in__title">Bring things in</h2>
+      <h2 className="bring-in__title">{tr('Bring things in')}</h2>
       <ul className="bring-in__rows">
         <li>
           <span aria-hidden="true">✉</span>
           <span>
-            Forward your bookings
-            <small>{address ? `${address} · they wait in “To review”` : 'to the trip’s own address'}</small>
+            {tr('Forward your bookings')}
+            <small>{address ? tr('{0} · they wait in “To review”', address) : tr('to the trip’s own address')}</small>
           </span>
           {address ? (
             <button
@@ -213,13 +219,13 @@ export function BringIn({ detail }: { detail: TripDetail }) {
               className="link-button"
               onClick={() => void copyText(address).then((ok) => setCopied(ok))}
             >
-              {copied ? '✓ Copied' : 'Copy'}
+              {copied ? tr('✓ Copied') : tr('Copy')}
             </button>
           ) : (
             <Link
               to={`/trips/${tripId}/settings#trip-address`}
               className="bring-in__go"
-              aria-label="The trip’s address"
+              aria-label={tr('The trip’s address')}
             >
               ›
             </Link>
@@ -228,8 +234,8 @@ export function BringIn({ detail }: { detail: TripDetail }) {
         <li>
           <span aria-hidden="true">📋</span>
           <Link to={`/trips/${tripId}/booking-email`} className="bring-in__link">
-            Paste a booking email
-            <small>when forwarding isn’t handy</small>
+            {tr('Paste a booking email')}
+            <small>{tr('when forwarding isn’t handy')}</small>
           </Link>
           <span className="bring-in__go" aria-hidden="true">
             ›
@@ -238,8 +244,8 @@ export function BringIn({ detail }: { detail: TripDetail }) {
         <li>
           <span aria-hidden="true">✦</span>
           <Link to={`/trips/${tripId}/import`} className="bring-in__link">
-            Import from my AI
-            <small>its answer becomes lines</small>
+            {tr('Import from my AI')}
+            <small>{tr('its answer becomes lines')}</small>
           </Link>
           <span className="bring-in__go" aria-hidden="true">
             ›

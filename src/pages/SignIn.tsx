@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthSheet, FormMessage, JustLooking, ResendLink, SubmitButton, TextField } from '../components/AuthForm'
@@ -47,10 +48,10 @@ export function SignIn() {
   }
 
   return (
-    <AuthSheet title="Sign in" intro="Welcome back. Your trips are where you left them." drawing="welcome">
+    <AuthSheet title={tr('Sign in')} intro="Welcome back. Your trips are where you left them." drawing="welcome">
       <form onSubmit={submit} noValidate className="form">
         {params.get('reset') === 'done' && (
-          <FormMessage tone="info">Your password is changed. Sign in with the new one.</FormMessage>
+          <FormMessage tone="info">{tr('Your password is changed. Sign in with the new one.')}</FormMessage>
         )}
         {formError && (
           <FormMessage tone="error">
@@ -66,7 +67,7 @@ export function SignIn() {
         <SketchBox tape="mustard" className="form__sheet">
           <TextField
             field="email"
-            label="Email"
+            label={tr('Email')}
             type="email"
             value={email}
             onChange={setEmail}
@@ -76,7 +77,7 @@ export function SignIn() {
           />
           <TextField
             field="password"
-            label="Password"
+            label={tr('Password')}
             type="password"
             value={password}
             onChange={setPassword}
@@ -84,14 +85,16 @@ export function SignIn() {
             autoComplete="current-password"
           />
           <p className="form__aside">
-            <Link to="/forgot-password">Forgot your password?</Link>
+            <Link to="/forgot-password">{tr('Forgot your password?')}</Link>
           </p>
         </SketchBox>
-        <SubmitButton busy={busy} label="Sign in" busyLabel="Signing in…" />
+        <SubmitButton busy={busy} label={tr('Sign in')} busyLabel="Signing in…" />
       </form>
       <p className="auth__switch">
-        New here?{' '}
-        <Link to={`/sign-up${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>Create an account</Link>
+        {tr('New here?')}{' '}
+        <Link to={`/sign-up${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>
+          {tr('Create an account')}
+        </Link>
       </p>
       <JustLooking />
     </AuthSheet>

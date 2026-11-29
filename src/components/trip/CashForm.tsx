@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { parseAmount } from '../../lib/money'
 import { useRate } from '../../lib/rates'
@@ -10,10 +11,10 @@ import { CurrencyPicker, RateField } from '../RateField'
 
 type Category = 'local_transport' | 'food' | 'activities' | 'buffer'
 const CATEGORIES: { key: Category; label: string }[] = [
-  { key: 'local_transport', label: 'Getting around' },
-  { key: 'food', label: 'Food' },
-  { key: 'activities', label: 'Activities' },
-  { key: 'buffer', label: 'Other' },
+  { key: 'local_transport', label: tr('Getting around') },
+  { key: 'food', label: tr('Food') },
+  { key: 'activities', label: tr('Activities') },
+  { key: 'buffer', label: tr('Other') },
 ]
 
 /**
@@ -60,10 +61,11 @@ export function CashForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (typed === null || typed <= 0) return setError('How much? Like 40.')
-    if (!name.trim()) return setError('Say what it was for, in a word.')
+    if (typed === null || typed <= 0) return setError(tr('How much? Like 40.'))
+    if (!name.trim()) return setError(tr('Say what it was for, in a word.'))
     const foreign = rate.currency !== trip
-    if (foreign && rate.rate === null) return setError(`What’s the rate? 1 ${rate.currency} is how many ${trip}?`)
+    if (foreign && rate.rate === null)
+      return setError(tr('What’s the rate? 1 {0} is how many {1}?', rate.currency, trip))
     setError(undefined)
     await run(async () => {
       await addCash({
@@ -82,11 +84,11 @@ export function CashForm({
   }
 
   return (
-    <form className="add-item cash-form" onSubmit={submit} noValidate aria-label="I paid cash">
-      <h3 className="sheet-title">I paid cash</h3>
+    <form className="add-item cash-form" onSubmit={submit} noValidate aria-label={tr('I paid cash')}>
+      <h3 className="sheet-title">{tr('I paid cash')}</h3>
       <div className="field">
         <label htmlFor={`${id}-amount`} className="field__label">
-          About how much
+          {tr('About how much')}
         </label>
         <div className="field__box cash-form__amount">
           <span className="cash-form__about" aria-hidden="true">
@@ -107,17 +109,17 @@ export function CashForm({
       </div>
       <div className="field">
         <label htmlFor={`${id}-name`} className="field__label">
-          For what
+          {tr('For what')}
         </label>
         <input
           id={`${id}-name`}
           className="field__input"
           value={name}
-          placeholder="Taxi to the old town"
+          placeholder={tr('Taxi to the old town')}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
-      <div className="chip-grid" role="radiogroup" aria-label="Category">
+      <div className="chip-grid" role="radiogroup" aria-label={tr('Category')}>
         {CATEGORIES.map((c) => (
           <button
             key={c.key}
@@ -135,19 +137,19 @@ export function CashForm({
         <div className="row2">
           <div className="field">
             <label htmlFor={`${id}-by`} className="field__label">
-              Who paid
+              {tr('Who paid')}
             </label>
             <select id={`${id}-by`} className="field__input" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
               {detail.travellers.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.id === viewer ? 'Me' : t.name}
+                  {t.id === viewer ? tr('Me') : t.name}
                 </option>
               ))}
             </select>
           </div>
           <div className="field">
             <label htmlFor={`${id}-for`} className="field__label">
-              For
+              {tr('For')}
             </label>
             <select
               id={`${id}-for`}
@@ -155,8 +157,8 @@ export function CashForm({
               value={forWho}
               onChange={(e) => setForWho(e.target.value)}
             >
-              <option value="me">{paidBy === viewer ? 'Just me' : 'Just them'}</option>
-              <option value="all">Everyone</option>
+              <option value="me">{paidBy === viewer ? tr('Just me') : tr('Just them')}</option>
+              <option value="all">{tr('Everyone')}</option>
               {groups.map((g) => (
                 <option key={g} value={g}>
                   {joinNames(members(g).map((t) => t.name))}
@@ -176,10 +178,10 @@ export function CashForm({
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" onClick={onCancel}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button type="submit" className="button button--primary" disabled={busy}>
-          {busy ? 'Adding…' : 'Add'}
+          {busy ? tr('Adding…') : tr('Add')}
         </button>
       </div>
     </form>

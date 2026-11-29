@@ -1,4 +1,5 @@
 // Days (mockup days-v7): a day's moments in the order of the day, and what's in each.
+import { tr } from './i18n'
 import type { Item, Moment, TripDetail } from './trips'
 
 // Meals have their hour; a moment's is read in its name (English, French, Spanish), else midday.
@@ -13,6 +14,10 @@ const HOURS: [RegExp, number][] = [
 const MEAL_HOURS: Record<string, number> = { breakfast: 8, lunch: 12.5, dinner: 19.5 }
 const hourOf = (m: Moment) =>
   (m.meal ? MEAL_HOURS[m.meal] : undefined) ?? HOURS.find(([words]) => words.test(m.name))?.[1] ?? 13
+
+/** A meal keeps the name the database gave it ("Lunch"): said in the language of the app. */
+export const momentName = (m: Pick<Moment, 'name' | 'meal'>) =>
+  m.meal && m.name.toLowerCase() === m.meal ? tr(m.name) : m.name
 
 export type DayMoment = { moment: Moment; picked: Item[]; ideas: Item[] }
 
@@ -37,7 +42,11 @@ export type DaySection =
   | { key: string; hour: number; title: string; kind: 'moment'; at: DayMoment }
   | { key: string; hour: number; title: string; kind: 'lines'; items: Item[] }
 
-const MEAL_NAMES: Record<string, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }
+const MEAL_NAMES: Record<string, string> = {
+  breakfast: tr('Breakfast'),
+  lunch: tr('Lunch'),
+  dinner: tr('Dinner'),
+}
 
 /**
  * A day cut in sections, in its order: the moments, a meal written before there were moments under
@@ -52,7 +61,7 @@ export function daySections(
   const sections: DaySection[] = momentsOn(detail, placeId, day).map((at) => ({
     key: at.moment.id,
     hour: hourOf(at.moment),
-    title: at.moment.name,
+    title: momentName(at.moment),
     kind: 'moment',
     at,
   }))
@@ -64,6 +73,6 @@ export function daySections(
       sections.push({ key: `meal-${meal}`, hour: MEAL_HOURS[meal], title: MEAL_NAMES[meal], kind: 'lines', items })
   }
   const rest = loose.filter((i) => !i.meal)
-  if (rest.length) sections.push({ key: 'anytime', hour: 99, title: 'Anytime', kind: 'lines', items: rest })
+  if (rest.length) sections.push({ key: 'anytime', hour: 99, title: tr('Anytime'), kind: 'lines', items: rest })
   return sections.sort((a, b) => a.hour - b.hour)
 }

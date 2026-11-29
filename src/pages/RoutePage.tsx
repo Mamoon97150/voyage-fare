@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { Fragment, useMemo } from 'react'
 import { Link } from 'react-router'
 import { useDemo, useTripId, useViewer } from '../lib/demo'
@@ -39,7 +40,7 @@ export function RoutePage() {
     return (
       <Shell tripId={tripId}>
         <p className="screen__intro">
-          This trip isn’t here. <Link to="/trips">Back to your trips</Link>
+          {tr('This trip isn’t here.')} <Link to="/trips">{tr('Back to your trips')}</Link>
         </p>
       </Shell>
     )
@@ -57,7 +58,7 @@ export function RoutePage() {
       {route.pinned.length > 0 ? (
         <RouteMap route={route} big height={330} />
       ) : (
-        <p className="screen__intro">No place on the map yet: pick the cities from the suggestions.</p>
+        <p className="screen__intro">{tr('No place on the map yet: pick the cities from the suggestions.')}</p>
       )}
       <MissingNote names={route.missing.map((p) => p.name)} />
       <ol className="stops">
@@ -67,7 +68,12 @@ export function RoutePage() {
               ⌂
             </span>
             <span>
-              {route.home.name} {day(detail.trip.start_date) && <small>leaving {day(detail.trip.start_date)}</small>}
+              {route.home.name}{' '}
+              {day(detail.trip.start_date) && (
+                <small>
+                  {tr('leaving')} {day(detail.trip.start_date)}
+                </small>
+              )}
             </span>
             <span />
           </li>
@@ -86,7 +92,8 @@ export function RoutePage() {
                   {s.n}
                 </span>
                 <Link to={`${base}#place-${s.place.id}`} className="stops__name">
-                  {s.place.name} <small>{s.place.nights ? plural(s.place.nights, 'night') : 'nights not set'}</small>
+                  {s.place.name}{' '}
+                  <small>{s.place.nights ? plural(s.place.nights, 'night') : tr('nights not set')}</small>
                 </Link>
                 <small className="num">{total === null ? '' : formatWhole(total, currency)}</small>
               </li>
@@ -105,7 +112,13 @@ export function RoutePage() {
             </span>
             <span>
               {route.home.name}{' '}
-              {day(detail.trip.end_date) ? <small>home {day(detail.trip.end_date)}</small> : <small>home</small>}
+              {day(detail.trip.end_date) ? (
+                <small>
+                  {tr('home')} {day(detail.trip.end_date)}
+                </small>
+              ) : (
+                <small>{tr('home')}</small>
+              )}
             </span>
             <span />
           </li>
@@ -120,10 +133,10 @@ function Shell({ tripId, children }: { tripId: string; children: React.ReactNode
   return (
     <div className="screen">
       <header className="screen__top">
-        <Link to={demo ? demo.base : `/trips/${tripId}`} className="round-button" aria-label="Back to the trip">
+        <Link to={demo ? demo.base : `/trips/${tripId}`} className="round-button" aria-label={tr('Back to the trip')}>
           ‹
         </Link>
-        <h1 className="screen__title">The route</h1>
+        <h1 className="screen__title">{tr('The route')}</h1>
       </header>
       <div className="screen__body route-page">{children}</div>
     </div>

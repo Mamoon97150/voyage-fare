@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -111,7 +112,7 @@ export function TripPage() {
   if (loadError) {
     return (
       <div className="screen">
-        <TripTopBar title="Trip" />
+        <TripTopBar title={tr('Trip')} />
         <div className="screen__body">
           <FormMessage tone="error">{loadError}</FormMessage>
         </div>
@@ -122,11 +123,11 @@ export function TripPage() {
   if (detail === null) {
     return (
       <div className="screen">
-        <TripTopBar title="Trip" />
+        <TripTopBar title={tr('Trip')} />
         <div className="screen__body">
-          <h1 className="screen__lead">This trip isn’t here</h1>
-          <p className="screen__intro">It was deleted, or it isn’t shared with you.</p>
-          <Link to="/trips">Back to your trips</Link>
+          <h1 className="screen__lead">{tr('This trip isn’t here')}</h1>
+          <p className="screen__intro">{tr('It was deleted, or it isn’t shared with you.')}</p>
+          <Link to="/trips">{tr('Back to your trips')}</Link>
         </div>
       </div>
     )
@@ -182,7 +183,7 @@ export function TripPage() {
       mode={shownMode}
       onMode={setMode}
       viewerName={viewerName}
-      mineLabel={readOnly && viewerName ? `${viewerName}’s share` : undefined}
+      mineLabel={readOnly && viewerName ? tr('{0}’s share', viewerName) : undefined}
       solo={solo}
     />
   )
@@ -191,14 +192,14 @@ export function TripPage() {
       {!wide && <RouteCard detail={detail} />}
       {tapHint && !readOnly && items.length > 0 && (
         <p className="tap-hint">
-          <span className="hand">tap anything to change it</span>
+          <span className="hand">{tr('tap anything to change it')}</span>
         </p>
       )}
       {places.length === 0 ? (
         <SketchBox tape="mustard" className="empty" seed={21}>
           <Sketch name="empty-trip" width={200} />
-          <h2 className="empty__title">Add your first place</h2>
-          <p className="hand empty__note">where does the trip begin?</p>
+          <h2 className="empty__title">{tr('Add your first place')}</h2>
+          <p className="hand empty__note">{tr('where does the trip begin?')}</p>
           <AddPlace tripId={trip.id} position={1} onAdded={() => void load()} first />
         </SketchBox>
       ) : (
@@ -259,15 +260,15 @@ export function TripPage() {
                       <h2 id={`place-${place.id}`} className="place__name">
                         {place.name}
                         <small>
-                          {place.nights ? plural(place.nights, 'night') : 'nights not set'}
+                          {place.nights ? plural(place.nights, 'night') : tr('nights not set')}
                           {placeItems.some((it) => isToTry(it, detail.options)) &&
-                            ` · ${placeItems.filter((it) => isToTry(it, detail.options)).length} to try`}
+                            tr(' · {0} to try', placeItems.filter((it) => isToTry(it, detail.options)).length)}
                         </small>
                       </h2>
                       <span className="place__total num">
                         {formatWhole(placeTotal(detail, place, viewer, shownMode), trip.currency)}
                         {placeItems.some((it) => it.package_id && it.status !== 'dropped') && (
-                          <small className="place__plus">+ package</small>
+                          <small className="place__plus">{tr('+ package')}</small>
                         )}
                       </span>
                       {!readOnly && editingPlace !== place.id && (
@@ -278,9 +279,9 @@ export function TripPage() {
                             setEditingPlace(place.id)
                             opened()
                           }}
-                          aria-label={`Change ${place.name}`}
+                          aria-label={tr('Change {0}', place.name)}
                         >
-                          Edit
+                          {tr('Edit')}
                         </button>
                       )}
                     </header>
@@ -341,24 +342,31 @@ export function TripPage() {
                         <div key={group.key} className="item-group">
                           <p className="item-group__label">
                             {group.label}
-                            {group.key === 'to-try' && <span className="hand item-group__note">no day yet</span>}
+                            {group.key === 'to-try' && (
+                              <span className="hand item-group__note">{tr('no day yet')}</span>
+                            )}
                             {view && view.stops.length > 0 && (
                               <button
                                 type="button"
                                 className="map-toggle"
                                 aria-expanded={mapOpen}
-                                aria-label={`Map of ${group.label}`}
+                                aria-label={tr('Map of {0}', group.label)}
                                 onClick={() =>
                                   wide ? setFocusDay((f) => (f === mapKey ? null : mapKey)) : toggleMap(mapKey)
                                 }
                               >
-                                ⌖ {mapOpen ? (wide ? 'on the map →' : 'Map ▴') : `Map · ${view.stops.length}`}
+                                ⌖{' '}
+                                {mapOpen
+                                  ? wide
+                                    ? tr('on the map →')
+                                    : tr('Map ▴')
+                                  : tr('Map · {0}', view.stops.length)}
                               </button>
                             )}
                           </p>
                           {mapOpen && !wide && (
                             <>
-                              <DayMap view={view} label={`Map of ${group.label}`} />
+                              <DayMap view={view} label={tr('Map of {0}', group.label)} />
                               {view.km !== null && (
                                 <p className="hand day-map__note">
                                   {view.stay ? '⌂ → ' : ''}
@@ -464,14 +472,14 @@ export function TripPage() {
                             <span className="add-row__plus" aria-hidden="true">
                               ✧
                             </span>
-                            {plural(somedayFor(someday, place.name), 'idea')} from Someday
+                            {plural(somedayFor(someday, place.name), 'idea')} {tr('from Someday')}
                           </button>
                         )}
                         <button type="button" className="add-row place__add" onClick={() => setAdding(place.id)}>
                           <span className="add-row__plus" aria-hidden="true">
                             +
                           </span>
-                          Add to {place.name}
+                          {tr('Add to')} {place.name}
                         </button>
                         <button
                           type="button"
@@ -481,7 +489,7 @@ export function TripPage() {
                           <span className="add-row__plus" aria-hidden="true">
                             +
                           </span>
-                          To try
+                          {tr('To try')}
                         </button>
                         <button
                           type="button"
@@ -491,7 +499,7 @@ export function TripPage() {
                           <span className="add-row__plus" aria-hidden="true">
                             +
                           </span>
-                          Daily estimate
+                          {tr('Daily estimate')}
                         </button>
                         <button
                           type="button"
@@ -501,7 +509,7 @@ export function TripPage() {
                           <span className="add-row__plus" aria-hidden="true">
                             +
                           </span>
-                          Cash
+                          {tr('Cash')}
                         </button>
                       </div>
                     )}
@@ -524,8 +532,8 @@ export function TripPage() {
             <SketchBox weight="light" dashed className="place place--trip" seed={29}>
               <header className="place__head">
                 <h2 id="whole-trip" className="place__name">
-                  Whole trip
-                  <small>tickets, insurance, car…</small>
+                  {tr('Whole trip')}
+                  <small>{tr('tickets, insurance, car…')}</small>
                 </h2>
               </header>
               {wholeTrip.length > 0 && (
@@ -571,19 +579,19 @@ export function TripPage() {
                     <span className="add-row__plus" aria-hidden="true">
                       +
                     </span>
-                    Add to the whole trip
+                    {tr('Add to the whole trip')}
                   </button>
                   <button type="button" className="add-row place__add" onClick={() => setAdding('estimate:trip')}>
                     <span className="add-row__plus" aria-hidden="true">
                       +
                     </span>
-                    Daily estimate
+                    {tr('Daily estimate')}
                   </button>
                   <button type="button" className="add-row place__add" onClick={() => setAdding('cash:trip')}>
                     <span className="add-row__plus" aria-hidden="true">
                       +
                     </span>
-                    Cash
+                    {tr('Cash')}
                   </button>
                 </div>
               )}
@@ -593,10 +601,10 @@ export function TripPage() {
           {/* One pattern for every "add" on the page: a row that opens the form (review 13 Nov, #4). */}
           {adding === 'place' ? (
             <SketchBox weight="light" className="form__sheet panel-form" seed={22 + places.length}>
-              <h2 className="sheet-title">Add a place</h2>
+              <h2 className="sheet-title">{tr('Add a place')}</h2>
               <AddPlace tripId={trip.id} position={places.length + 1} onAdded={added} first />
               <button type="button" className="link-button screen__skip" onClick={() => setAdding(null)}>
-                Cancel
+                {tr('Cancel')}
               </button>
             </SketchBox>
           ) : readOnly ? null : (
@@ -604,7 +612,7 @@ export function TripPage() {
               <span className="add-row__plus" aria-hidden="true">
                 +
               </span>
-              Add a place
+              {tr('Add a place')}
             </button>
           )}
           {!readOnly && <BringIn detail={detail} />}

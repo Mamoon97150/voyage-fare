@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { loadTrip, useDemo, useTripId, useViewer } from '../lib/demo'
@@ -64,7 +65,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   if (error) {
     return (
       <div className="screen">
-        <TripTopBar title="Voyage Fare" />
+        <TripTopBar title={tr('Voyage Fare')} />
         <div className="screen__body">
           <FormMessage tone="error">{error}</FormMessage>
         </div>
@@ -76,10 +77,10 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   if (!detail || !money) {
     return (
       <div className="screen">
-        <TripTopBar title="Voyage Fare" />
+        <TripTopBar title={tr('Voyage Fare')} />
         <div className="screen__body">
           <p className="screen__intro">
-            This trip isn’t here. <Link to="/trips">Back to your trips</Link>
+            {tr('This trip isn’t here.')} <Link to="/trips">{tr('Back to your trips')}</Link>
           </p>
         </div>
       </div>

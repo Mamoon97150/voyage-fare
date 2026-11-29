@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { FormMessage } from '../AuthForm'
@@ -23,27 +24,27 @@ export function DeleteTrip({ detail, owner }: { detail: TripDetail; owner: boole
 
   return (
     <SketchBox weight="light" dashed className="form__sheet settings__danger" seed={74}>
-      <h2 className="sheet-title">Delete the trip</h2>
+      <h2 className="sheet-title">{tr('Delete the trip')}</h2>
       {!owner ? (
-        <p className="field__hint">Only the person who created this trip can delete it.</p>
+        <p className="field__hint">{tr('Only the person who created this trip can delete it.')}</p>
       ) : confirming ? (
         <div className="confirm-delete">
           {error && <FormMessage tone="error">{error}</FormMessage>}
           <p className="field__hint">
-            Everything in {name} goes: places, items, tickets, for everyone on it. This can’t be undone.
+            {tr('Everything in')} {name} {tr('goes: places, items, tickets, for everyone on it. This can’t be undone.')}
           </p>
           <div className="add-item__actions">
             <button type="button" className="button button--quiet" onClick={() => setConfirming(false)} disabled={busy}>
-              Keep it
+              {tr('Keep it')}
             </button>
             <button type="button" className="button button--danger" onClick={remove} disabled={busy}>
-              {busy ? 'Deleting…' : `Yes, delete ${name}`}
+              {busy ? tr('Deleting…') : tr('Yes, delete {0}', name)}
             </button>
           </div>
         </div>
       ) : (
         <button type="button" className="link-button add-item__delete" onClick={() => setConfirming(true)}>
-          Delete {name}
+          {tr('Delete')} {name}
         </button>
       )}
     </SketchBox>
@@ -67,26 +68,28 @@ export function LeaveTrip({ detail }: { detail: TripDetail }) {
 
   return (
     <SketchBox weight="light" dashed className="form__sheet settings__danger" seed={75}>
-      <h2 className="sheet-title">Leave the trip</h2>
+      <h2 className="sheet-title">{tr('Leave the trip')}</h2>
       {confirming ? (
         <div className="confirm-delete">
           {error && <FormMessage tone="error">{error}</FormMessage>}
           <p className="field__hint">
-            You won’t see {detail.trip.name} any more. You stay a name on the trip: your share and what you paid don’t
-            change. To come back, ask for a new link.
+            {tr('You won’t see')} {detail.trip.name}{' '}
+            {tr(
+              'any more. You stay a name on the trip: your share and what you paid don’t change. To come back, ask for a new link.',
+            )}
           </p>
           <div className="add-item__actions">
             <button type="button" className="button button--quiet" onClick={() => setConfirming(false)} disabled={busy}>
-              Stay
+              {tr('Stay')}
             </button>
             <button type="button" className="button button--danger" onClick={leave} disabled={busy}>
-              {busy ? 'Leaving…' : 'Yes, leave the trip'}
+              {busy ? tr('Leaving…') : tr('Yes, leave the trip')}
             </button>
           </div>
         </div>
       ) : (
         <button type="button" className="link-button add-item__delete" onClick={() => setConfirming(true)}>
-          Leave {detail.trip.name}
+          {tr('Leave')} {detail.trip.name}
         </button>
       )}
     </SketchBox>

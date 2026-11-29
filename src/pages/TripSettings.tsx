@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -69,7 +70,7 @@ export function TripSettings() {
     return (
       <Screen tripId={tripId}>
         <p className="screen__intro">
-          This trip isn’t here. <Link to="/trips">Back to your trips</Link>
+          {tr('This trip isn’t here.')} <Link to="/trips">{tr('Back to your trips')}</Link>
         </p>
       </Screen>
     )
@@ -97,10 +98,12 @@ function StartAgain({ detail }: { detail: TripDetail }) {
   const [open, setOpen] = useState(params.get('again') === '1')
   return (
     <SketchBox weight="light" className="form__sheet start-again" seed={77}>
-      <h2 className="sheet-title">Start a new trip from this one</h2>
-      <p className="field__hint">Same places, lines and ideas, with fresh dates and payments. Nothing changes here.</p>
+      <h2 className="sheet-title">{tr('Start a new trip from this one')}</h2>
+      <p className="field__hint">
+        {tr('Same places, lines and ideas, with fresh dates and payments. Nothing changes here.')}
+      </p>
       <button type="button" className="button button--quiet" onClick={() => setOpen(true)}>
-        ⧉ Start a new trip from this one
+        {tr('⧉ Start a new trip from this one')}
       </button>
       {open && <NewTripFromThis detail={detail} onClose={() => setOpen(false)} />}
     </SketchBox>
@@ -111,10 +114,10 @@ function Screen({ tripId, name, children }: { tripId: string; name?: string; chi
   return (
     <div className="screen settings-page">
       <header className="screen__top">
-        <Link to={`/trips/${tripId}`} className="round-button" aria-label="Back to the trip">
+        <Link to={`/trips/${tripId}`} className="round-button" aria-label={tr('Back to the trip')}>
           ‹
         </Link>
-        <h1 className="screen__title">Trip settings</h1>
+        <h1 className="screen__title">{tr('Trip settings')}</h1>
       </header>
       {name && <p className="screen__meta">{name}</p>}
       <div className="screen__body">{children}</div>

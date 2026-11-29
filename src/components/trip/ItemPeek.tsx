@@ -1,13 +1,14 @@
+import { tr } from '../../lib/i18n'
 import { formatWhole } from '../../lib/money'
 import type { Item, TripDetail } from '../../lib/trips'
 import { shortDay } from '../../lib/tripText'
 import { priceOf } from './itemShared'
 
 const KIND: Record<string, string> = {
-  deposit: 'Deposit',
-  balance: 'Balance',
-  instalment: 'Instalment',
-  payment: 'Paid',
+  deposit: tr('Deposit'),
+  balance: tr('Balance'),
+  instalment: tr('Instalment'),
+  payment: tr('Paid'),
 }
 
 /**
@@ -27,13 +28,13 @@ export function ItemPeek({ detail, item }: { detail: TripDetail; item: Item }) {
     ? payments
         .map(
           (p) =>
-            `${KIND[p.kind] ?? 'Paid'} ${formatWhole(Number(p.amount) * Number(p.rate), currency)} by ${
+            `${KIND[p.kind] ?? tr('Paid')} ${formatWhole(Number(p.amount) * Number(p.rate), currency)} by ${
               p.paid_each ? 'each' : name(p.paid_by)
             }, ${shortDay(p.paid_on)}`,
         )
         .join(' · ')
     : item.status === 'paid'
-      ? [item.paid_each ? 'each their own share' : name(item.paid_by), item.paid_on ? shortDay(item.paid_on) : null]
+      ? [item.paid_each ? tr('each their own share') : name(item.paid_by), item.paid_on ? shortDay(item.paid_on) : null]
           .filter(Boolean)
           .join(', ')
       : null
@@ -43,46 +44,46 @@ export function ItemPeek({ detail, item }: { detail: TripDetail; item: Item }) {
       <dl>
         {price !== null && (
           <>
-            <dt>Whole price</dt>
+            <dt>{tr('Whole price')}</dt>
             <dd className="num">
-              {item.package_id ? 'in the package' : formatWhole(price, currency)}
-              {!item.package_id && sharers.length > 0 ? ` for ${sharers.length}` : ''}
+              {item.package_id ? tr('in the package') : formatWhole(price, currency)}
+              {!item.package_id && sharers.length > 0 ? tr(' for {0}', sharers.length) : ''}
             </dd>
           </>
         )}
         {sharers.length > 0 && (
           <>
-            <dt>Who it’s for</dt>
+            <dt>{tr('Who it’s for')}</dt>
             <dd>
               {everyone ? 'everyone' : sharers.map((s) => name(s.traveller_id)).join(', ')}
               {equal && price !== null && !item.package_id
-                ? `, ${formatWhole(price * Number(sharers[0].fraction), currency)} each`
+                ? tr(', {0} each', formatWhole(price * Number(sharers[0].fraction), currency))
                 : ''}
             </dd>
           </>
         )}
         {paid && (
           <>
-            <dt>Paid</dt>
+            <dt>{tr('Paid')}</dt>
             <dd>{paid}</dd>
           </>
         )}
         {(item.booking_ref || item.booking_link) && (
           <>
-            <dt>Booking</dt>
+            <dt>{tr('Booking')}</dt>
             <dd>
               {item.booking_ref && `#${item.booking_ref}`}
               {item.booking_ref && item.booking_link && ' · '}
               {item.booking_link && (
                 <a href={item.booking_link} target="_blank" rel="noopener noreferrer">
-                  the booking ↗
+                  {tr('the booking ↗')}
                 </a>
               )}
             </dd>
           </>
         )}
       </dl>
-      <p className="hand item-peek__note">in your own notebook, this is where you’d change it</p>
+      <p className="hand item-peek__note">{tr('in your own notebook, this is where you’d change it')}</p>
     </div>
   )
 }

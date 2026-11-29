@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import type { ReactNode } from 'react'
 import { formatMoney, formatWhole } from '../../lib/money'
 import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
@@ -33,7 +34,7 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
   if (item.kind === 'housing')
     return [
       {
-        label: 'A night',
+        label: tr('A night'),
         cell: (l) =>
           whole(l) !== null && place?.nights ? (
             <span className="num">{formatWhole((whole(l) as number) / place.nights, currency)}</span>
@@ -42,15 +43,15 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
           ),
       },
       {
-        label: 'Where',
+        label: tr('Where'),
         cell: (l) => l.details.location ?? <span className="cols__none">—</span>,
       },
-      { label: 'Type', cell: (l) => l.details.type ?? <span className="cols__none">—</span> },
+      { label: tr('Type'), cell: (l) => l.details.type ?? <span className="cols__none">—</span> },
       {
-        label: 'Looks',
+        label: tr('Looks'),
         cell: (l) =>
           l.details.looks ? (
-            <span className="stars" aria-label={`Looks ${l.details.looks} out of 5`}>
+            <span className="stars" aria-label={tr('Looks {0} out of 5', l.details.looks)}>
               {'★'.repeat(l.details.looks)}
               <i>{'★'.repeat(5 - l.details.looks)}</i>
             </span>
@@ -58,31 +59,31 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
             <span className="cols__none">—</span>
           ),
       },
-      { label: 'Breakfast', cell: (l) => yesNo(l.details.breakfast, 'Included', 'No') },
-      { label: 'Cancel', cell: (l) => yesNo(l.details.freeCancellation, 'Free', 'No') },
+      { label: tr('Breakfast'), cell: (l) => yesNo(l.details.breakfast, tr('Included'), tr('No')) },
+      { label: tr('Cancel'), cell: (l) => yesNo(l.details.freeCancellation, tr('Free'), tr('No')) },
     ]
   if (item.kind === 'transport')
     return [
-      { label: 'How', cell: (l) => MODES[(l.details.mode ?? 'plane') as TicketMode].label },
-      { label: roundTrip ? 'Out' : 'Go', cell: (l) => times(l.details.out) },
-      ...(roundTrip ? [{ label: 'Back', cell: (l: OptionLine) => times(l.details.back) }] : []),
+      { label: tr('How'), cell: (l) => MODES[(l.details.mode ?? 'plane') as TicketMode].label },
+      { label: roundTrip ? tr('Out') : tr('Go'), cell: (l) => times(l.details.out) },
+      ...(roundTrip ? [{ label: tr('Back'), cell: (l: OptionLine) => times(l.details.back) }] : []),
       {
-        label: 'Stops',
+        label: tr('Stops'),
         cell: (l) =>
           l.details.out?.stops === undefined ? (
             <span className="cols__none">—</span>
           ) : l.details.out.stops === 0 ? (
-            'Direct'
+            tr('Direct')
           ) : (
             `${l.details.out.stops}${l.details.out.via ? ` · via ${l.details.out.via}` : ''}`
           ),
       },
-      { label: 'Bag', cell: (l) => yesNo(l.details.bag, 'Checked bag', 'No') },
-      { label: 'Refundable', cell: (l) => yesNo(l.details.refundable, 'Yes', 'No') },
+      { label: tr('Bag'), cell: (l) => yesNo(l.details.bag, tr('Checked bag'), tr('No')) },
+      { label: tr('Refundable'), cell: (l) => yesNo(l.details.refundable, tr('Yes'), tr('No')) },
     ]
   // The name is the place (28 Nov): nothing to repeat.
   if (item.kind === 'activity' || item.kind === 'restaurant') return []
-  return [{ label: 'Where', cell: (l) => l.option.location_name ?? <span className="cols__none">—</span> }]
+  return [{ label: tr('Where'), cell: (l) => l.option.location_name ?? <span className="cols__none">—</span> }]
 }
 
 export function OptionColumns({
@@ -120,7 +121,7 @@ export function OptionColumns({
       <div
         className="cols"
         role="table"
-        aria-label={`${item.name}: the options side by side`}
+        aria-label={tr('{0}: the options side by side', item.name)}
         style={{ gridTemplateColumns: `8rem repeat(${lines.length}, minmax(11rem, 1fr))` }}
       >
         <div className="cols__label" role="columnheader" />
@@ -137,17 +138,19 @@ export function OptionColumns({
           />
         ))}
 
-        <div className="cols__label">Your share</div>
+        <div className="cols__label">{tr('Your share')}</div>
         {lines.map((l) => (
           <div key={l.option.id} className={cls(l)} onMouseEnter={() => onFocus(l.option.id)}>
             <b className="cols__price num">{l.share === null ? '—' : formatWhole(l.share, currency)}</b>
             {l.cheapest ? (
-              <span className="opt__tag opt__tag--best">Cheapest</span>
+              <span className="opt__tag opt__tag--best">{tr('Cheapest')}</span>
             ) : l.more ? (
               <span className="opt__tag">+{formatWhole(l.more, currency)}</span>
             ) : null}
             {l.option.currency !== currency && l.option.amount !== null && (
-              <small className="cols__small">{formatMoney(Number(l.option.amount), l.option.currency)} in all</small>
+              <small className="cols__small">
+                {formatMoney(Number(l.option.amount), l.option.currency)} {tr('in all')}
+              </small>
             )}
           </div>
         ))}
@@ -162,14 +165,14 @@ export function OptionColumns({
           </Row>
         ))}
 
-        <Row label="Note">
+        <Row label={tr('Note')}>
           {lines.map((l) => (
             <div key={l.option.id} className={cls(l)}>
               {l.option.note ?? <span className="cols__none">—</span>}
             </div>
           ))}
         </Row>
-        <Row label="Link">
+        <Row label={tr('Link')}>
           {lines.map((l) => (
             <div key={l.option.id} className={cls(l)}>
               {l.option.link ? (
@@ -192,10 +195,12 @@ export function OptionColumns({
                 disabled={busy || readOnly}
                 aria-pressed={l.option.is_favourite}
                 aria-label={
-                  l.option.is_favourite ? `Not my coup de cœur: ${l.option.name}` : `My coup de cœur: ${l.option.name}`
+                  l.option.is_favourite
+                    ? tr('Not my coup de cœur: {0}', l.option.name)
+                    : tr('My coup de cœur: {0}', l.option.name)
                 }
               >
-                {l.option.is_favourite ? '♥ coup de cœur' : '♡'}
+                {l.option.is_favourite ? tr('♥ coup de cœur') : '♡'}
               </button>
             </div>
           ))}
@@ -244,7 +249,7 @@ function ColumnHead({
           onClick={chosen || readOnly ? undefined : onChoose}
           disabled={busy || (readOnly && !chosen)}
           aria-pressed={chosen}
-          aria-label={chosen ? `${option.name}: chosen` : `Choose ${option.name}`}
+          aria-label={chosen ? tr('{0}: chosen', option.name) : tr('Choose {0}', option.name)}
         >
           {chosen && <span aria-hidden="true">✓</span>}
         </button>
@@ -252,7 +257,7 @@ function ColumnHead({
           type="button"
           className="link-button cols__edit"
           onClick={readOnly ? undefined : onEdit}
-          aria-label={readOnly ? option.name : `Change ${option.name}`}
+          aria-label={readOnly ? option.name : tr('Change {0}', option.name)}
         >
           {option.name}
         </button>

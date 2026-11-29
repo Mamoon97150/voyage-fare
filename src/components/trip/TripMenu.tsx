@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AI_QUESTIONS, aiTextSize, tripForAi } from '../../lib/aiText'
@@ -61,7 +62,7 @@ export function TripShare({ detail }: { detail: TripDetail }) {
         type="button"
         className="round-button trip-tools__share"
         aria-haspopup="dialog"
-        aria-label="Share the trip"
+        aria-label={tr('Share the trip')}
         onClick={() => setHub(true)}
       >
         ↗
@@ -71,30 +72,30 @@ export function TripShare({ detail }: { detail: TripDetail }) {
           <div className="trip-menu__scrim" aria-hidden="true" onClick={() => setHub(false)} />
           <div className="copy-ai" role="dialog" aria-modal="true" aria-labelledby="share-hub-title">
             <SketchBox tape="mustard" className="copy-ai__sheet share-hub" seed={43}>
-              <button type="button" className="copy-ai__close" aria-label="Close" onClick={() => setHub(false)}>
+              <button type="button" className="copy-ai__close" aria-label={tr('Close')} onClick={() => setHub(false)}>
                 ✕
               </button>
               <h2 id="share-hub-title" className="copy-ai__title">
-                Share the trip
+                {tr('Share the trip')}
               </h2>
-              <p className="copy-ai__lead">with people, or with your own AI</p>
+              <p className="copy-ai__lead">{tr('with people, or with your own AI')}</p>
               {!demo && (
                 <section className="share-hub__group" aria-labelledby="share-hub-together">
-                  <h3 id="share-hub-together">Plan it together</h3>
-                  <p>Invite someone: they get their own link, and their share is right from the start.</p>
+                  <h3 id="share-hub-together">{tr('Plan it together')}</h3>
+                  <p>{tr('Invite someone: they get their own link, and their share is right from the start.')}</p>
                   <Link
                     to={`/trips/${tripId}/settings#travellers`}
                     className="button button--small"
                     onClick={() => setHub(false)}
                   >
-                    + Invite someone
+                    {tr('+ Invite someone')}
                   </Link>
                 </section>
               )}
               {!demo && (
                 <section className="share-hub__group" aria-labelledby="share-hub-look">
-                  <h3 id="share-hub-look">Let someone look</h3>
-                  <p>A read-only link: they see the trip, they can’t change anything. Turn it off any time.</p>
+                  <h3 id="share-hub-look">{tr('Let someone look')}</h3>
+                  <p>{tr('A read-only link: they see the trip, they can’t change anything. Turn it off any time.')}</p>
                   <button
                     type="button"
                     className="button button--small"
@@ -103,13 +104,13 @@ export function TripShare({ detail }: { detail: TripDetail }) {
                       setSharing(true)
                     }}
                   >
-                    Share a read-only link
+                    {tr('Share a read-only link')}
                   </button>
                 </section>
               )}
               <section className="share-hub__group" aria-labelledby="share-hub-ai">
-                <h3 id="share-hub-ai">For your AI</h3>
-                <p>Give your assistant the whole trip, or bring its answer back in.</p>
+                <h3 id="share-hub-ai">{tr('For your AI')}</h3>
+                <p>{tr('Give your assistant the whole trip, or bring its answer back in.')}</p>
                 <div className="share-hub__acts">
                   <button
                     type="button"
@@ -119,11 +120,11 @@ export function TripShare({ detail }: { detail: TripDetail }) {
                       setSheet(true)
                     }}
                   >
-                    ✦ Copy the trip for my AI
+                    {tr('✦ Copy the trip for my AI')}
                   </button>
                   {!demo && (
                     <Link to={`/trips/${tripId}/import`} className="button button--small" onClick={() => setHub(false)}>
-                      Import its answer
+                      {tr('Import its answer')}
                     </Link>
                   )}
                 </div>
@@ -145,9 +146,9 @@ export function TripShare({ detail }: { detail: TripDetail }) {
       {sharing && <ShareSheet detail={detail} onClose={() => setSharing(false)} />}
       {copied && (
         <div className="copied-note" role="status">
-          <b>Copied</b>
-          <p>Open Claude, ChatGPT or any AI, and paste it in a new chat.</p>
-          <p className="hand">it doesn’t change anything here: your AI just reads it</p>
+          <b>{tr('Copied')}</b>
+          <p>{tr('Open Claude, ChatGPT or any AI, and paste it in a new chat.')}</p>
+          <p className="hand">{tr('it doesn’t change anything here: your AI just reads it')}</p>
         </div>
       )}
     </>
@@ -189,7 +190,7 @@ function CopyForAi({ detail, onClose, onCopied }: { detail: TripDetail; onClose:
   async function copy() {
     setError(undefined)
     if (await copyText(text)) onCopied()
-    else setError('The phone didn’t allow copying. Try again, or press and hold to copy.')
+    else setError(tr('The phone didn’t allow copying. Try again, or press and hold to copy.'))
   }
 
   return (
@@ -197,22 +198,33 @@ function CopyForAi({ detail, onClose, onCopied }: { detail: TripDetail; onClose:
       <div className="trip-menu__scrim" aria-hidden="true" onClick={onClose} />
       <div className="copy-ai" role="dialog" aria-modal="true" aria-labelledby="copy-ai-title">
         <SketchBox tape="mustard" className="copy-ai__sheet" seed={42}>
-          <button type="button" className="copy-ai__close" aria-label="Close" onClick={onClose}>
+          <button type="button" className="copy-ai__close" aria-label={tr('Close')} onClick={onClose}>
             ✕
           </button>
           <h2 id="copy-ai-title" className="copy-ai__title">
-            Copy the trip for my AI
+            {tr('Copy the trip for my AI')}
           </h2>
           <p className="copy-ai__lead">
-            The whole trip as text, to paste into Claude, ChatGPT or any AI. Nothing is sent from here: you choose where
-            you paste it.
+            {tr(
+              'The whole trip as text, to paste into Claude, ChatGPT or any AI. Nothing is sent from here: you choose where you paste it.',
+            )}
           </p>
           {!solo && (
-            <Switch label="Who paid what" hint="payments and who owes whom" on={whoPaid} onChange={setWhoPaid} />
+            <Switch
+              label={tr('Who paid what')}
+              hint={tr('payments and who owes whom')}
+              on={whoPaid}
+              onChange={setWhoPaid}
+            />
           )}
-          <Switch label="Real names" hint="off: Traveller A, B, C…" on={realNames} onChange={setRealNames} />
+          <Switch
+            label={tr('Real names')}
+            hint={tr('off: Traveller A, B, C…')}
+            on={realNames}
+            onChange={setRealNames}
+          />
           <p className="copy-ai__label" id="copy-ai-q">
-            Add a question <span>(optional)</span>
+            {tr('Add a question')} <span>{tr('(optional)')}</span>
           </p>
           <div className="chips" role="radiogroup" aria-labelledby="copy-ai-q">
             {AI_QUESTIONS.map((q) => (
@@ -228,7 +240,7 @@ function CopyForAi({ detail, onClose, onCopied }: { detail: TripDetail; onClose:
               </button>
             ))}
           </div>
-          <pre className="copy-ai__peek" aria-label="The start of the text">
+          <pre className="copy-ai__peek" aria-label={tr('The start of the text')}>
             {peek}
           </pre>
           <p className="copy-ai__size">
@@ -241,7 +253,7 @@ function CopyForAi({ detail, onClose, onCopied }: { detail: TripDetail; onClose:
             disabled={!solo && whoPaid && !moneyReady}
             onClick={() => void copy()}
           >
-            {!solo && whoPaid && !moneyReady ? 'Adding who owes whom…' : 'Copy the trip'}
+            {!solo && whoPaid && !moneyReady ? tr('Adding who owes whom…') : tr('Copy the trip')}
           </button>
         </SketchBox>
       </div>
@@ -286,7 +298,7 @@ function ShareSheet({ detail, onClose }: { detail: TripDetail; onClose: () => vo
     let active = true
     shareLink(tripId)
       .then((l) => active && setLink(l))
-      .catch(() => active && setError('The link isn’t available right now.'))
+      .catch(() => active && setError(tr('The link isn’t available right now.')))
     return () => {
       active = false
     }
@@ -313,15 +325,15 @@ function ShareSheet({ detail, onClose }: { detail: TripDetail; onClose: () => vo
       <div className="trip-menu__scrim" aria-hidden="true" onClick={onClose} />
       <div className="copy-ai" role="dialog" aria-modal="true" aria-labelledby="share-title">
         <SketchBox tape="mustard" className="copy-ai__sheet" seed={92}>
-          <button type="button" className="copy-ai__close" aria-label="Close" onClick={onClose}>
+          <button type="button" className="copy-ai__close" aria-label={tr('Close')} onClick={onClose}>
             ✕
           </button>
           <h2 id="share-title" className="copy-ai__title">
-            Share a read-only link
+            {tr('Share a read-only link')}
           </h2>
-          <p className="copy-ai__lead">Anyone with the link sees the trip. They can’t change anything.</p>
+          <p className="copy-ai__lead">{tr('Anyone with the link sees the trip. They can’t change anything.')}</p>
           {error && <p className="field__error">{error}</p>}
-          {link === undefined && !error && <p className="loading">Making the link…</p>}
+          {link === undefined && !error && <p className="loading">{tr('Making the link…')}</p>}
           {link && (
             <>
               <div className="booking-match share__link">
@@ -331,7 +343,7 @@ function ShareSheet({ detail, onClose }: { detail: TripDetail; onClose: () => vo
                   className="button button--quiet trip-address__copy"
                   onClick={() => void copyText(url).then((ok) => setCopied(ok))}
                 >
-                  {copied ? '✓ Copied' : 'Copy'}
+                  {copied ? tr('✓ Copied') : tr('Copy')}
                 </button>
               </div>
               {canSend && (
@@ -340,32 +352,33 @@ function ShareSheet({ detail, onClose }: { detail: TripDetail; onClose: () => vo
                   className="button button--primary button--wide"
                   onClick={() =>
                     void navigator
-                      .share({ title: detail.trip.name, text: `${detail.trip.name} on Voyage Fare`, url })
+                      .share({ title: detail.trip.name, text: tr('{0} on Voyage Fare', detail.trip.name), url })
                       .catch(() => {})
                   }
                 >
                   <span className="ai-icon" aria-hidden="true">
                     ↗
                   </span>
-                  Send it…
+                  {tr('Send it…')}
                 </button>
               )}
-              <p className="copy-ai__label">What they see</p>
+              <p className="copy-ai__label">{tr('What they see')}</p>
               <Switch
-                label="Prices and the budget"
-                hint="off: just the route, places, days and ideas"
+                label={tr('Prices and the budget')}
+                hint={tr('off: just the route, places, days and ideas')}
                 on={link.show_prices}
                 onChange={(on) => change(on, link.show_names)}
               />
               <Switch
-                label="Travellers’ names"
-                hint="off: “Traveller 1”, “Traveller 2”"
+                label={tr('Travellers’ names')}
+                hint={tr('off: “Traveller 1”, “Traveller 2”')}
                 on={link.show_names}
                 onChange={(on) => change(link.show_prices, on)}
               />
               <p className="share__never">
-                Never in the link: <b>who paid what</b> and the balances, <b>booking numbers and files</b>, the trip’s
-                email address.
+                {tr('Never in the link:')} <b>{tr('who paid what')}</b> {tr('and the balances,')}{' '}
+                <b>{tr('booking numbers and files')}</b>
+                {tr(', the trip’s email address.')}
               </p>
               <div className="share__acts">
                 <button
@@ -379,10 +392,10 @@ function ShareSheet({ detail, onClose }: { detail: TripDetail; onClose: () => vo
                     }, setError)
                   }
                 >
-                  Turn the link off
+                  {tr('Turn the link off')}
                 </button>
                 <button type="button" className="button button--quiet" onClick={onClose}>
-                  Done
+                  {tr('Done')}
                 </button>
               </div>
             </>
@@ -410,7 +423,7 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
   async function start() {
     setError(undefined)
     if (!name.trim()) {
-      setError('Give the new trip a name.')
+      setError(tr('Give the new trip a name.'))
       return
     }
     await run(async () => {
@@ -418,7 +431,12 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
       onClose()
       navigate(`/trips/${id}`, {
         state: {
-          note: `A new trip from ${detail.trip.name}: ${plural(places, 'place')}, ${plural(lines, 'line')}, all estimated. Add the dates when you know them.`,
+          note: tr(
+            'A new trip from {0}: {1}, {2}, all estimated. Add the dates when you know them.',
+            detail.trip.name,
+            plural(places, 'place'),
+            plural(lines, 'line'),
+          ),
         },
       })
     }, setError)
@@ -429,17 +447,17 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
       <div className="trip-menu__scrim" aria-hidden="true" onClick={onClose} />
       <div className="copy-ai" role="dialog" aria-modal="true" aria-labelledby="again-title">
         <SketchBox tape="mustard" className="copy-ai__sheet" seed={61}>
-          <button type="button" className="copy-ai__close" aria-label="Close" onClick={onClose}>
+          <button type="button" className="copy-ai__close" aria-label={tr('Close')} onClick={onClose}>
             ✕
           </button>
           <h2 id="again-title" className="copy-ai__title">
-            A new trip from this one
+            {tr('A new trip from this one')}
           </h2>
           <p className="copy-ai__lead">
-            Same places and lines, ready to plan again. Nothing changes in {detail.trip.name}.
+            {tr('Same places and lines, ready to plan again. Nothing changes in')} {detail.trip.name}.
           </p>
           <label className="copy-ai__label" htmlFor="again-name">
-            Name
+            {tr('Name')}
           </label>
           <input
             id="again-name"
@@ -450,12 +468,12 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
           {others.length > 0 && (
             <>
               <p className="copy-ai__label" id="again-who">
-                Who comes
+                {tr('Who comes')}
               </p>
               <div className="chips" role="group" aria-labelledby="again-who">
                 {me && (
                   <button type="button" className="chip" aria-pressed="true" disabled>
-                    {me.name} · you
+                    {me.name} {tr('· you')}
                   </button>
                 )}
                 {others.map((t) => (
@@ -473,18 +491,21 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
             </>
           )}
           <Switch
-            label="The options you compared"
-            hint="off: only what you chose"
+            label={tr('The options you compared')}
+            hint={tr('off: only what you chose')}
             on={allOptions}
             onChange={setAllOptions}
           />
           <div className="again__keeps">
             <p>
-              <b>Comes along</b>places, nights, the route, lines and their days, prices, notes, links, To try, daily
-              estimates, rooms
+              <b>{tr('Comes along')}</b>
+              {tr(
+                'places, nights, the route, lines and their days, prices, notes, links, To try, daily estimates, rooms',
+              )}
             </p>
             <p>
-              <b>Starts fresh</b>dates, bookings and payments (all back to estimated), who paid, the invitations
+              <b>{tr('Starts fresh')}</b>
+              {tr('dates, bookings and payments (all back to estimated), who paid, the invitations')}
             </p>
           </div>
           {error && <p className="field__error">{error}</p>}
@@ -494,7 +515,7 @@ export function NewTripFromThis({ detail, onClose }: { detail: TripDetail; onClo
             disabled={busy}
             onClick={() => void start()}
           >
-            {busy ? 'Starting it…' : 'Start the new trip'}
+            {busy ? tr('Starting it…') : tr('Start the new trip')}
           </button>
         </SketchBox>
       </div>

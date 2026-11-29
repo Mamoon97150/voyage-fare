@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
@@ -80,7 +81,10 @@ export function AddItem({
   const id = placeId ?? 'trip'
   const place = placeId ? detail.places.find((p) => p.id === placeId) : null
   const title = (
-    <FormTitle title={place ? `Add to ${place.name}` : 'Add to the whole trip'} note="no price yet? it stays an idea" />
+    <FormTitle
+      title={place ? tr('Add to {0}', place.name) : tr('Add to the whole trip')}
+      note={tr('no price yet? it stays an idea')}
+    />
   )
 
   // A ticket on the whole trip goes somewhere: it gets its own form, with its route.
@@ -91,7 +95,7 @@ export function AddItem({
         <KindPicker kinds={kinds} kind={kind} onKind={setKind} />
         <TicketForm
           detail={detail}
-          submitLabel="Add the ticket"
+          submitLabel={tr('Add the ticket')}
           onSubmit={async (t) => {
             await addTicket({ tripId: detail.trip.id, name: null, ...t })
             onAdded()
@@ -115,7 +119,7 @@ export function AddItem({
       title={title}
       initial={startDay ? { ...EMPTY, kind, day: String(startDay), name: startName } : undefined}
       adding={placeId !== null}
-      submitLabel="Add"
+      submitLabel={tr('Add')}
       onSubmit={async ({ covers, details, toTry, ...v }) => {
         let newId: string
         if (toTry && placeId && (v.kind === 'restaurant' || v.kind === 'activity')) {
@@ -142,9 +146,9 @@ function KindPicker({ kinds, kind, onKind }: { kinds: ItemKind[]; kind: ItemKind
   return (
     <div className="field">
       <span className="field__label" aria-hidden="true">
-        What is it?
+        {tr('What is it?')}
       </span>
-      <div className="chip-grid" role="radiogroup" aria-label="What is it?">
+      <div className="chip-grid" role="radiogroup" aria-label={tr('What is it?')}>
         {kinds.map((k) => (
           <button
             key={k}
@@ -197,7 +201,7 @@ function YesNo({
             className="chip chip--pick"
             onClick={() => onChange(value === v ? null : v)}
           >
-            {v ? 'Yes' : 'No'}
+            {v ? tr('Yes') : tr('No')}
           </button>
         ))}
       </span>
@@ -311,20 +315,20 @@ export function ItemForm({
   // Name and place in one (28 Nov), except getting around, and a line still being decided (its options are pinned).
   const deciding = options !== undefined || (nameLabel !== undefined && nameLabel !== 'Name')
   const oneField = asked.where && !around && !deciding
-  const label = nameLabel ?? (rental ? 'Company' : 'Name')
+  const label = nameLabel ?? (rental ? tr('Company') : tr('Name'))
   const useDayChips = restaurant && placeDays.length > 0
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!name.trim() && !nameOptional) found.name = 'Give it a name.'
-    if (price.trim() && typed === null) found.price = 'Enter an amount, like 120 or 1 200,50.'
+    if (!name.trim() && !nameOptional) found.name = tr('Give it a name.')
+    if (price.trim() && typed === null) found.price = tr('Enter an amount, like 120 or 1 200,50.')
     const held = asked.deposit && deposit.trim() ? parseAmount(deposit) : null
-    if (asked.deposit && deposit.trim() && held === null) found.deposit = 'Enter an amount, like 300.'
+    if (asked.deposit && deposit.trim() && held === null) found.deposit = tr('Enter an amount, like 300.')
     const start = day ? Number(day) : null
     const end = spans && endDay ? Number(endDay) : null
-    if (end !== null && (start === null || end < start)) found.endDay = 'Pick a last day after the first one.'
+    if (end !== null && (start === null || end < start)) found.endDay = tr('Pick a last day after the first one.')
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -350,7 +354,7 @@ export function ItemForm({
     })
     const finalName =
       name.trim() ||
-      (around ? aroundName(d.local_mode, d.from_place ?? '', d.to_place ?? '') : rental ? 'Car rental' : '')
+      (around ? aroundName(d.local_mode, d.from_place ?? '', d.to_place ?? '') : rental ? tr('Car rental') : '')
     await run(async () => {
       await onSubmit({
         kind,
@@ -410,7 +414,7 @@ export function ItemForm({
   ) => (
     <div className="field">
       <label htmlFor={`${id}-${k}`} className="field__label">
-        {fieldLabel} {optional && <span className="field__optional">(optional)</span>}
+        {fieldLabel} {optional && <span className="field__optional">{tr('(optional)')}</span>}
       </label>
       <input
         id={`${id}-${k}`}
@@ -431,7 +435,7 @@ export function ItemForm({
           <i className={`cat-dot cat-dot--${kind}`} aria-hidden="true" />
           <b>{kindLabel(kind, inPlace).label}</b>
           <button type="button" className="link-button" onClick={() => setShowKinds(true)}>
-            Change what it is
+            {tr('Change what it is')}
           </button>
         </div>
       ) : (
@@ -443,7 +447,7 @@ export function ItemForm({
           id={`${id}-name`}
           label={
             <>
-              {label} {nameOptional && <span className="field__optional">(optional)</span>}
+              {label} {nameOptional && <span className="field__optional">{tr('(optional)')}</span>}
             </>
           }
           value={{ ...where, name }}
@@ -451,7 +455,7 @@ export function ItemForm({
             setName(v.name)
             if (oneField) setWhere((w) => ({ ...v, name: w.name }))
           }}
-          placeholder={PLACEHOLDERS[kind] ?? 'Rosario islands'}
+          placeholder={PLACEHOLDERS[kind] ?? tr('Rosario islands')}
           error={errors.name}
           autoFocus
           plain={!oneField}
@@ -460,10 +464,10 @@ export function ItemForm({
           known={(q) => rememberedSpots(q, near)}
           google={{ near }}
           readLinks
-          looking="looking for it nearby…"
+          looking={tr('looking for it nearby…')}
           hint={
             oneField && where.latitude === null
-              ? 'To pin it: pick it from the list, or paste a Google Maps link.'
+              ? tr('To pin it: pick it from the list, or paste a Google Maps link.')
               : undefined
           }
         />
@@ -472,12 +476,12 @@ export function ItemForm({
       {around && (
         <>
           <div className="row2">
-            {textField('from_place', 'From', 'Naha', false)}
-            {textField('to_place', 'To', 'Zamami', false)}
+            {textField('from_place', tr('From'), tr('Naha'), false)}
+            {textField('to_place', tr('To'), tr('Zamami'), false)}
           </div>
           <div className="field">
             <span className="field__label" id={`${id}-mode`}>
-              How
+              {tr('How')}
             </span>
             <div className="when-chips" role="radiogroup" aria-labelledby={`${id}-mode`}>
               {LOCAL_MODES.map(([k, word]) => (
@@ -500,7 +504,7 @@ export function ItemForm({
       {days > 0 && useDayChips && (
         <div className="field">
           <span className="field__label" id={`${id}-when`}>
-            When
+            {tr('When')}
           </span>
           <div className="when-chips" role="radiogroup" aria-labelledby={`${id}-when`}>
             <button
@@ -510,7 +514,8 @@ export function ItemForm({
               className="chip chip--pick"
               onClick={() => setDay('')}
             >
-              No day yet{adding ? ': To try' : ''}
+              {tr('No day yet')}
+              {adding ? tr(': To try') : ''}
             </button>
             {placeDays.map((n) => (
               <button
@@ -521,12 +526,12 @@ export function ItemForm({
                 className="chip chip--pick"
                 onClick={() => setDay(String(n))}
               >
-                Day {n}
+                {tr('Day')} {n}
               </button>
             ))}
           </div>
           {day !== '' && (
-            <div className="when-chips meal-chips" role="radiogroup" aria-label="Meal">
+            <div className="when-chips meal-chips" role="radiogroup" aria-label={tr('Meal')}>
               {MEALS.map(([k, word]) => (
                 <button
                   key={k}
@@ -547,13 +552,13 @@ export function ItemForm({
       {days > 0 && !useDayChips && (
         <div className={spans || asked.time ? 'row2' : undefined}>
           {rental
-            ? daySelect('Pick up', day, setDay, 'day', 'No day yet')
-            : daySelect(spans ? 'From' : 'Day', day, setDay, 'day', 'No day yet')}
-          {spans && daySelect(rental ? 'Drop off' : 'Until', endDay, setEndDay, 'end', '—')}
+            ? daySelect(tr('Pick up'), day, setDay, 'day', tr('No day yet'))
+            : daySelect(spans ? tr('From') : tr('Day'), day, setDay, 'day', tr('No day yet'))}
+          {spans && daySelect(rental ? tr('Drop off') : tr('Until'), endDay, setEndDay, 'end', '—')}
           {asked.time && (
             <div className="field">
               <label htmlFor={`${id}-time`} className="field__label">
-                Time <span className="field__optional">(optional)</span>
+                {tr('Time')} <span className="field__optional">{tr('(optional)')}</span>
               </label>
               <input
                 id={`${id}-time`}
@@ -567,25 +572,25 @@ export function ItemForm({
         </div>
       )}
       {adding && day === '' && (kind === 'activity' || (restaurant && !useDayChips)) && (
-        <p className="hand form-note">no day yet: it waits in To try</p>
+        <p className="hand form-note">{tr('no day yet: it waits in To try')}</p>
       )}
 
       {rental && (
         <div className="row2">
-          {textField('from_place', 'Pick-up place', 'Naha airport')}
-          {textField('to_place', 'Drop-off place', 'same place')}
+          {textField('from_place', tr('Pick-up place'), tr('Naha airport'))}
+          {textField('to_place', tr('Drop-off place'), tr('same place'))}
         </div>
       )}
 
       {options ? (
         <div className="field">
-          <span className="field__label">Price</span>
+          <span className="field__label">{tr('Price')}</span>
           <p className="options-note">
             {options.text}
             {options.link && (
               <>
                 {' · '}
-                <Link to={options.link}>Open in Compare</Link>
+                <Link to={options.link}>{tr('Open in Compare')}</Link>
               </>
             )}
           </p>
@@ -593,15 +598,19 @@ export function ItemForm({
       ) : (
         <div className={`field${errors.price ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-price`} className="field__label">
-            {restaurant && people > 1 ? 'About how much, per person' : rental ? 'Price for the rental' : 'Price'}
+            {restaurant && people > 1
+              ? tr('About how much, per person')
+              : rental
+                ? tr('Price for the rental')
+                : tr('Price')}
           </label>
           {asked.perPerson && !restaurant && people > 1 && (
-            <div className="switch price-switch" role="radiogroup" aria-label="The price is">
+            <div className="switch price-switch" role="radiogroup" aria-label={tr('The price is')}>
               <button type="button" role="radio" aria-checked={perPerson} onClick={() => setPerPerson(true)}>
-                Per person
+                {tr('Per person')}
               </button>
               <button type="button" role="radio" aria-checked={!perPerson} onClick={() => setPerPerson(false)}>
-                For everyone
+                {tr('For everyone')}
               </button>
             </div>
           )}
@@ -633,31 +642,33 @@ export function ItemForm({
       {asked.where && around && (
         <CityField
           id={`${id}-where`}
-          label="Where (optional)"
+          label={tr('Where (optional)')}
           value={where}
           onChange={setWhere}
-          placeholder="search it, or paste a Google Maps link"
+          placeholder={tr('search it, or paste a Google Maps link')}
           search={(q, signal) => searchSpots(q, near, signal)}
           known={(q) => rememberedSpots(q, near)}
           google={{ near }}
           readLinks
-          looking="looking for it nearby…"
-          hint={where.name && where.latitude === null ? 'Not on the map: pick it from the list to pin it.' : undefined}
+          looking={tr('looking for it nearby…')}
+          hint={
+            where.name && where.latitude === null ? tr('Not on the map: pick it from the list to pin it.') : undefined
+          }
         />
       )}
 
       {asked.booking && (
         <YesNo
-          label={restaurant ? 'Reservation needed?' : 'Booking needed?'}
+          label={restaurant ? tr('Reservation needed?') : tr('Booking needed?')}
           value={d.needs_booking}
           onChange={(v) => set('needs_booking', v)}
         />
       )}
-      {asked.duration && textField('duration', 'How long', '2 h')}
-      {asked.food && textField('food_kind', 'The kind of food', 'kaiseki, tapas…')}
+      {asked.duration && textField('duration', tr('How long'), '2 h')}
+      {asked.food && textField('food_kind', tr('The kind of food'), tr('kaiseki, tapas…'))}
       {asked.insurance && (
         <YesNo
-          label="Insurance included?"
+          label={tr('Insurance included?')}
           value={d.insurance_included}
           onChange={(v) => set('insurance_included', v)}
         />
@@ -665,7 +676,7 @@ export function ItemForm({
       {asked.deposit && (
         <div className={`field${errors.deposit ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-deposit`} className="field__label">
-            Deposit <span className="field__optional">(held, given back)</span>
+            {tr('Deposit')} <span className="field__optional">{tr('(held, given back)')}</span>
           </label>
           <div className="field__box">
             <input
@@ -682,7 +693,7 @@ export function ItemForm({
           {errors.deposit ? (
             <p className="field__error">{errors.deposit}</p>
           ) : (
-            <p className="field__hint">Not in the budget: it comes back.</p>
+            <p className="field__hint">{tr('Not in the budget: it comes back.')}</p>
           )}
         </div>
       )}
@@ -708,12 +719,12 @@ export function ItemForm({
 }
 
 const PLACEHOLDERS: Partial<Record<ItemKind, string>> = {
-  housing: 'Casa Lola',
-  transport: 'Ferry',
-  package: 'Agency package',
-  activity: 'Fushimi Inari at dawn',
-  restaurant: 'Kikunoi',
-  car_rental: 'Times Car Rental',
+  housing: tr('Casa Lola'),
+  transport: tr('Ferry'),
+  package: tr('Agency package'),
+  activity: tr('Fushimi Inari at dawn'),
+  restaurant: tr('Kikunoi'),
+  car_rental: tr('Times Car Rental'),
 }
 
 /** Under the price: what it makes ("× 2 = 50 €", "4 days · ≈ 52 € a day"), or the usual hint. */
@@ -741,6 +752,6 @@ function priceHint({
     const n = rentalDays(day ? Number(day) : null, endDay ? Number(endDay) : null)
     if (n && n > 1) return `${n} days · ≈ ${formatWhole(typed / n, currency)} a day`
   }
-  if (pricedEach) return 'Per person, your best guess. No price yet? Leave it empty: it stays an idea.'
-  return 'The whole price, your best guess. No price yet? Leave it empty: it stays an idea.'
+  if (pricedEach) return tr('Per person, your best guess. No price yet? Leave it empty: it stays an idea.')
+  return tr('The whole price, your best guess. No price yet? Leave it empty: it stays an idea.')
 }

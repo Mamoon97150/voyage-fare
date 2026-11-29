@@ -1,19 +1,20 @@
 // The questions each kind of line asks (build 8¾, mockup kinds-v6, 16 Nov 2026), and how they read
 // back on the line. No budget arithmetic: a price typed per person is multiplied once, on saving,
 // and the line keeps the total (the database does the sums, BR-13).
+import { tr } from './i18n'
 import { formatWhole } from './money'
 import type { Item, ItemKind, TripDetail } from './trips'
 import type { Meal } from './trips'
 import { MEALS } from './toTry'
 
 export const LOCAL_MODES = [
-  ['taxi', 'Taxi'],
-  ['bus', 'Bus'],
-  ['ferry', 'Ferry'],
-  ['train', 'Train'],
-  ['metro', 'Metro'],
-  ['walk', 'On foot'],
-  ['other', 'Other'],
+  ['taxi', tr('Taxi')],
+  ['bus', tr('Bus')],
+  ['ferry', tr('Ferry')],
+  ['train', tr('Train')],
+  ['metro', tr('Metro')],
+  ['walk', tr('On foot')],
+  ['other', tr('Other')],
 ] as const
 export type LocalMode = (typeof LOCAL_MODES)[number][0]
 
@@ -144,7 +145,7 @@ export function rentalDays(from: number | null, until: number | null): number | 
 export function aroundName(mode: LocalMode | null, from: string, to: string): string {
   const word = mode ? LOCAL_MODES.find(([k]) => k === mode)?.[1] : null
   const route = [from.trim(), to.trim()].filter(Boolean).join(' → ')
-  return [word, route].filter(Boolean).join(' ') || 'Getting around'
+  return [word, route].filter(Boolean).join(' ') || tr('Getting around')
 }
 
 /** The details shown under a line's name, in a few words. */
@@ -166,12 +167,12 @@ export function detailsText(item: Item, currency: string): string[] {
       )
     } else if (!item.name.includes('→')) bits.push([d.from_place, d.to_place].filter(Boolean).join(' → '))
   }
-  if (d.price_per_person) bits.push('per person')
-  if (d.needs_booking) bits.push(item.kind === 'restaurant' ? 'book a table' : 'book ahead')
+  if (d.price_per_person) bits.push(tr('per person'))
+  if (d.needs_booking) bits.push(item.kind === 'restaurant' ? tr('book a table') : tr('book ahead'))
   if (item.kind === 'car_rental') {
-    if (d.insurance_included === true) bits.push('insurance included')
-    if (d.insurance_included === false) bits.push('no insurance')
-    if (d.deposit) bits.push(`deposit ${formatWhole(d.deposit, currency)} (held)`)
+    if (d.insurance_included === true) bits.push(tr('insurance included'))
+    if (d.insurance_included === false) bits.push(tr('no insurance'))
+    if (d.deposit) bits.push(tr('deposit {0} (held)', formatWhole(d.deposit, currency)))
   }
   return bits.filter((b): b is string => Boolean(b))
 }

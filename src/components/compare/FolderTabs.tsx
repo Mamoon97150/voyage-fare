@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useHandDrawn } from '../../lib/useHandDrawn'
 import { type TABS, type Tab } from '../../lib/options'
 
@@ -18,7 +19,7 @@ export function FolderTabs({
   onTab: (t: Tab) => void
 }) {
   return (
-    <div className="folder-tabs" role="tablist" aria-label="Categories">
+    <div className="folder-tabs" role="tablist" aria-label={tr('Categories')}>
       {tabs.map((t) => (
         <FolderTab
           key={t.key}
@@ -84,7 +85,7 @@ function FolderTab({
       <svg ref={line} className="folder-tab__line" aria-hidden="true" />
       <i className={`cat-dot cat-dot--${cat}`} aria-hidden="true" />
       {label}
-      {todo && <span className="visually-hidden"> (something to decide)</span>}
+      {todo && <span className="visually-hidden"> {tr('(something to decide)')}</span>}
     </button>
   )
 }

@@ -1,8 +1,9 @@
+import { countOf, currentLang, locale, tr } from './i18n'
 // How a trip describes itself in a line ("12 – 24 May 2027 · from St Martin · 4 travellers").
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'UTC' })
-const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-const full = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const day = new Intl.DateTimeFormat(locale(), { day: 'numeric', timeZone: 'UTC' })
+const dayMonth = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const full = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 /** A day of the trip in short: "12 Sept" (an ISO date, read as a calendar day, not a time). */
 export const shortDay = (iso: string) => dayMonth.format(new Date(`${iso}T00:00:00Z`))
@@ -18,7 +19,7 @@ export function formatDates(start: string | null, end: string | null): string | 
   return `${day.format(a)} – ${full.format(b)}`
 }
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+export const plural = (n: number, one: string, many = `${one}s`) => countOf(n, one, many)
 
 /** "12 – 17 Sept", "30 Aug – 2 Sept": a stretch inside a trip, the year is the trip's. */
 export function formatShortDates(start: string, end: string): string {
@@ -39,7 +40,7 @@ export function tripSubtitle(
   trip: { start_date: string | null; end_date: string | null; home_city: string | null },
   travellers: number,
 ): string {
-  return [formatDates(trip.start_date, trip.end_date) ?? 'Dates not decided', plural(travellers, 'traveller')]
+  return [formatDates(trip.start_date, trip.end_date) ?? tr('Dates not decided'), plural(travellers, 'traveller')]
     .filter(Boolean)
     .join(' · ')
 }
@@ -62,7 +63,7 @@ export const CURRENCIES = [
   'JPY',
 ] as const
 
-const names = new Intl.DisplayNames(['en'], { type: 'currency' })
+const names = new Intl.DisplayNames([currentLang()], { type: 'currency' })
 export const currencyLabel = (code: string) => `${code} · ${names.of(code) ?? code}`
 
 /** Today where you are, as an ISO date (UTC said tomorrow after 20:00 in St Martin, review 13 Nov). */
@@ -75,7 +76,7 @@ export function localToday(): string {
 export function sentAgo(createdAt: string, now = new Date()): string {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const days = Math.round((start(now) - start(new Date(createdAt))) / 86_400_000)
-  if (days <= 0) return 'sent today'
-  if (days === 1) return 'sent yesterday'
-  return `sent ${days} days ago`
+  if (days <= 0) return tr('sent today')
+  if (days === 1) return tr('sent yesterday')
+  return tr('sent {0} days ago', days)
 }

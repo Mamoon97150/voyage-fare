@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { compareLink, roomsOf } from '../../lib/options'
@@ -29,13 +30,13 @@ export function WhoFor({ detail, item, onChanged }: { detail: TripDetail; item: 
     const link = compareLink(detail, item)
     return (
       <div className="who-for">
-        <p className="field__label">Who it’s for</p>
+        <p className="field__label">{tr('Who it’s for')}</p>
         <p className="field__hint">
-          Split by room:{' '}
+          {tr('Split by room:')}{' '}
           {rooms
             .map((r) => (r.occupants.length ? r.occupants.map(name).join(' & ') : `${r.name}: everyone`))
             .join(' · ')}
-          . {link && <Link to={link}>Change the rooms in Compare ›</Link>}
+          . {link && <Link to={link}>{tr('Change the rooms in Compare ›')}</Link>}
         </p>
       </div>
     )
@@ -84,7 +85,7 @@ export function WhoFor({ detail, item, onChanged }: { detail: TripDetail; item: 
   return (
     <div className="who-for" role="group" aria-labelledby={`who-for-${item.id}`}>
       <p id={`who-for-${item.id}`} className="field__label">
-        Who it’s for
+        {tr('Who it’s for')}
       </p>
       {groups.length > 0 && (
         <div className="who-for__names who-for__groups">
@@ -95,7 +96,7 @@ export function WhoFor({ detail, item, onChanged }: { detail: TripDetail; item: 
             disabled={busy}
             onClick={() => void pick(everyone)}
           >
-            Everyone
+            {tr('Everyone')}
           </button>
           {groups.map((g) => {
             const ids = groupMembers(g)
@@ -133,10 +134,10 @@ export function WhoFor({ detail, item, onChanged }: { detail: TripDetail; item: 
       </div>
       <p className="field__hint">
         {out.length === 0
-          ? 'Everyone: split equally.'
+          ? tr('Everyone: split equally.')
           : on.length === 1
-            ? `Just ${detail.travellers.find((t) => t.id === on[0])?.name}.`
-            : `Split between ${on.length}: not ${out.join(', ')}.`}
+            ? tr('Just {0}.', detail.travellers.find((t) => t.id === on[0])?.name)
+            : tr('Split between {0}: not {1}.', on.length, out.join(', '))}
       </p>
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </div>

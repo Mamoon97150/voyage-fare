@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { explainAuthError } from '../../lib/authForm'
 import { formatMoney, parseAmount } from '../../lib/money'
@@ -10,15 +11,15 @@ import { CurrencyPicker, RateField } from '../RateField'
 import { useSaving } from '../../lib/useSaving'
 
 const KINDS: { key: PaymentKind; label: string }[] = [
-  { key: 'deposit', label: 'Deposit' },
-  { key: 'balance', label: 'Balance' },
-  { key: 'instalment', label: 'Instalment' },
+  { key: 'deposit', label: tr('Deposit') },
+  { key: 'balance', label: tr('Balance') },
+  { key: 'instalment', label: tr('Instalment') },
 ]
 const KIND_WORD: Record<string, string> = {
-  deposit: 'Deposit',
-  balance: 'Balance',
-  instalment: 'Instalment',
-  payment: 'Paid',
+  deposit: tr('Deposit'),
+  balance: tr('Balance'),
+  instalment: tr('Instalment'),
+  payment: tr('Paid'),
 }
 const EACH = 'each'
 
@@ -58,26 +59,29 @@ export function PaymentsPanel({
   }
 
   return (
-    <section className="payments" aria-label="Payments">
+    <section className="payments" aria-label={tr('Payments')}>
       <h3 className="sheet-title">
-        Payments <small className="sheet-title__note">{formatMoney(line.paid + line.left, currency)} in all</small>
+        {tr('Payments')}{' '}
+        <small className="sheet-title__note">
+          {formatMoney(line.paid + line.left, currency)} {tr('in all')}
+        </small>
       </h3>
       {payments.length > 0 && (
         <>
-          <p className="payments__label">Paid so far</p>
+          <p className="payments__label">{tr('Paid so far')}</p>
           <ul className="payments__list">
             {payments.map((p) => (
               <li key={p.id} className="payments__row">
                 <span>
                   <span className="payments__kind">
                     {p.for_payer
-                      ? 'Own bill'
+                      ? tr('Own bill')
                       : p.kind === 'deposit' && !isSolo(detail)
-                        ? 'Deposit for everyone'
-                        : (KIND_WORD[p.kind] ?? 'Paid')}
+                        ? tr('Deposit for everyone')
+                        : (KIND_WORD[p.kind] ?? tr('Paid'))}
                   </span>
                   <small>
-                    {p.paid_each ? 'each their own share' : name(p.paid_by)} · {shortDay(p.paid_on)}
+                    {p.paid_each ? tr('each their own share') : name(p.paid_by)} · {shortDay(p.paid_on)}
                     {p.currency !== currency ? ` · ${formatMoney(Number(p.amount), p.currency)}` : ''}
                   </small>
                 </span>
@@ -88,7 +92,7 @@ export function PaymentsPanel({
                   type="button"
                   className="payments__remove"
                   onClick={() => void remove(p.id)}
-                  aria-label={`Delete this payment of ${formatMoney(Number(p.amount), p.currency)}`}
+                  aria-label={tr('Delete this payment of {0}', formatMoney(Number(p.amount), p.currency))}
                 >
                   ✕
                 </button>
@@ -100,14 +104,14 @@ export function PaymentsPanel({
       {line.left > 0 ? (
         <div className="payments__left">
           <span>
-            Left to pay
+            {tr('Left to pay')}
             <DueDate item={item} onChanged={onChanged} />
           </span>
           <b className="num">{formatMoney(line.left, currency)}</b>
         </div>
       ) : (
         <div className="payments__left payments__left--done">
-          <span>Paid in full</span>
+          <span>{tr('Paid in full')}</span>
           <b aria-hidden="true">✓</b>
         </div>
       )}
@@ -131,10 +135,12 @@ export function PaymentsPanel({
             <span className="add-row__plus" aria-hidden="true">
               +
             </span>
-            Add a payment
+            {tr('Add a payment')}
           </button>
         ))}
-      <p className="hand payments__note">the budget already counts the full price: paying only changes what’s left</p>
+      <p className="hand payments__note">
+        {tr('the budget already counts the full price: paying only changes what’s left')}
+      </p>
     </section>
   )
 }
@@ -164,7 +170,7 @@ function OwnBills({
   const deposit = payments.some((p) => !p.for_payer && p.kind === 'deposit')
   const own = payments.some((p) => p.for_payer)
   if (!deposit && !own) return null
-  const commonWord = payments.every((p) => p.for_payer || p.kind === 'deposit') ? 'deposit' : 'paid for everyone'
+  const commonWord = payments.every((p) => p.for_payer || p.kind === 'deposit') ? 'deposit' : tr('paid for everyone')
   const bills = (detail.bills ?? []).filter((b) => b.item_id === item.id)
   if (bills.length < 2) return null
   const currency = detail.trip.currency
@@ -174,7 +180,7 @@ function OwnBills({
 
   return (
     <div className="own-bills">
-      <p className="payments__label">Then each pays their own</p>
+      <p className="payments__label">{tr('Then each pays their own')}</p>
       <ul className="payments__list">
         {rows.map((b) => {
           const left = Number(b.left_to_pay ?? 0)
@@ -182,13 +188,13 @@ function OwnBills({
           return (
             <li key={b.traveller_id} className="payments__row">
               <span>
-                <span className="payments__kind">{you ? 'You' : name(b.traveller_id)}</span>
+                <span className="payments__kind">{you ? tr('You') : name(b.traveller_id)}</span>
                 <small className="num">
-                  share {formatMoney(Number(b.share ?? 0), currency)}
+                  {tr('share')} {formatMoney(Number(b.share ?? 0), currency)}
                   {Number(b.common_part ?? 0) > 0
                     ? ` − ${commonWord} ${formatMoney(Number(b.common_part), currency)}`
                     : ''}
-                  {Number(b.paid_own ?? 0) > 0 ? ` · paid ${formatMoney(Number(b.paid_own), currency)}` : ''}
+                  {Number(b.paid_own ?? 0) > 0 ? tr(' · paid {0}', formatMoney(Number(b.paid_own), currency)) : ''}
                 </small>
               </span>
               <b className="num">{left > 0 ? formatMoney(left, currency) : '✓'}</b>
@@ -197,7 +203,7 @@ function OwnBills({
                   type="button"
                   className="small-button"
                   disabled={busy}
-                  aria-label={`${you ? 'I paid my' : `${name(b.traveller_id)} paid their`} bill: ${formatMoney(left, currency)}`}
+                  aria-label={`${you ? tr('I paid my') : tr('{0} paid their', name(b.traveller_id))} bill: ${formatMoney(left, currency)}`}
                   onClick={() =>
                     void run(async () => {
                       await addPayment({
@@ -213,7 +219,7 @@ function OwnBills({
                     }, setError)
                   }
                 >
-                  Paid
+                  {tr('Paid')}
                 </button>
               ) : (
                 <span />
@@ -222,7 +228,7 @@ function OwnBills({
           )
         })}
       </ul>
-      <p className="hand payments__note">different rooms, different bills: each one is worked out for you</p>
+      <p className="hand payments__note">{tr('different rooms, different bills: each one is worked out for you')}</p>
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </div>
   )
@@ -244,13 +250,13 @@ function DueDate({ item, onChanged }: { item: Item; onChanged: () => void }) {
   }
   return (
     <label className="payments__due">
-      <span className="hand">{value ? `by ${shortDay(value)}` : 'when? (optional)'}</span>
+      <span className="hand">{value ? tr('by {0}', shortDay(value)) : tr('when? (optional)')}</span>
       <input
         type="date"
         className="field__input"
         value={value}
         onChange={(e) => void save(e.target.value)}
-        aria-label="Balance due on"
+        aria-label={tr('Balance due on')}
       />
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </label>
@@ -291,12 +297,12 @@ function PaymentForm({
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (typed === null || typed <= 0) {
-      setError('Enter the amount paid, like 120.')
+      setError(tr('Enter the amount paid, like 120.'))
       return
     }
     const foreign = rate.currency !== trip
     if (foreign && rate.rate === null) {
-      setError(`What’s the rate? 1 ${rate.currency} is how many ${trip}?`)
+      setError(tr('What’s the rate? 1 {0} is how many {1}?', rate.currency, trip))
       return
     }
     setError(undefined)
@@ -315,12 +321,12 @@ function PaymentForm({
   }
 
   return (
-    <form className="add-item payment-form" onSubmit={submit} noValidate aria-label="A payment">
+    <form className="add-item payment-form" onSubmit={submit} noValidate aria-label={tr('A payment')}>
       <div className="field">
         <span className="field__label" aria-hidden="true">
-          What is it?
+          {tr('What is it?')}
         </span>
-        <div className="chip-grid" role="radiogroup" aria-label="Kind of payment">
+        <div className="chip-grid" role="radiogroup" aria-label={tr('Kind of payment')}>
           {KINDS.map((k) => (
             <button
               key={k.key}
@@ -338,7 +344,7 @@ function PaymentForm({
       <div className="row2">
         <div className="field">
           <label htmlFor={`${id}-amount`} className="field__label">
-            Amount
+            {tr('Amount')}
           </label>
           <div className="field__box">
             <input
@@ -354,7 +360,7 @@ function PaymentForm({
         </div>
         <div className="field">
           <label htmlFor={`${id}-on`} className="field__label">
-            On
+            {tr('On')}
           </label>
           <input
             id={`${id}-on`}
@@ -369,7 +375,7 @@ function PaymentForm({
       {!solo && (
         <div className="field">
           <label htmlFor={`${id}-by`} className="field__label">
-            Paid by
+            {tr('Paid by')}
           </label>
           <select id={`${id}-by`} className="field__input" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
             {detail.travellers.map((t) => (
@@ -377,7 +383,7 @@ function PaymentForm({
                 {t.name}
               </option>
             ))}
-            <option value={EACH}>Each paid their own share</option>
+            <option value={EACH}>{tr('Each paid their own share')}</option>
           </select>
         </div>
       )}
@@ -385,20 +391,20 @@ function PaymentForm({
         <p className="hand">
           {after <= 0 ? (
             <>
-              = what was left: {item.name} will be <b>paid in full</b>
+              {tr('= what was left:')} {item.name} {tr('will be')} <b>{tr('paid in full')}</b>
             </>
           ) : (
-            `leaves ${formatMoney(after, trip)} to pay`
+            tr('leaves {0} to pay', formatMoney(after, trip))
           )}
         </p>
       )}
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" onClick={onCancel} disabled={busy}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button type="submit" className="button button--primary" disabled={busy}>
-          {busy ? 'Adding…' : 'Add'}
+          {busy ? tr('Adding…') : tr('Add')}
         </button>
       </div>
     </form>

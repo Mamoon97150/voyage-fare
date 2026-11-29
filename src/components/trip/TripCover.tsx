@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { Link } from 'react-router'
 import { isReadOnly } from '../../lib/demo'
 import { nextUp } from '../../lib/cover'
@@ -25,11 +26,14 @@ export function TripCover({ detail }: { detail: TripDetail }) {
           <Underlined>{trip.name}</Underlined>
         </h2>
         <p className="cover__dates">
-          {[formatDates(trip.start_date, trip.end_date) ?? 'Dates not decided', nights > 0 && plural(nights, 'night')]
+          {[
+            formatDates(trip.start_date, trip.end_date) ?? tr('Dates not decided'),
+            nights > 0 && plural(nights, 'night'),
+          ]
             .filter(Boolean)
             .join(' · ')}
         </p>
-        <ol className="cover__route" aria-label="The places">
+        <ol className="cover__route" aria-label={tr('The places')}>
           {places.slice(0, SHOWN).map((p, i) => (
             <li key={p.id}>
               <button type="button" className="cover__stop" onClick={() => goTo(`place-${p.id}`)}>
@@ -45,7 +49,9 @@ export function TripCover({ detail }: { detail: TripDetail }) {
           {places.length > SHOWN && (
             <li>
               <button type="button" className="cover__stop" onClick={() => goTo(`place-${places[SHOWN].id}`)}>
-                <small>+ {places.length - SHOWN} more</small>
+                <small>
+                  + {places.length - SHOWN} {tr('more')}
+                </small>
               </button>
             </li>
           )}
@@ -56,7 +62,7 @@ export function TripCover({ detail }: { detail: TripDetail }) {
               <span className="cover__settled">{next.text}</span>
             ) : (
               <>
-                <span>next:</span>
+                <span>{tr('next:')}</span>
                 {next.to.startsWith('#') ? (
                   <button type="button" className="link-button" onClick={() => goTo((next.to as string).slice(1))}>
                     {next.text} ›
@@ -81,7 +87,9 @@ export function HomeEnd({ name, again = false }: { name: string; again?: boolean
       <span className="place__pin" aria-hidden="true">
         ⌂
       </span>
-      {name}, home{again && ' again'}
+      {name}
+      {tr(', home')}
+      {again && tr(' again')}
     </p>
   )
 }

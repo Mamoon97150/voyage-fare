@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { dayMap, kmText } from '../../lib/dayMap'
 import { formatWhole } from '../../lib/money'
 import { leftToPayLines } from '../../lib/moneyPages'
@@ -25,17 +26,17 @@ export function WideMap({ detail, focus, onBack }: { detail: TripDetail; focus: 
   return (
     <SketchBox weight="light" className="wide-map" seed={54}>
       <h2 className="wide-map__title">
-        {label} in {place.name}
+        {label} {tr('in')} {place.name}
       </h2>
       <p className="wide-map__note">
         {view.stay ? '⌂ → ' : ''}
         {view.stops.map((s) => s.n).join(' → ')}
         {view.km !== null && ` · ${kmText(view.km)}`} ·{' '}
         <button type="button" className="link-button" onClick={onBack}>
-          back to the route ↺
+          {tr('back to the route ↺')}
         </button>
       </p>
-      <DayMap view={view} label={`Map of ${label}`} height={300} />
+      <DayMap view={view} label={tr('Map of {0}', label)} height={300} />
     </SketchBox>
   )
 }
@@ -46,7 +47,7 @@ export function StillToPay({ detail, viewer, mode }: { detail: TripDetail; viewe
   if (!lines.length) return null
   return (
     <SketchBox weight="light" className="still-to-pay" seed={55}>
-      <p className="still-to-pay__title">Still to pay</p>
+      <p className="still-to-pay__title">{tr('Still to pay')}</p>
       <ul className="still-to-pay__list">
         {lines.slice(0, 4).map((l) => (
           <li key={l.id}>

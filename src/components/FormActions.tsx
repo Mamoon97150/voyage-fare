@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState } from 'react'
 import { explainAuthError } from '../lib/authForm'
 import { FormMessage } from './AuthForm'
@@ -42,9 +43,9 @@ export function FormActions({
 
   if (confirming) {
     return (
-      <div className="confirm-delete" role="group" aria-label="Delete">
+      <div className="confirm-delete" role="group" aria-label={tr('Delete')}>
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <p className="field__hint">{deleteNote ?? 'This can’t be undone.'}</p>
+        <p className="field__hint">{deleteNote ?? tr('This can’t be undone.')}</p>
         <div className={`add-item__actions${deleteMore ? ' add-item__actions--stack' : ''}`}>
           <button
             type="button"
@@ -52,7 +53,7 @@ export function FormActions({
             onClick={() => setConfirming(false)}
             disabled={deleting}
           >
-            Keep it
+            {tr('Keep it')}
           </button>
           <button
             type="button"
@@ -61,7 +62,11 @@ export function FormActions({
             disabled={deleting}
             aria-busy={deleting || undefined}
           >
-            {deleting ? 'Deleting…' : deleteMore ? 'Delete only the option' : `Yes, delete ${deleteName ?? 'it'}`}
+            {deleting
+              ? tr('Deleting…')
+              : deleteMore
+                ? tr('Delete only the option')
+                : tr('Yes, delete {0}', deleteName ?? 'it')}
           </button>
           {deleteMore && (
             <button
@@ -87,14 +92,14 @@ export function FormActions({
           onClick={() => setConfirming(true)}
           disabled={busy}
         >
-          Delete
+          {tr('Delete')}
         </button>
       )}
       <button type="button" className="button button--quiet" onClick={onCancel} disabled={busy}>
-        Cancel
+        {tr('Cancel')}
       </button>
       <button type="submit" className="button button--primary" disabled={busy} aria-busy={busy || undefined}>
-        {busy ? 'Saving…' : submitLabel}
+        {busy ? tr('Saving…') : submitLabel}
       </button>
     </div>
   )

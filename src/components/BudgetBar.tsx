@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { formatMoney } from '../lib/money'
 
 type Props = {
@@ -23,11 +24,11 @@ export function BudgetBar({ label, confirmed, estimated, currency = 'EUR' }: Pro
       <ul className="budget-bar__legend">
         <li>
           <span className="dot dot--confirmed" />
-          Confirmed {formatMoney(confirmed, currency)}
+          {tr('Confirmed')} {formatMoney(confirmed, currency)}
         </li>
         <li>
           <span className="dot dot--estimated" />
-          Still estimated {formatMoney(estimated, currency)}
+          {tr('Still estimated')} {formatMoney(estimated, currency)}
         </li>
       </ul>
     </section>

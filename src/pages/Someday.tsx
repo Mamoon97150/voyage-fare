@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -53,7 +54,11 @@ export function Someday() {
       const id = await startTripFromSomeday(place, firstName)
       navigate(`/trips/${id}`, {
         state: {
-          note: `A new trip to ${place}: ${plural(count, 'idea')} waiting in To try. Add the nights when you know them.`,
+          note: tr(
+            'A new trip to {0}: {1} waiting in To try. Add the nights when you know them.',
+            place,
+            plural(count, 'idea'),
+          ),
         },
       })
     } catch (e) {
@@ -68,12 +73,12 @@ export function Someday() {
     <div className="page page--nav">
       <header className="app-header">
         <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span className="app-header__name">Voyage Fare</span>
+        <span className="app-header__name">{tr('Voyage Fare')}</span>
       </header>
       <main className="someday">
         <div className="trips__head someday__head">
-          <h1 className="trips__title">Someday</h1>
-          <p className="hand trips__hello">ideas waiting for their trip</p>
+          <h1 className="trips__title">{tr('Someday')}</h1>
+          <p className="hand trips__hello">{tr('ideas waiting for their trip')}</p>
         </div>
         {error && <FormMessage tone="error">{error}</FormMessage>}
         {ideas === undefined && !error && <Loading />}
@@ -89,7 +94,7 @@ export function Someday() {
         ) : (
           ideas && (
             <button type="button" className="button button--primary button--wide" onClick={() => setEditing('new')}>
-              + Save an idea
+              {tr('+ Save an idea')}
             </button>
           )
         )}
@@ -98,8 +103,9 @@ export function Someday() {
           <SketchBox weight="light" className="empty someday__empty" seed={64}>
             <Sketch name="no-trips" width={180} />
             <p className="empty__lead">
-              The restaurant you saw on Instagram, the hike a friend told you about: keep them here, by place, until
-              there’s a trip.
+              {tr(
+                'The restaurant you saw on Instagram, the hike a friend told you about: keep them here, by place, until there’s a trip.',
+              )}
             </p>
           </SketchBox>
         )}
@@ -107,7 +113,7 @@ export function Someday() {
         {groups.map((g) => (
           <SketchBox key={g.place ?? '—'} weight="light" className="someday__group" seed={70 + (g.place?.length ?? 0)}>
             <h2 className="someday__place">
-              {g.place ?? 'Anywhere'} <small>{plural(g.ideas.length, 'idea')}</small>
+              {g.place ?? tr('Anywhere')} <small>{plural(g.ideas.length, 'idea')}</small>
             </h2>
             <ul className="someday__ideas">
               {g.ideas.map((i) =>
@@ -149,7 +155,7 @@ export function Someday() {
                   disabled={starting !== null}
                   onClick={() => void start(g.place as string, g.ideas.length)}
                 >
-                  {starting === g.place ? 'Starting the trip…' : 'Start a trip from these ›'}
+                  {starting === g.place ? tr('Starting the trip…') : tr('Start a trip from these ›')}
                 </button>
               </p>
             )}
@@ -194,9 +200,9 @@ function IdeaForm({ idea, onDone, onCancel }: { idea?: SomedayIdea; onDone: () =
       const text = await navigator.clipboard.readText()
       const found = text.match(/https?:\/\/[^\s<>"]+/)?.[0]
       if (found) pasted(found)
-      else setErrors((e) => ({ ...e, link: 'No link copied yet: in the post, tap ⋯ then Copy link.' }))
+      else setErrors((e) => ({ ...e, link: tr('No link copied yet: in the post, tap ⋯ then Copy link.') }))
     } catch {
-      setErrors((e) => ({ ...e, link: 'The phone didn’t allow pasting: press and hold in the box, then Paste.' }))
+      setErrors((e) => ({ ...e, link: tr('The phone didn’t allow pasting: press and hold in the box, then Paste.') }))
     }
   }
 
@@ -204,8 +210,8 @@ function IdeaForm({ idea, onDone, onCancel }: { idea?: SomedayIdea; onDone: () =
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!name.trim()) found.name = 'Give it a name, like “Pujol”.'
-    if (link.trim() && !source) found.link = 'Paste the whole address, starting with https://'
+    if (!name.trim()) found.name = tr('Give it a name, like “Pujol”.')
+    if (link.trim() && !source) found.link = tr('Paste the whole address, starting with https://')
     setErrors(found)
     if (Object.keys(found).length) return
     await run(async () => {
@@ -224,40 +230,40 @@ function IdeaForm({ idea, onDone, onCancel }: { idea?: SomedayIdea; onDone: () =
   return (
     <SketchBox tape={idea ? undefined : 'mustard'} className="form__sheet someday__form" seed={66}>
       <form onSubmit={submit} noValidate className="add-item">
-        <h2 className="sheet-title">{idea ? 'Change the idea' : 'Save an idea'}</h2>
+        <h2 className="sheet-title">{idea ? tr('Change the idea') : tr('Save an idea')}</h2>
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
         <div className={`field${errors.link ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-link`} className="field__label">
-            Link <span className="field__optional">(optional)</span>
+            {tr('Link')} <span className="field__optional">{tr('(optional)')}</span>
           </label>
           <div className="link-row">
             <input
               id={`${id}-link`}
               className="field__input"
               inputMode="url"
-              placeholder="Instagram, TikTok, Google Maps…"
+              placeholder={tr('Instagram, TikTok, Google Maps…')}
               value={link}
               onChange={(e) => pasted(e.target.value)}
             />
             {canPaste() && (
               <button type="button" className="paste-button" onClick={() => void paste()}>
-                <span aria-hidden="true">📋</span> Paste
+                <span aria-hidden="true">📋</span> {tr('Paste')}
               </button>
             )}
           </div>
           {errors.link && <p className="field__error">{errors.link}</p>}
         </div>
-        <div className="switch to-try-kind" role="radiogroup" aria-label="To eat or to do">
+        <div className="switch to-try-kind" role="radiogroup" aria-label={tr('To eat or to do')}>
           <button type="button" role="radio" aria-checked={kind === 'restaurant'} onClick={() => setKind('restaurant')}>
-            To eat
+            {tr('To eat')}
           </button>
           <button type="button" role="radio" aria-checked={kind === 'activity'} onClick={() => setKind('activity')}>
-            To do
+            {tr('To do')}
           </button>
         </div>
         <div className={`field${errors.name ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-name`} className="field__label">
-            Name
+            {tr('Name')}
           </label>
           <input
             id={`${id}-name`}
@@ -270,21 +276,21 @@ function IdeaForm({ idea, onDone, onCancel }: { idea?: SomedayIdea; onDone: () =
         </div>
         <CityField
           id={`${id}-place`}
-          label="Where (optional)"
+          label={tr('Where (optional)')}
           value={place}
           onChange={setPlace}
-          placeholder="Mexico City"
-          hint="the city or region: ideas are grouped by it"
+          placeholder={tr('Mexico City')}
+          hint={tr('the city or region: ideas are grouped by it')}
         />
         <div className="field">
           <label htmlFor={`${id}-note`} className="field__label">
-            A note <span className="field__optional">(optional)</span>
+            {tr('A note')} <span className="field__optional">{tr('(optional)')}</span>
           </label>
           <input id={`${id}-note`} className="field__input" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
         <FormActions
           busy={busy}
-          submitLabel={idea ? 'Save' : 'Save the idea'}
+          submitLabel={idea ? tr('Save') : tr('Save the idea')}
           onCancel={onCancel}
           onDelete={
             idea

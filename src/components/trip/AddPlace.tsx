@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { FormMessage } from '../AuthForm'
 import { CityField } from '../CityField'
@@ -26,9 +27,9 @@ export function AddPlace({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!city.name.trim()) found.city = 'Type a city or an area.'
+    if (!city.name.trim()) found.city = tr('Type a city or an area.')
     const n = nights.trim() ? Number(nights) : 0
-    if (!Number.isInteger(n) || n < 0 || n > 365) found.nights = 'A whole number of nights, like 3.'
+    if (!Number.isInteger(n) || n < 0 || n > 365) found.nights = tr('A whole number of nights, like 3.')
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -53,16 +54,16 @@ export function AddPlace({
       {formError && <FormMessage tone="error">{formError}</FormMessage>}
       <CityField
         id={`place-${position}`}
-        label="City or area"
+        label={tr('City or area')}
         value={city}
         onChange={setCity}
-        placeholder="Cartagena, Medellín…"
+        placeholder={tr('Cartagena, Medellín…')}
         error={errors.city}
         autoFocus={first}
       />
       <div className={`field field--short${errors.nights ? ' field--error' : ''}`}>
         <label htmlFor={`nights-${position}`} className="field__label">
-          Nights
+          {tr('Nights')}
         </label>
         <input
           id={`nights-${position}`}
@@ -86,7 +87,7 @@ export function AddPlace({
         disabled={busy}
         aria-busy={busy || undefined}
       >
-        {busy ? 'Adding…' : 'Add the place'}
+        {busy ? tr('Adding…') : tr('Add the place')}
       </button>
     </form>
   )

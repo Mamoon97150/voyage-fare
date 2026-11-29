@@ -1,5 +1,6 @@
 // What the trip view shows, worked out from the database's numbers.
 // No budget arithmetic here beyond picking the right figure: the database does the sums (BR-13).
+import { locale, tr } from './i18n'
 import { addDays, formatShortDates } from './tripText'
 import { num } from './money'
 import { isToTry } from './toTry'
@@ -13,18 +14,18 @@ export type Mode = 'mine' | 'total'
  * A transport line inside a place is getting around (a taxi, a ferry); for the whole trip it's a ticket.
  */
 export const KINDS: Record<ItemKind, { label: string; icon: string }> = {
-  transport: { label: 'Travel', icon: '✈' },
-  housing: { label: 'Stay', icon: '⌂' },
-  activity: { label: 'Activities', icon: '✦' },
-  restaurant: { label: 'Food', icon: '◍' },
-  car_rental: { label: 'Car rental', icon: '⊶' },
-  insurance: { label: 'Insurance', icon: '☂' },
-  package: { label: 'Package', icon: '▣' },
-  other: { label: 'Other', icon: '•' },
+  transport: { label: tr('Travel'), icon: '✈' },
+  housing: { label: tr('Stay'), icon: '⌂' },
+  activity: { label: tr('Activities'), icon: '✦' },
+  restaurant: { label: tr('Food'), icon: '◍' },
+  car_rental: { label: tr('Car rental'), icon: '⊶' },
+  insurance: { label: tr('Insurance'), icon: '☂' },
+  package: { label: tr('Package'), icon: '▣' },
+  other: { label: tr('Other'), icon: '•' },
 }
 
 /** A kind's word where it is: transport inside a place is "Getting around". */
-const AROUND = { label: 'Getting around', icon: '⇄' }
+const AROUND = { label: tr('Getting around'), icon: '⇄' }
 
 export function kindLabel(kind: ItemKind, inPlace: boolean): { label: string; icon: string } {
   if (kind === 'transport' && inPlace) return AROUND
@@ -94,12 +95,12 @@ export function tripDays(detail: Pick<TripDetail, 'trip' | 'places'>): number {
   return nights > 0 ? nights + 1 : 0
 }
 
-const short = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+const short = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 export function dayLabel(n: number, startDate: string | null): string {
-  if (!startDate) return `Day ${n}`
+  if (!startDate) return tr('Day {0}', n)
   const d = new Date(Date.parse(`${startDate}T00:00:00Z`) + (n - 1) * 86_400_000)
-  return `Day ${n} · ${short.format(d)}`
+  return tr('Day {0} · {1}', n, short.format(d))
 }
 
 /** A day of the trip as a date once the trip has dates: "Thu 10 Sept" (null without dates). */
@@ -117,7 +118,7 @@ export function daysText(
   if (!item.day_number) return null
   const end = item.end_day_number
   const several = end && end !== item.day_number
-  if (!start) return several ? `Days ${item.day_number}–${end}` : `Day ${item.day_number}`
+  if (!start) return several ? tr('Days {0}–{1}', item.day_number, end) : tr('Day {0}', item.day_number)
   if (several) return formatShortDates(addDays(start, item.day_number - 1), addDays(start, end - 1))
   return dayLabel(item.day_number, start)
 }
@@ -144,16 +145,16 @@ export function groupPlaceItems(
     (a, b) => a - b,
   )
   const groups: ItemGroup[] = []
-  if (stays.length) groups.push({ key: 'stay', label: 'Stay', items: stays })
-  if (rentals.length) groups.push({ key: 'around', label: 'Getting around', items: rentals })
+  if (stays.length) groups.push({ key: 'stay', label: tr('Stay'), items: stays })
+  if (rentals.length) groups.push({ key: 'around', label: tr('Getting around'), items: rentals })
   for (const d of days)
     groups.push({ key: `day-${d}`, label: dayLabel(d, start), items: rest.filter((i) => i.day_number === d), day: d })
   // Restaurants and activities with no day are the pool "To try" (build 7, kinds-v6); other things
   // with no day are ideas.
   const toTry = rest.filter((i) => isToTry(i, options))
-  if (toTry.length) groups.push({ key: 'to-try', label: 'To try', items: toTry })
+  if (toTry.length) groups.push({ key: 'to-try', label: tr('To try'), items: toTry })
   const ideas = rest.filter((i) => !i.day_number && !i.moment_id && !toTry.includes(i))
-  if (ideas.length) groups.push({ key: 'ideas', label: 'Ideas, no day yet', items: ideas })
+  if (ideas.length) groups.push({ key: 'ideas', label: tr('Ideas, no day yet'), items: ideas })
   return groups
 }
 
@@ -213,12 +214,12 @@ export function budgetView(detail: TripDetail, viewer: string | null, mode: Mode
 // ── Tickets and their legs, between the places ────────────────────────────────
 
 export const MODES: Record<TicketMode, { label: string; icon: string }> = {
-  plane: { label: 'Plane', icon: '✈' },
-  train: { label: 'Train', icon: '🚆' },
-  bus: { label: 'Bus', icon: '🚌' },
-  car: { label: 'Car', icon: '🚗' },
-  boat: { label: 'Boat', icon: '⛴' },
-  other: { label: 'Other', icon: '•' },
+  plane: { label: tr('Plane'), icon: '✈' },
+  train: { label: tr('Train'), icon: '🚆' },
+  bus: { label: tr('Bus'), icon: '🚌' },
+  car: { label: tr('Car'), icon: '🚗' },
+  boat: { label: tr('Boat'), icon: '⛴' },
+  other: { label: tr('Other'), icon: '•' },
 }
 
 export type LegLine = { leg: Leg; item: Item; roundTrip: boolean }
@@ -277,10 +278,15 @@ export function ticketOf(detail: Pick<TripDetail, 'legs'>, item: Item, amount: n
 
 /** What a daily estimate can be for: the budget's words (14 Nov), with a name to start from. */
 export const ESTIMATE_CATEGORIES: { key: string; label: string; icon: string; suggestion: string }[] = [
-  { key: 'food', label: 'Food', icon: KINDS.restaurant.icon, suggestion: 'Food & drinks' },
-  { key: 'local_transport', label: 'Getting around', icon: KINDS.car_rental.icon, suggestion: 'Getting around' },
-  { key: 'activities', label: 'Activities', icon: KINDS.activity.icon, suggestion: 'Activities' },
-  { key: 'buffer', label: 'Other', icon: KINDS.other.icon, suggestion: 'Extras' },
+  { key: 'food', label: tr('Food'), icon: KINDS.restaurant.icon, suggestion: tr('Food & drinks') },
+  {
+    key: 'local_transport',
+    label: tr('Getting around'),
+    icon: KINDS.car_rental.icon,
+    suggestion: tr('Getting around'),
+  },
+  { key: 'activities', label: tr('Activities'), icon: KINDS.activity.icon, suggestion: tr('Activities') },
+  { key: 'buffer', label: tr('Other'), icon: KINDS.other.icon, suggestion: tr('Extras') },
 ]
 
 /** Days by default: the place's nights, or the trip's days for the whole trip. */
@@ -322,13 +328,13 @@ export const packagesOf = (detail: Pick<TripDetail, 'items'>) => detail.items.fi
 const coveredBy = (detail: Pick<TripDetail, 'items'>, pkg: Item) => detail.items.filter((i) => i.package_id === pkg.id)
 
 const COVER_WORDS: Record<string, [string, string]> = {
-  ticket: ['ticket', 'tickets'],
-  housing: ['stay', 'stays'],
-  activity: ['activity', 'activities'],
-  restaurant: ['meal', 'meals'],
-  around: ['transfer', 'transfers'],
-  insurance: ['insurance', 'insurances'],
-  other: ['other', 'others'],
+  ticket: [tr('ticket'), tr('tickets')],
+  housing: [tr('stay'), tr('stays')],
+  activity: [tr('activity'), tr('activities')],
+  restaurant: [tr('meal'), tr('meals')],
+  around: [tr('transfer'), tr('transfers')],
+  insurance: [tr('insurance'), tr('insurances')],
+  other: [tr('other'), tr('others')],
 }
 
 /** "covers 2 tickets · 5 stays · 3 transfers" (or null when it covers nothing yet). */
@@ -349,13 +355,16 @@ export function coversText(detail: Pick<TripDetail, 'items'>, pkg: Item): string
   }
   if (counts.size === 0) return null
   const order = ['ticket', 'housing', 'around', 'activity', 'restaurant', 'insurance', 'other']
-  return `covers ${order
-    .filter((k) => counts.has(k))
-    .map((k) => {
-      const n = counts.get(k)!
-      return `${n} ${COVER_WORDS[k][n === 1 ? 0 : 1]}`
-    })
-    .join(' · ')}`
+  return tr(
+    'covers {0}',
+    order
+      .filter((k) => counts.has(k))
+      .map((k) => {
+        const n = counts.get(k)!
+        return `${n} ${COVER_WORDS[k][n === 1 ? 0 : 1]}`
+      })
+      .join(' · '),
+  )
 }
 
 // ── What's left to pay (build 6, mockup left-to-pay-v4) ─────────────────────────
@@ -394,7 +403,7 @@ export function leftLine(detail: TripDetail, item: Item, viewer: string | null, 
     left,
     leftShown,
     hasPayments: kinds.length > 0,
-    paidWord: kinds.length > 0 && kinds.every((k) => k === 'deposit') ? 'deposit paid' : 'paid in part',
+    paidWord: kinds.length > 0 && kinds.every((k) => k === 'deposit') ? tr('deposit paid') : tr('paid in part'),
     due: row.due_on,
     dueIn: row.due_on && left > 0 ? daysUntil(row.due_on) : null,
   }

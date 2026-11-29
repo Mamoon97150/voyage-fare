@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { FormMessage } from '../AuthForm'
 import { CityField } from '../CityField'
@@ -38,9 +39,9 @@ export function PlaceForm({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!city.name.trim()) found.name = 'Give the place a name.'
+    if (!city.name.trim()) found.name = tr('Give the place a name.')
     const n = nights.trim() ? Number(nights) : 0
-    if (!Number.isInteger(n) || n < 0 || n > 365) found.nights = 'A whole number of nights, like 3.'
+    if (!Number.isInteger(n) || n < 0 || n > 365) found.nights = tr('A whole number of nights, like 3.')
     setErrors(found)
     if (Object.keys(found).length) return
     await run(async () => {
@@ -56,23 +57,23 @@ export function PlaceForm({
   }
 
   const goesWith =
-    itemCount === 0 ? 'nothing else' : itemCount === 1 ? 'the 1 thing in it' : `the ${itemCount} things in it`
+    itemCount === 0 ? tr('nothing else') : itemCount === 1 ? tr('the 1 thing in it') : `the ${itemCount} things in it`
 
   return (
     <form onSubmit={submit} noValidate className="add-item">
       {formError && <FormMessage tone="error">{formError}</FormMessage>}
       <CityField
         id={`${id}-name`}
-        label="Name"
+        label={tr('Name')}
         value={city}
         onChange={setCity}
         error={errors.name}
         suggestNow={offMap}
-        hint={offMap && city.latitude === null ? 'Not on the map yet: pick it from the list.' : undefined}
+        hint={offMap && city.latitude === null ? tr('Not on the map yet: pick it from the list.') : undefined}
       />
       <div className={`field field--short${errors.nights ? ' field--error' : ''}`}>
         <label htmlFor={`${id}-nights`} className="field__label">
-          Nights
+          {tr('Nights')}
         </label>
         <input
           id={`${id}-nights`}
@@ -92,14 +93,18 @@ export function PlaceForm({
 
       <FormActions
         busy={busy}
-        submitLabel="Save"
+        submitLabel={tr('Save')}
         onCancel={onCancel}
         onDelete={async () => {
           await deletePlace(place.id)
           onDone()
         }}
         deleteName={place.name}
-        deleteNote={`${place.name} and ${goesWith} go. Tickets after it move up in the route. This can’t be undone.`}
+        deleteNote={tr(
+          '{0} and {1} go. Tickets after it move up in the route. This can’t be undone.',
+          place.name,
+          goesWith,
+        )}
       />
     </form>
   )

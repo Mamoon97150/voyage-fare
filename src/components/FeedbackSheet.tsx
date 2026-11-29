@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import { useAuth } from '../lib/authContext'
@@ -13,10 +14,10 @@ import { SketchBox } from './Sketch'
  */
 
 const KINDS: [FeedbackKind, string][] = [
-  ['broken', 'Something’s broken'],
-  ['unclear', 'Something’s unclear'],
-  ['idea', 'An idea'],
-  ['love', 'I love it'],
+  ['broken', tr('Something’s broken')],
+  ['unclear', tr('Something’s unclear')],
+  ['idea', tr('An idea')],
+  ['love', tr('I love it')],
 ]
 
 /** The trip's name on a trip page, read from its title (the menu doesn't know the trip). */
@@ -35,8 +36,8 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
   const email = session?.user.email
 
   async function send() {
-    if (!kind) return setError('What kind of message is it?')
-    if (!message.trim()) return setError('Write a few words first.')
+    if (!kind) return setError(tr('What kind of message is it?'))
+    if (!message.trim()) return setError(tr('Write a few words first.'))
     setError(undefined)
     await run(async () => {
       await sendFeedback({ kind, message, page, device, canReply })
@@ -49,14 +50,14 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
       <div className="trip-menu__scrim" aria-hidden="true" onClick={onClose} />
       <div className="copy-ai" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
         <SketchBox tape="mustard" className="copy-ai__sheet" seed={81}>
-          <button type="button" className="copy-ai__close" aria-label="Close" onClick={onClose}>
+          <button type="button" className="copy-ai__close" aria-label={tr('Close')} onClick={onClose}>
             ✕
           </button>
           <h2 id="feedback-title" className="copy-ai__title">
-            Send feedback
+            {tr('Send feedback')}
           </h2>
-          <p className="copy-ai__lead">Something broken, unclear, or an idea? Djamina reads every message.</p>
-          <div className="chips" role="radiogroup" aria-label="What kind">
+          <p className="copy-ai__lead">{tr('Something broken, unclear, or an idea? Djamina reads every message.')}</p>
+          <div className="chips" role="radiogroup" aria-label={tr('What kind')}>
             {KINDS.map(([k, label]) => (
               <button
                 key={k}
@@ -71,18 +72,22 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
             ))}
           </div>
           <label className="visually-hidden" htmlFor="feedback-message">
-            Your message
+            {tr('Your message')}
           </label>
           <textarea
             id="feedback-message"
             className="field__input feedback__message"
-            placeholder="What happened, or what would help?"
+            placeholder={tr('What happened, or what would help?')}
             maxLength={4000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
           />
           <p className="feedback__attached">
-            Sent with it: the page you’re on (<b>{page}</b>), your phone and browser ({device}). Nothing else.
+            {tr('Sent with it: the page you’re on (')}
+            <b>{page}</b>
+            {tr('), your phone and browser (')}
+            {device}
+            {tr('). Nothing else.')}
           </p>
           <button
             type="button"
@@ -92,8 +97,8 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
             onClick={() => setCanReply(!canReply)}
           >
             <span>
-              You can write back to me
-              <small>{email ? `at ${email}` : 'by email'}</small>
+              {tr('You can write back to me')}
+              <small>{email ? tr('at {0}', email) : tr('by email')}</small>
             </span>
             <span className={`toggle-pill${canReply ? ' toggle-pill--on' : ''}`} aria-hidden="true" />
           </button>
@@ -104,7 +109,7 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
             disabled={busy}
             onClick={() => void send()}
           >
-            {busy ? 'Sending…' : 'Send'}
+            {busy ? tr('Sending…') : tr('Send')}
           </button>
         </SketchBox>
       </div>

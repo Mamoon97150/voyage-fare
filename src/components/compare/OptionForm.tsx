@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { amountForInput, NO_AMOUNT, parseAmount } from '../../lib/money'
 import { detailsOf, type OptionDetails, type Way } from '../../lib/options'
@@ -16,7 +17,7 @@ import { rememberedSpots, searchSpots, type CityValue } from '../../lib/places'
 import { LinkReader, PhotoPicker } from './OptionExtras'
 import { usePhoto } from '../../lib/usePhoto'
 
-const STAY_TYPES = ['Hotel', 'Apartment', 'House', 'Guesthouse', 'Hostel', 'Room']
+const STAY_TYPES = [tr('Hotel'), tr('Apartment'), tr('House'), tr('Guesthouse'), tr('Hostel'), tr('Room')]
 
 /**
  * Add or change one candidate (mockup 10's form for journeys, mockup 2's details for stays).
@@ -100,8 +101,8 @@ export function OptionForm({
     initialRooms.length
       ? initialRooms.map((r) => ({ name: r.name, price: amountForInput(r.amount), occupants: r.occupants }))
       : [
-          { name: 'Room 1', price: '', occupants: [] },
-          { name: 'Room 2', price: '', occupants: [] },
+          { name: tr('Room 1'), price: '', occupants: [] },
+          { name: tr('Room 2'), price: '', occupants: [] },
         ],
   )
   const rate = useRate(currency, initial?.currency ?? currency, initial ? Number(initial.rate) : 1)
@@ -135,30 +136,30 @@ export function OptionForm({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!name.trim()) found.name = journey ? 'Who runs it? An airline, a bus company…' : 'Give it a name.'
+    if (!name.trim()) found.name = journey ? tr('Who runs it? An airline, a bus company…') : tr('Give it a name.')
     let amount: number | null = null
     let prices: [number, number] | undefined
     if (journey && roundTrip && two) {
       const a = priceOut.trim() ? parseAmount(priceOut) : null
       const b = priceBack.trim() ? parseAmount(priceBack) : null
-      if (priceOut.trim() && a === null) found.priceOut = 'Enter an amount, like 890.'
-      if (priceBack.trim() && b === null) found.priceBack = 'Enter an amount, like 800.'
+      if (priceOut.trim() && a === null) found.priceOut = tr('Enter an amount, like 890.')
+      if (priceBack.trim() && b === null) found.priceBack = tr('Enter an amount, like 800.')
       if (a !== null && b !== null) {
         prices = [a, b]
         amount = a + b
-      } else if (a !== null || b !== null) found.priceBack = 'Both tickets need a price, or neither for now.'
+      } else if (a !== null || b !== null) found.priceBack = tr('Both tickets need a price, or neither for now.')
     } else if (stay && byRoom) {
       amount = roomsTotal(rooms)
-      if (amount === null) found.rooms = 'Each room needs its price, like 640.'
+      if (amount === null) found.rooms = tr('Each room needs its price, like 640.')
     } else {
       amount = price.trim() ? parseAmount(price) : null
-      if (price.trim() && amount === null) found.price = 'Enter an amount, like 1 200 or 1 200,50.'
+      if (price.trim() && amount === null) found.price = tr('Enter an amount, like 1 200 or 1 200,50.')
     }
     const foreign = rate.currency !== currency
     if (foreign && amount !== null && rate.rate === null)
       found.rate = rate.unreadable
-        ? 'That rate doesn’t look right: type it like 1,1531.'
-        : `What’s the rate? 1 ${rate.currency} is how many ${currency}?`
+        ? tr('That rate doesn’t look right: type it like 1,1531.')
+        : tr('What’s the rate? 1 {0} is how many {1}?', rate.currency, currency)
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -257,7 +258,7 @@ export function OptionForm({
           aria-invalid={errors[key] ? true : undefined}
           aria-describedby={errors[key] ? `${id}-${key}-error` : undefined}
         />
-        <CurrencyPicker id={`${id}-${key}-currency`} rate={rate} label={`${label}: currency`} />
+        <CurrencyPicker id={`${id}-${key}-currency`} rate={rate} label={tr('{0}: currency', label)} />
       </div>
       {errors[key] && (
         <p id={`${id}-${key}-error`} className="field__error">
@@ -270,7 +271,7 @@ export function OptionForm({
   const yesNo = (key: string, label: string, value: boolean | undefined, set: (v: boolean | undefined) => void) => (
     <div className="yesno" role="radiogroup" aria-label={label}>
       <span className="yesno__label">{label}</span>
-      {(['Yes', 'No'] as const).map((answer) => {
+      {([tr('Yes'), tr('No')] as const).map((answer) => {
         const v = answer === 'Yes'
         return (
           <button
@@ -295,23 +296,29 @@ export function OptionForm({
         <div className="row2">
           {text(
             `${key}-from`,
-            'From airport',
+            tr('From airport'),
             way.fromAirport ?? '',
             (v) => set({ ...way, fromAirport: v.toUpperCase() }),
             { placeholder: 'SXM', maxLength: 4 },
           )}
-          {text(`${key}-to`, 'To airport', way.toAirport ?? '', (v) => set({ ...way, toAirport: v.toUpperCase() }), {
-            placeholder: 'CTG',
-            maxLength: 4,
-          })}
+          {text(
+            `${key}-to`,
+            tr('To airport'),
+            way.toAirport ?? '',
+            (v) => set({ ...way, toAirport: v.toUpperCase() }),
+            {
+              placeholder: 'CTG',
+              maxLength: 4,
+            },
+          )}
         </div>
       )}
       <div className="row3">
-        {text(`${key}-leaves`, 'Leaves', way.leaves ?? '', (v) => set({ ...way, leaves: v }), { type: 'time' })}
-        {text(`${key}-arrives`, 'Arrives', way.arrives ?? '', (v) => set({ ...way, arrives: v }), { type: 'time' })}
+        {text(`${key}-leaves`, tr('Leaves'), way.leaves ?? '', (v) => set({ ...way, leaves: v }), { type: 'time' })}
+        {text(`${key}-arrives`, tr('Arrives'), way.arrives ?? '', (v) => set({ ...way, arrives: v }), { type: 'time' })}
         <div className="field">
           <label htmlFor={`${id}-${key}-stops`} className="field__label">
-            Stops
+            {tr('Stops')}
           </label>
           <select
             id={`${id}-${key}-stops`}
@@ -320,7 +327,7 @@ export function OptionForm({
             onChange={(e) => set({ ...way, stops: e.target.value === '' ? undefined : Number(e.target.value) })}
           >
             <option value="">—</option>
-            <option value="0">Direct</option>
+            <option value="0">{tr('Direct')}</option>
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3+</option>
@@ -328,7 +335,7 @@ export function OptionForm({
         </div>
       </div>
       {(way.stops ?? 0) > 0 &&
-        text(`${key}-via`, 'Via', way.via ?? '', (v) => set({ ...way, via: v }), { placeholder: 'Panama' })}
+        text(`${key}-via`, tr('Via'), way.via ?? '', (v) => set({ ...way, via: v }), { placeholder: tr('Panama') })}
     </fieldset>
   )
 
@@ -345,7 +352,7 @@ export function OptionForm({
             if (f.image) setPhotoUrl(f.image)
             if (f.latitude !== null && f.longitude !== null)
               setPlace({
-                name: f.place ?? f.name ?? 'Pinned',
+                name: f.place ?? f.name ?? tr('Pinned'),
                 country: null,
                 latitude: f.latitude,
                 longitude: f.longitude,
@@ -357,13 +364,13 @@ export function OptionForm({
       {oneField ? (
         <CityField
           id={`${id}-name`}
-          label={stay ? 'Name of the place' : 'Name'}
+          label={stay ? tr('Name of the place') : tr('Name')}
           value={{ ...place, name }}
           onChange={(v) => {
             setName(v.name)
             setPlace((p) => ({ ...v, name: p.name }))
           }}
-          placeholder={stay ? 'Casa Lola' : 'Rosario islands'}
+          placeholder={stay ? tr('Casa Lola') : tr('Rosario islands')}
           error={errors.name}
           autoFocus
           naming
@@ -371,20 +378,22 @@ export function OptionForm({
           known={(q) => rememberedSpots(q, near)}
           google={{ near }}
           readLinks
-          looking="looking for it nearby…"
-          hint={place.latitude === null ? 'To pin it: pick it from the list, or paste a Google Maps link.' : undefined}
+          looking={tr('looking for it nearby…')}
+          hint={
+            place.latitude === null ? tr('To pin it: pick it from the list, or paste a Google Maps link.') : undefined
+          }
         />
       ) : (
-        text('name', journey ? 'Airline or company' : 'Name', name, setName, {
+        text('name', journey ? tr('Airline or company') : tr('Name'), name, setName, {
           autoFocus: true,
-          placeholder: journey ? 'Copa' : 'Rosario islands',
+          placeholder: journey ? tr('Copa') : tr('Rosario islands'),
         })
       )}
 
       {journey && (
         <div className="field">
           <label htmlFor={`${id}-mode`} className="field__label">
-            By
+            {tr('By')}
           </label>
           <select
             id={`${id}-mode`}
@@ -402,32 +411,32 @@ export function OptionForm({
       )}
 
       {journey && roundTrip && (
-        <div className="switch" role="radiogroup" aria-label="Tickets">
+        <div className="switch" role="radiogroup" aria-label={tr('Tickets')}>
           <button type="button" role="radio" aria-checked={!two} onClick={() => setTwo(false)}>
-            One round trip
+            {tr('One round trip')}
           </button>
           <button type="button" role="radio" aria-checked={two} onClick={() => setTwo(true)}>
-            Two one-ways
+            {tr('Two one-ways')}
           </button>
         </div>
       )}
 
       {journey && roundTrip && two ? (
         <div className="row2">
-          {money('priceOut', 'Price out', priceOut, setPriceOut)}
-          {money('priceBack', 'Price back', priceBack, setPriceBack)}
+          {money('priceOut', tr('Price out'), priceOut, setPriceOut)}
+          {money('priceBack', tr('Price back'), priceBack, setPriceBack)}
         </div>
       ) : stay && byRoom ? null : (
-        money('price', journey ? 'Price for everyone' : 'Price', price, setPrice)
+        money('price', journey ? tr('Price for everyone') : tr('Price'), price, setPrice)
       )}
       {stay && travellers.length > 1 && (
         <>
-          <div className="switch" role="radiogroup" aria-label="How the stay is split">
+          <div className="switch" role="radiogroup" aria-label={tr('How the stay is split')}>
             <button type="button" role="radio" aria-checked={!byRoom} onClick={() => setByRoom(false)}>
-              One price
+              {tr('One price')}
             </button>
             <button type="button" role="radio" aria-checked={byRoom} onClick={() => setByRoom(true)}>
-              By room
+              {tr('By room')}
             </button>
           </div>
           {byRoom ? (
@@ -440,7 +449,7 @@ export function OptionForm({
               error={errors.rooms}
             />
           ) : (
-            <p className="field__hint">Split equally. A hotel with a room each? Choose “By room”.</p>
+            <p className="field__hint">{tr('Split equally. A hotel with a room each? Choose “By room”.')}</p>
           )}
         </>
       )}
@@ -448,30 +457,30 @@ export function OptionForm({
 
       {journey && (
         <>
-          {wayFields(roundTrip ? 'Out' : 'The journey', out, setOut, 'out')}
-          {roundTrip && wayFields('Back', back, setBack, 'back')}
-          {plane && yesNo('bag', 'Checked bag included', bag, setBag)}
-          {yesNo('refundable', 'Refundable', refundable, setRefundable)}
+          {wayFields(roundTrip ? tr('Out') : tr('The journey'), out, setOut, 'out')}
+          {roundTrip && wayFields(tr('Back'), back, setBack, 'back')}
+          {plane && yesNo('bag', tr('Checked bag included'), bag, setBag)}
+          {yesNo('refundable', tr('Refundable'), refundable, setRefundable)}
         </>
       )}
 
       {stay && (
         <>
-          {text('type', 'Type', type, setType, { list: `${id}-types`, placeholder: 'Apartment' })}
+          {text('type', tr('Type'), type, setType, { list: `${id}-types`, placeholder: tr('Apartment') })}
           <datalist id={`${id}-types`}>
             {STAY_TYPES.map((t) => (
               <option key={t} value={t} />
             ))}
           </datalist>
-          <div className="looks" role="radiogroup" aria-label="Looks, 1 to 5">
-            <span className="yesno__label">Looks</span>
+          <div className="looks" role="radiogroup" aria-label={tr('Looks, 1 to 5')}>
+            <span className="yesno__label">{tr('Looks')}</span>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 type="button"
                 role="radio"
                 aria-checked={looks === n}
-                aria-label={`${n} out of 5`}
+                aria-label={tr('{0} out of 5', n)}
                 className={n <= looks ? 'looks__star looks__star--on' : 'looks__star'}
                 onClick={() => setLooks(looks === n ? 0 : n)}
               >
@@ -479,27 +488,29 @@ export function OptionForm({
               </button>
             ))}
           </div>
-          {text('location', 'The area, in your words', location, setLocation, {
-            placeholder: 'Great area, lots of stairs',
+          {text('location', tr('The area, in your words'), location, setLocation, {
+            placeholder: tr('Great area, lots of stairs'),
           })}
-          {yesNo('breakfast', 'Breakfast', breakfast, setBreakfast)}
-          {yesNo('cancel', 'Free cancellation', freeCancellation, setFreeCancellation)}
+          {yesNo('breakfast', tr('Breakfast'), breakfast, setBreakfast)}
+          {yesNo('cancel', tr('Free cancellation'), freeCancellation, setFreeCancellation)}
         </>
       )}
 
       {!journey && !oneField && (
         <CityField
           id={`${id}-where`}
-          label="Where (optional)"
+          label={tr('Where (optional)')}
           value={place}
           onChange={setPlace}
-          placeholder="search it, or paste a Google Maps link"
+          placeholder={tr('search it, or paste a Google Maps link')}
           search={(q, signal) => searchSpots(q, near, signal)}
           known={(q) => rememberedSpots(q, near)}
           google={{ near }}
           readLinks
-          looking="looking for it nearby…"
-          hint={place.name && place.latitude === null ? 'Not on the map: pick it from the list to pin it.' : undefined}
+          looking={tr('looking for it nearby…')}
+          hint={
+            place.name && place.latitude === null ? tr('Not on the map: pick it from the list to pin it.') : undefined
+          }
         />
       )}
       {!journey && tripId && (
@@ -514,10 +525,10 @@ export function OptionForm({
         />
       )}
 
-      {text('note', 'Note', note, setNote, {
-        placeholder: journey ? 'Short stop, good times' : 'Why it’s on the list',
+      {text('note', tr('Note'), note, setNote, {
+        placeholder: journey ? tr('Short stop, good times') : tr('Why it’s on the list'),
       })}
-      {journey && text('link', 'Link', link, setLink, { type: 'url', placeholder: 'https://…', inputMode: 'url' })}
+      {journey && text('link', tr('Link'), link, setLink, { type: 'url', placeholder: 'https://…', inputMode: 'url' })}
 
       <FormActions
         busy={busy}
@@ -527,10 +538,12 @@ export function OptionForm({
         deleteName={initial?.name}
         deleteNote={
           onDeleteLine
-            ? 'It’s the only option. Delete the whole line, with its payments, or only the option: the line stays, to decide. This can’t be undone.'
+            ? tr(
+                'It’s the only option. Delete the whole line, with its payments, or only the option: the line stays, to decide. This can’t be undone.',
+              )
             : undefined
         }
-        deleteMore={onDeleteLine ? { label: 'Delete the whole line', onDelete: onDeleteLine } : undefined}
+        deleteMore={onDeleteLine ? { label: tr('Delete the whole line'), onDelete: onDeleteLine } : undefined}
       />
     </form>
   )

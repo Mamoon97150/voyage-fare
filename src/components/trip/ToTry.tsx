@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { amountForInput, formatWhole, parseAmount } from '../../lib/money'
 import {
@@ -37,7 +38,13 @@ export function SourceBadge({ link, asLink = true }: { link: string | null; asLi
     </>
   )
   return asLink ? (
-    <a className="source" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Open on ${source.label}`}>
+    <a
+      className="source"
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={tr('Open on {0}', source.label)}
+    >
       {inner}
     </a>
   ) : (
@@ -82,7 +89,7 @@ export function ToTryRow({ detail, item, onChanged }: { detail: TripDetail; item
           type="button"
           className="to-try__name"
           onClick={() => setMode('edit')}
-          aria-label={`Change ${item.name}`}
+          aria-label={tr('Change {0}', item.name)}
         >
           <i className={`cat-dot cat-dot--${item.kind}`} aria-hidden="true" />
           {item.name}
@@ -91,16 +98,20 @@ export function ToTryRow({ detail, item, onChanged }: { detail: TripDetail; item
         {item.note && <span className="hand to-try__note">{item.note}</span>}
       </span>
       <span className="to-try__side">
-        {each !== null && <span className="to-try__price num">≈ {formatWhole(each, detail.trip.currency)} each</span>}
+        {each !== null && (
+          <span className="to-try__price num">
+            ≈ {formatWhole(each, detail.trip.currency)} {tr('each')}
+          </span>
+        )}
         {!readOnly && (
           <button
             type="button"
             className={`day-button${mode === 'day' ? ' day-button--open' : ''}`}
             aria-expanded={mode === 'day'}
-            aria-label={`Put ${item.name} on a day`}
+            aria-label={tr('Put {0} on a day', item.name)}
             onClick={() => setMode(mode === 'day' ? 'view' : 'day')}
           >
-            Day {mode === 'day' ? '▴' : '▾'}
+            {tr('Day')} {mode === 'day' ? '▴' : '▾'}
           </button>
         )}
       </span>
@@ -127,12 +138,12 @@ export function ToTryList({ detail, items, onChanged }: { detail: TripDetail; it
   return (
     <>
       {both && (
-        <div className="to-try-filter" role="radiogroup" aria-label="Show">
+        <div className="to-try-filter" role="radiogroup" aria-label={tr('Show')}>
           {(
             [
-              ['all', 'All'],
-              ['restaurant', 'Eat'],
-              ['activity', 'Do'],
+              ['all', tr('All')],
+              ['restaurant', tr('Eat')],
+              ['activity', tr('Do')],
             ] as const
           ).map(([k, word]) => (
             <button
@@ -179,8 +190,10 @@ function DayPicker({
   if (!place) return null
 
   return (
-    <div className="day-picker" role="group" aria-label={`Which day in ${place.name}?`}>
-      <p className="day-picker__q">Which day in {place.name}?</p>
+    <div className="day-picker" role="group" aria-label={tr('Which day in {0}?', place.name)}>
+      <p className="day-picker__q">
+        {tr('Which day in')} {place.name}?
+      </p>
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="day-picker__days">
         {days.map((d, i) => {
@@ -191,7 +204,7 @@ function DayPicker({
               type="button"
               className={`day-chip${planned ? ' day-chip--busy' : ''}`}
               aria-pressed={day === d}
-              aria-label={`Day ${d}${planned ? `, ${planned} already` : ''}`}
+              aria-label={`Day ${d}${planned ? tr(', {0} already', planned) : ''}`}
               onClick={() => setDay(d)}
             >
               <b>{d}</b>
@@ -202,7 +215,7 @@ function DayPicker({
         })}
       </div>
       {item.kind === 'restaurant' && (
-        <div className="day-picker__meals" role="radiogroup" aria-label="Meal">
+        <div className="day-picker__meals" role="radiogroup" aria-label={tr('Meal')}>
           {MEALS.map(([key, label]) => (
             <button
               key={key}
@@ -218,11 +231,11 @@ function DayPicker({
         </div>
       )}
       {item.kind === 'restaurant' && (
-        <p className="hand day-picker__hint">a day already has a dinner? you’ll see it before you choose</p>
+        <p className="hand day-picker__hint">{tr('a day already has a dinner? you’ll see it before you choose')}</p>
       )}
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" onClick={onCancel}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button
           type="button"
@@ -235,7 +248,7 @@ function DayPicker({
             }, setError)
           }
         >
-          {day === null ? 'Pick a day' : `Put on day ${day}`}
+          {day === null ? tr('Pick a day') : tr('Put on day {0}', day)}
         </button>
       </div>
     </div>
@@ -285,9 +298,9 @@ export function ToTryForm({
       const text = await navigator.clipboard.readText()
       const found = text.match(/https?:\/\/[^\s<>"]+/)?.[0]
       if (found) pasted(found)
-      else setErrors((e) => ({ ...e, link: 'No link copied yet: in the post, tap ⋯ then Copy link.' }))
+      else setErrors((e) => ({ ...e, link: tr('No link copied yet: in the post, tap ⋯ then Copy link.') }))
     } catch {
-      setErrors((e) => ({ ...e, link: 'The phone didn’t allow pasting: press and hold in the box, then Paste.' }))
+      setErrors((e) => ({ ...e, link: tr('The phone didn’t allow pasting: press and hold in the box, then Paste.') }))
     }
   }
 
@@ -295,10 +308,10 @@ export function ToTryForm({
     event.preventDefault()
     setFormError(undefined)
     const found: Record<string, string> = {}
-    if (!name.trim()) found.name = 'Give it a name, like “El Cielo”.'
-    if (link.trim() && !source) found.link = 'Paste the whole address, starting with https://'
+    if (!name.trim()) found.name = tr('Give it a name, like “El Cielo”.')
+    if (link.trim() && !source) found.link = tr('Paste the whole address, starting with https://')
     const each = showPrice && price.trim() ? parseAmount(price) : null
-    if (showPrice && price.trim() && each === null) found.price = 'Enter a price, like 30.'
+    if (showPrice && price.trim() && each === null) found.price = tr('Enter a price, like 30.')
     setErrors(found)
     if (Object.keys(found).length) return
     const entry = {
@@ -318,31 +331,31 @@ export function ToTryForm({
   return (
     <SketchBox tape={item ? undefined : 'mustard'} className="to-try-form" seed={62}>
       <form onSubmit={submit} noValidate className="add-item">
-        <FormTitle title="To try" note={place?.name} />
+        <FormTitle title={tr('To try')} note={place?.name} />
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
         <div className={`field${errors.link ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-link`} className="field__label">
-            Link
+            {tr('Link')}
           </label>
           <div className="link-row">
             <input
               id={`${id}-link`}
               className="field__input"
               inputMode="url"
-              placeholder="Paste the post: Instagram, TikTok, Google Maps…"
+              placeholder={tr('Paste the post: Instagram, TikTok, Google Maps…')}
               value={link}
               onChange={(e) => pasted(e.target.value)}
               aria-invalid={errors.link ? true : undefined}
             />
             {canPaste() && (
               <button type="button" className="paste-button" onClick={() => void pasteLink()}>
-                <span aria-hidden="true">📋</span> Paste
+                <span aria-hidden="true">📋</span> {tr('Paste')}
               </button>
             )}
           </div>
           {errors.link && <p className="field__error">{errors.link}</p>}
           {!link && isIos(navigator.userAgent, navigator.maxTouchPoints) && (
-            <p className="hand paste-hint">in Instagram: ⋯ → Copy link, then Paste here</p>
+            <p className="hand paste-hint">{tr('in Instagram: ⋯ → Copy link, then Paste here')}</p>
           )}
         </div>
         {source && (
@@ -352,28 +365,28 @@ export function ToTryForm({
             </i>
             <span>
               <b>{source.label}</b>
-              {source.handle ?? (source.name ? source.name : 'the name is yours to type')}
+              {source.handle ?? (source.name ? source.name : tr('the name is yours to type'))}
             </span>
           </p>
         )}
         {!item && (
-          <div className="switch to-try-kind" role="radiogroup" aria-label="To eat or to do">
+          <div className="switch to-try-kind" role="radiogroup" aria-label={tr('To eat or to do')}>
             <button
               type="button"
               role="radio"
               aria-checked={kind === 'restaurant'}
               onClick={() => setKind('restaurant')}
             >
-              To eat
+              {tr('To eat')}
             </button>
             <button type="button" role="radio" aria-checked={kind === 'activity'} onClick={() => setKind('activity')}>
-              To do
+              {tr('To do')}
             </button>
           </div>
         )}
         <div className={`field${errors.name ? ' field--error' : ''}`}>
           <label htmlFor={`${id}-name`} className="field__label">
-            Name
+            {tr('Name')}
           </label>
           <input
             id={`${id}-name`}
@@ -387,7 +400,7 @@ export function ToTryForm({
         {detail.places.length > 1 && (
           <div className="field" role="radiogroup" aria-labelledby={`${id}-where`}>
             <span id={`${id}-where`} className="field__label">
-              Where
+              {tr('Where')}
             </span>
             <div className="chips">
               {[...detail.places]
@@ -409,14 +422,14 @@ export function ToTryForm({
         )}
         <div className="field">
           <label htmlFor={`${id}-note`} className="field__label">
-            A note <span className="field__optional">(optional)</span>
+            {tr('A note')} <span className="field__optional">{tr('(optional)')}</span>
           </label>
           <input id={`${id}-note`} className="field__input" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
         {showPrice ? (
           <div className={`field${errors.price ? ' field--error' : ''}`}>
             <label htmlFor={`${id}-price`} className="field__label">
-              A price, each
+              {tr('A price, each')}
             </label>
             <div className="field__box">
               <input
@@ -430,16 +443,16 @@ export function ToTryForm({
               <span className="field__unit">{detail.trip.currency}</span>
             </div>
             {errors.price && <p className="field__error">{errors.price}</p>}
-            <p className="field__hint">It counts in the budget once it’s on a day.</p>
+            <p className="field__hint">{tr('It counts in the budget once it’s on a day.')}</p>
           </div>
         ) : (
           <button type="button" className="link-button" onClick={() => setShowPrice(true)}>
-            + A price, if you know it
+            {tr('+ A price, if you know it')}
           </button>
         )}
         <FormActions
           busy={busy}
-          submitLabel={item ? 'Save' : 'Add to To try'}
+          submitLabel={item ? tr('Save') : tr('Add to To try')}
           onCancel={onCancel}
           onDelete={
             item
@@ -461,7 +474,7 @@ export function VerdictChips({ item, onChanged }: { item: Item; onChanged: () =>
   const { busy, run } = useSaving()
   const [error, setError] = useState<string>()
   return (
-    <div className="verdicts" role="group" aria-label={`How was ${item.name}?`}>
+    <div className="verdicts" role="group" aria-label={tr('How was {0}?', item.name)}>
       {VERDICTS.map(([key, label]) => (
         <button
           key={key}
@@ -508,9 +521,9 @@ export function BackToTry({ item, onChanged }: { item: Item; onChanged: () => vo
           }, setError)
         }
       >
-        Back to To try
+        {tr('Back to To try')}
       </button>
-      <span className="hand">takes it off the day</span>
+      <span className="hand">{tr('takes it off the day')}</span>
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </div>
   )
@@ -526,7 +539,7 @@ export function PlacesWeLoved({ detail }: { detail: TripDetail }) {
       <SketchBox weight="light" className="loved-card" seed={65}>
         <header className="loved-card__head">
           <h2 id="loved-title">
-            Places we loved <small>{loved.length}</small>
+            {tr('Places we loved')} <small>{loved.length}</small>
           </h2>
         </header>
         <ul className="loved-card__list">

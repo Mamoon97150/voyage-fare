@@ -1,5 +1,6 @@
 // Google Maps as the second search (16–17 Nov 2026), through our server function "place-search":
 // the key never reaches the app. One session per search: typing is free, the pick counts.
+import { tr } from './i18n'
 import type { PlaceSuggestion } from './places'
 import { supabase } from './supabase'
 
@@ -19,7 +20,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     const context = (error as { context?: Response }).context
     const said = context ? await context.json().catch(() => null) : null
-    throw new Error(said?.error ?? 'Google Maps search didn’t answer.')
+    throw new Error(said?.error ?? tr('Google Maps search didn’t answer.'))
   }
   return data as T
 }

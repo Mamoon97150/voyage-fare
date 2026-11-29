@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { FormMessage } from '../components/AuthForm'
 import { Card, MoneyScreen, type MoneyPage } from '../components/MoneyScreen'
@@ -30,8 +31,8 @@ function Solo() {
   return (
     <SketchBox tape="mustard" className="empty" seed={61}>
       <Sketch name="settled" width={220} />
-      <h2 className="empty__title">Nothing to settle</h2>
-      <p className="hand empty__note">it’s just you on this trip</p>
+      <h2 className="empty__title">{tr('Nothing to settle')}</h2>
+      <p className="hand empty__note">{tr('it’s just you on this trip')}</p>
     </SketchBox>
   )
 }
@@ -65,7 +66,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
       </SketchBox>
 
       <Card
-        title="To settle up"
+        title={tr('To settle up')}
         small={
           money.settlement.length
             ? `${money.settlement.length} ${money.settlement.length === 1 ? 'payment' : 'payments'}`
@@ -74,7 +75,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
         seed={81}
       >
         {money.settlement.length === 0 ? (
-          <p className="card__note">nothing to settle: everyone is square</p>
+          <p className="card__note">{tr('nothing to settle: everyone is square')}</p>
         ) : (
           <ul className="lines">
             {money.settlement.map((s) => (
@@ -91,7 +92,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
         )}
       </Card>
 
-      <Card title="Balances" seed={82}>
+      <Card title={tr('Balances')} seed={82}>
         <ul className="lines">
           {balanceLines(detail, money).map((b) => (
             <li key={b.id} className="line line--who">
@@ -121,7 +122,7 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
 
       {between.length > 0 && (
         <Card
-          title={groupSize === 2 ? 'Between you two' : 'Inside your group'}
+          title={groupSize === 2 ? tr('Between you two') : tr('Inside your group')}
           small="only your group sees this"
           seed={86}
         >
@@ -133,9 +134,9 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
         </Card>
       )}
 
-      <Card title="Paid so far" total={paid.length ? formatWhole(paidTotal, currency) : undefined} seed={83}>
+      <Card title={tr('Paid so far')} total={paid.length ? formatWhole(paidTotal, currency) : undefined} seed={83}>
         {paid.length === 0 ? (
-          <p className="card__note">nothing paid yet: mark a line paid where it stands</p>
+          <p className="card__note">{tr('nothing paid yet: mark a line paid where it stands')}</p>
         ) : (
           <ul className="lines">
             {paid.map((l) => (
@@ -151,9 +152,9 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
         )}
       </Card>
 
-      <Card title="Paid back" seed={84}>
+      <Card title={tr('Paid back')} seed={84}>
         {repaid.length === 0 ? (
-          <p className="card__note">nothing yet</p>
+          <p className="card__note">{tr('nothing yet')}</p>
         ) : (
           <ul className="lines">
             {repaid.map((r) => (
@@ -169,9 +170,9 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
                       type="button"
                       className="link-button line__undo"
                       onClick={() => void deleteRepayment(r.id).then(reload)}
-                      aria-label={`Remove: ${r.words}, ${formatMoney(r.amount, currency)}`}
+                      aria-label={tr('Remove: {0}, {1}', r.words, formatMoney(r.amount, currency))}
                     >
-                      Remove
+                      {tr('Remove')}
                     </button>
                   )}
                 </span>
@@ -182,9 +183,9 @@ function Pages({ detail, money, viewer, reload }: MoneyPage) {
         <RepaymentForm page={{ detail, money, viewer, reload }} />
       </Card>
 
-      <Card title="Booked, not paid yet" small="not in the balances" dashed seed={85}>
+      <Card title={tr('Booked, not paid yet')} small="not in the balances" dashed seed={85}>
         {booked.length === 0 ? (
-          <p className="card__note">nothing: everything booked is paid</p>
+          <p className="card__note">{tr('nothing: everything booked is paid')}</p>
         ) : (
           <ul className="lines">
             {booked.map((l) => (
@@ -242,12 +243,14 @@ function SettleRow({
         <span className="line__name">{words}</span>
         {page.detail.trip.is_demo ? null : asking ? (
           <span className="line__ask">
-            <span className="line__meta">Record {formatMoney(amount, currency)} paid back today?</span>
+            <span className="line__meta">
+              {tr('Record')} {formatMoney(amount, currency)} {tr('paid back today?')}
+            </span>
             <button type="button" className="small-button small-button--yes" onClick={() => void record()}>
-              Yes, record it
+              {tr('Yes, record it')}
             </button>
             <button type="button" className="small-button" onClick={() => setAsking(false)}>
-              Not yet
+              {tr('Not yet')}
             </button>
           </span>
         ) : (
@@ -255,9 +258,9 @@ function SettleRow({
             type="button"
             className="small-button"
             onClick={() => setAsking(true)}
-            aria-label={`Paid back: ${words}`}
+            aria-label={tr('Paid back: {0}', words)}
           >
-            Paid back
+            {tr('Paid back')}
           </button>
         )}
         {error && <FormMessage tone="error">{error}</FormMessage>}
@@ -295,9 +298,9 @@ function BetweenRow({ page, line }: { page: Ctx; line: ReturnType<typeof between
                 reload()
               }, setError)
             }
-            aria-label={`Paid back: ${line.words}`}
+            aria-label={tr('Paid back: {0}', line.words)}
           >
-            Paid back
+            {tr('Paid back')}
           </button>
         )}
         {error && <FormMessage tone="error">{error}</FormMessage>}
@@ -324,8 +327,8 @@ function RepaymentForm({ page }: { page: Ctx }) {
   async function submit(e: FormEvent) {
     e.preventDefault()
     const value = parseAmount(amount)
-    if (from === to) return setError('Someone pays someone else back.')
-    if (value === null || value <= 0) return setError('How much? Like 67 or 1 060,50.')
+    if (from === to) return setError(tr('Someone pays someone else back.'))
+    if (value === null || value <= 0) return setError(tr('How much? Like 67 or 1 060,50.'))
     setError(undefined)
     await run(async () => {
       await addRepayment({ tripId: detail.trip.id, from, to, amount: value, paidOn, note: note.trim() || null })
@@ -343,7 +346,7 @@ function RepaymentForm({ page }: { page: Ctx }) {
         <span className="add-row__plus" aria-hidden="true">
           +
         </span>
-        Record a repayment
+        {tr('Record a repayment')}
       </button>
     )
   }
@@ -355,22 +358,22 @@ function RepaymentForm({ page }: { page: Ctx }) {
       <select id={id} className="field__input" value={value} onChange={(e) => set(e.target.value)}>
         {detail.travellers.map((t) => (
           <option key={t.id} value={t.id}>
-            {t.id === viewer ? `${t.name} (you)` : t.name}
+            {t.id === viewer ? tr('{0} (you)', t.name) : t.name}
           </option>
         ))}
       </select>
     </div>
   )
   return (
-    <form className="repay-form" onSubmit={submit} aria-label="Record a repayment">
+    <form className="repay-form" onSubmit={submit} aria-label={tr('Record a repayment')}>
       <div className="row2">
-        {pick('repay-from', from, setFrom, 'Who paid back')}
-        {pick('repay-to', to, setTo, 'To whom')}
+        {pick('repay-from', from, setFrom, tr('Who paid back'))}
+        {pick('repay-to', to, setTo, tr('To whom'))}
       </div>
       <div className="row2">
         <div className="field">
           <label htmlFor="repay-amount" className="field__label">
-            How much
+            {tr('How much')}
           </label>
           <div className="field__box">
             <input
@@ -385,7 +388,7 @@ function RepaymentForm({ page }: { page: Ctx }) {
         </div>
         <div className="field">
           <label htmlFor="repay-on" className="field__label">
-            On
+            {tr('On')}
           </label>
           <input
             id="repay-on"
@@ -398,23 +401,23 @@ function RepaymentForm({ page }: { page: Ctx }) {
       </div>
       <div className="field">
         <label htmlFor="repay-note" className="field__label">
-          Note
+          {tr('Note')}
         </label>
         <input
           id="repay-note"
           className="field__input"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Bank transfer, cash…"
+          placeholder={tr('Bank transfer, cash…')}
         />
       </div>
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="add-item__actions">
         <button type="button" className="button button--quiet" onClick={() => setOpen(false)}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button type="submit" className="button button--primary" disabled={busy}>
-          {busy ? 'Saving…' : 'Record it'}
+          {busy ? tr('Saving…') : tr('Record it')}
         </button>
       </div>
     </form>

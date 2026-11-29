@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AuthSheet, FormMessage, JustLooking, SubmitButton, TextField } from '../components/AuthForm'
@@ -73,24 +74,28 @@ export function SignUp() {
   if (sentTo) return <CheckInbox email={sentTo} next={next} />
 
   return (
-    <AuthSheet title="Create your account" intro="Plan the trip, and know what it really costs." drawing="welcome">
+    <AuthSheet
+      title={tr('Create your account')}
+      intro="Plan the trip, and know what it really costs."
+      drawing="welcome"
+    >
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
         <SketchBox tape="mustard" className="form__sheet">
           <TextField
             field="firstName"
-            label="Your first name"
+            label={tr('Your first name')}
             type="text"
             value={firstName}
             onChange={setFirstName}
             errors={errors}
             autoComplete="given-name"
-            hint="Your travel partners will see it."
+            hint={tr('Your travel partners will see it.')}
             autoFocus
           />
           <TextField
             field="email"
-            label="Email"
+            label={tr('Email')}
             type="email"
             value={email}
             onChange={setEmail}
@@ -99,24 +104,25 @@ export function SignUp() {
           />
           <TextField
             field="password"
-            label="Password"
+            label={tr('Password')}
             type="password"
             value={password}
             onChange={setPassword}
             errors={errors}
             autoComplete="new-password"
-            hint={`At least ${MIN_PASSWORD} characters.`}
+            hint={tr('At least {0} characters.', MIN_PASSWORD)}
           />
           <p className="form__privacy">
-            We use your email only to sign you in and send you your links. Your trips are private: only the people you
-            invite see them.
+            {tr(
+              'We use your email only to sign you in and send you your links. Your trips are private: only the people you invite see them.',
+            )}
           </p>
         </SketchBox>
-        <SubmitButton busy={busy} label="Create account" busyLabel="Creating your account…" />
+        <SubmitButton busy={busy} label={tr('Create account')} busyLabel="Creating your account…" />
       </form>
       <p className="auth__switch">
-        Already have an account?{' '}
-        <Link to={`/sign-in${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</Link>
+        {tr('Already have an account?')}{' '}
+        <Link to={`/sign-in${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>{tr('Sign in')}</Link>
       </p>
       <JustLooking />
     </AuthSheet>
@@ -138,29 +144,30 @@ function CheckInbox({ email, next }: { email: string; next: string }) {
 
   return (
     <AuthSheet
-      title="Check your inbox"
+      title={tr('Check your inbox')}
       intro={
         <>
-          We sent a link to <strong>{email}</strong>. Open it to confirm your email, and you’re in.
+          {tr('We sent a link to')} <strong>{email}</strong>
+          {tr('. Open it to confirm your email, and you’re in.')}
         </>
       }
     >
       <SketchBox tape="green" className="form__sheet">
         <p className="field__hint">
-          Nothing after a few minutes? Look in your spam, or{' '}
+          {tr('Nothing after a few minutes? Look in your spam, or')}{' '}
           <button type="button" className="link-button" onClick={resend} disabled={state === 'sending'}>
-            {state === 'sending' ? 'sending…' : 'send the link again'}
+            {state === 'sending' ? tr('sending…') : tr('send the link again')}
           </button>
           .
         </p>
-        {state === 'sent' && <FormMessage tone="info">A new link is on its way.</FormMessage>}
+        {state === 'sent' && <FormMessage tone="info">{tr('A new link is on its way.')}</FormMessage>}
         {state === 'error' && (
-          <FormMessage tone="error">Couldn’t send it. Wait a few minutes, then try again.</FormMessage>
+          <FormMessage tone="error">{tr('Couldn’t send it. Wait a few minutes, then try again.')}</FormMessage>
         )}
       </SketchBox>
       <p className="auth__switch">
         <Link to="/sign-up" reloadDocument>
-          Use another email
+          {tr('Use another email')}
         </Link>
       </p>
     </AuthSheet>

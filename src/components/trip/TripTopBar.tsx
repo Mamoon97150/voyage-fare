@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { Link } from 'react-router'
 import type { Traveller, TripDetail } from '../../lib/trips'
 import { TripShare } from './TripMenu'
@@ -31,7 +32,11 @@ export function TripTopBar({
   const demo = useDemo()
   return (
     <header className="screen__top">
-      <Link to={demo ? '/' : '/trips'} className="screen__back" aria-label={demo ? 'Welcome page' : 'All trips'}>
+      <Link
+        to={demo ? '/' : '/trips'}
+        className="screen__back"
+        aria-label={demo ? tr('Welcome page') : tr('All trips')}
+      >
         ‹
       </Link>
       <div className="screen__heading">
@@ -98,7 +103,7 @@ export function TripTools({
           <Link
             to={`/trips/${tripId}/settings#travellers`}
             className="avatars"
-            aria-label={`Who’s coming: ${travellers.map((t) => t.name).join(', ')}`}
+            aria-label={tr('Who’s coming: {0}', travellers.map((t) => t.name).join(', '))}
           >
             {initials((t) => Boolean(t.user_id && t.user_id === userId))}
           </Link>
@@ -106,7 +111,11 @@ export function TripTools({
       )}
       {detail && <TripShare detail={detail} />}
       {detail && !demo && tripId && (
-        <Link to={`/trips/${tripId}/settings`} className="round-button trip-tools__settings" aria-label="Trip settings">
+        <Link
+          to={`/trips/${tripId}/settings`}
+          className="round-button trip-tools__settings"
+          aria-label={tr('Trip settings')}
+        >
           ⚙
         </Link>
       )}

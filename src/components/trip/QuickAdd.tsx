@@ -1,6 +1,7 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { mealsLeft, nearOf } from '../../lib/itemDetails'
-import { momentsOn } from '../../lib/moments'
+import { momentName, momentsOn } from '../../lib/moments'
 import { emptyCity, rememberedSpots, searchSpots, type CityValue } from '../../lib/places'
 import { MEALS } from '../../lib/toTry'
 import { addItem, addMoment, addToMoment, setItemPlace, type Meal, type Place, type TripDetail } from '../../lib/trips'
@@ -20,6 +21,9 @@ type Props = {
   /** "Price, time and more": the full form, with the name already typed. */
   onMore?: (name: string) => void
 }
+
+/** Whole sentences: French says « au déjeuner ». */
+const ADD_TO = { breakfast: tr('Add to breakfast'), lunch: tr('Add to lunch'), dinner: tr('Add to dinner') }
 
 const pinned = (at: CityValue) => at.latitude !== null || Boolean(at.googleId)
 
@@ -87,7 +91,7 @@ function Spot({
       known={(q) => rememberedSpots(q, near)}
       google={{ near }}
       readLinks
-      looking="looking for it nearby…"
+      looking={tr('looking for it nearby…')}
     />
   )
 }
@@ -106,8 +110,8 @@ export function WhatWeDo({ detail, place, day, onAdded, onCancel, onMore }: Prop
   async function submit(e: FormEvent) {
     e.preventDefault()
     const name = at.name.trim()
-    if (!name) return setError({ name: 'Give it a name.' })
-    if (!isPlace && !what) return setError({ form: 'Is it a moment to fill, or one thing to do?' })
+    if (!name) return setError({ name: tr('Give it a name.') })
+    if (!isPlace && !what) return setError({ form: tr('Is it a moment to fill, or one thing to do?') })
     setError({})
     await run(
       async () => {
@@ -134,24 +138,24 @@ export function WhatWeDo({ detail, place, day, onAdded, onCancel, onMore }: Prop
 
   return (
     <form className="add-item" noValidate onSubmit={(e) => void submit(e)}>
-      <FormTitle title="What we do" note={dayLabel(day, detail.trip.start_date)} />
+      <FormTitle title={tr('What we do')} note={dayLabel(day, detail.trip.start_date)} />
       {error.form && <FormMessage tone="error">{error.form}</FormMessage>}
       <Spot
         id={`do-${place.id}-${day}`}
-        label="A place, or your own words"
-        placeholder={`Morning in ${place.name}`}
+        label={tr('A place, or your own words')}
+        placeholder={tr('Morning in {0}', place.name)}
         place={place}
         value={at}
         error={error.name}
         onChange={setAt}
       />
       {!isPlace && at.name.trim().length > 1 && (
-        <div className="what-is-it" role="radiogroup" aria-label="What is it?">
-          <span className="field__label">What is it?</span>
+        <div className="what-is-it" role="radiogroup" aria-label={tr('What is it?')}>
+          <span className="field__label">{tr('What is it?')}</span>
           {(
             [
-              ['moment', 'A moment to fill', 'add ideas in Compare, pick several'],
-              ['thing', 'One thing to do', 'it’s picked straight away'],
+              ['moment', tr('A moment to fill'), tr('add ideas in Compare, pick several')],
+              ['thing', tr('One thing to do'), tr('it’s picked straight away')],
             ] as const
           ).map(([k, title, note]) => (
             <button
@@ -170,18 +174,22 @@ export function WhatWeDo({ detail, place, day, onAdded, onCancel, onMore }: Prop
       )}
       {!moment && moments.length > 0 && (
         <Chips
-          label="In"
+          label={tr('In')}
           value={into}
-          choices={[['', 'By itself'], ...moments.map(({ moment: m }) => [m.id, m.name] as const)]}
+          choices={[['', tr('By itself')], ...moments.map(({ moment: m }) => [m.id, momentName(m)] as const)]}
           onPick={setInto}
         />
       )}
       {!moment && onMore && (
         <button type="button" className="link-button" onClick={() => onMore(at.name)}>
-          Price, time and more
+          {tr('Price, time and more')}
         </button>
       )}
-      <FormActions busy={busy} submitLabel={moment ? 'Add the moment' : `Add to Day ${day}`} onCancel={onCancel} />
+      <FormActions
+        busy={busy}
+        submitLabel={moment ? tr('Add the moment') : tr('Add to Day {0}', day)}
+        onCancel={onCancel}
+      />
     </form>
   )
 }
@@ -198,7 +206,7 @@ export function WhereWeEat({ detail, place, day, onAdded, onCancel, onMore }: Pr
 
   async function save(withPlace: boolean) {
     const name = at.name.trim()
-    if (withPlace && !name) return setError({ name: 'Give it a name.' })
+    if (withPlace && !name) return setError({ name: tr('Give it a name.') })
     setError({})
     await run(
       async () => {
@@ -232,18 +240,18 @@ export function WhereWeEat({ detail, place, day, onAdded, onCancel, onMore }: Pr
         void save(true)
       }}
     >
-      <FormTitle title="Where we eat" note={dayLabel(day, detail.trip.start_date)} />
+      <FormTitle title={tr('Where we eat')} note={dayLabel(day, detail.trip.start_date)} />
       {error.form && <FormMessage tone="error">{error.form}</FormMessage>}
       <Chips
-        label="Which meal"
+        label={tr('Which meal')}
         value={meal}
-        choices={[...MEALS.filter(([k]) => left.includes(k)), ['other', 'Other'] as const]}
+        choices={[...MEALS.filter(([k]) => left.includes(k)), ['other', tr('Other')] as const]}
         onPick={setMeal}
       />
       <Spot
         id={`eat-${place.id}-${day}`}
-        label="Where"
-        placeholder="La Cevichería"
+        label={tr('Where')}
+        placeholder={tr('La Cevichería')}
         place={place}
         value={at}
         error={error.name}
@@ -252,18 +260,18 @@ export function WhereWeEat({ detail, place, day, onAdded, onCancel, onMore }: Pr
       <div className="quick-add__links">
         {mealWord && (
           <button type="button" className="link-button" disabled={busy} onClick={() => void save(false)}>
-            I don’t know yet: just add the meal
+            {tr('I don’t know yet: just add the meal')}
           </button>
         )}
         {onMore && (
           <button type="button" className="link-button" onClick={() => onMore(at.name)}>
-            Price, time and more
+            {tr('Price, time and more')}
           </button>
         )}
       </div>
       <FormActions
         busy={busy}
-        submitLabel={mealWord ? `Add to ${mealWord}` : `Add to Day ${day}`}
+        submitLabel={meal !== 'other' ? ADD_TO[meal] : tr('Add to Day {0}', day)}
         onCancel={onCancel}
       />
     </form>

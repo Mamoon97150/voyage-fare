@@ -153,6 +153,7 @@
 .add-item__actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap; /* French buttons are longer */
   gap: var(--space-2);
 }
 

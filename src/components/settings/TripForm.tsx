@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { FormMessage } from '../AuthForm'
 import { CityField } from '../CityField'
@@ -47,7 +48,7 @@ export function TripForm({ detail, onSaved }: { detail: TripDetail; onSaved: () 
           targetAmount: amount,
           targetScope: scope,
         })
-        setMessage({ tone: 'info', text: 'Saved.' })
+        setMessage({ tone: 'info', text: tr('Saved.') })
         onSaved()
       },
       (message) => {
@@ -59,10 +60,10 @@ export function TripForm({ detail, onSaved }: { detail: TripDetail; onSaved: () 
   return (
     <form onSubmit={submit} noValidate className="settings__form">
       <SketchBox weight="light" className="form__sheet" seed={71}>
-        <h2 className="sheet-title">The trip</h2>
+        <h2 className="sheet-title">{tr('The trip')}</h2>
         <div className={`field${errors.name ? ' field--error' : ''}`}>
           <label htmlFor="settings-name" className="field__label">
-            Name
+            {tr('Name')}
           </label>
           <input
             id="settings-name"
@@ -79,15 +80,15 @@ export function TripForm({ detail, onSaved }: { detail: TripDetail; onSaved: () 
           )}
         </div>
         <fieldset className={`dates${errors.dates ? ' field--error' : ''}`}>
-          <legend className="field__label">Dates</legend>
+          <legend className="field__label">{tr('Dates')}</legend>
           {!noDates && (
             <div className="row2">
               <label className="field">
-                <span className="field__hint">From</span>
+                <span className="field__hint">{tr('From')}</span>
                 <input type="date" className="field__input" value={start} onChange={(e) => setStart(e.target.value)} />
               </label>
               <label className="field">
-                <span className="field__hint">To</span>
+                <span className="field__hint">{tr('To')}</span>
                 <input
                   type="date"
                   className="field__input"
@@ -100,32 +101,32 @@ export function TripForm({ detail, onSaved }: { detail: TripDetail; onSaved: () 
           )}
           <label className="check">
             <input type="checkbox" checked={noDates} onChange={(e) => setNoDates(e.target.checked)} />
-            Dates not decided yet
+            {tr('Dates not decided yet')}
           </label>
           {errors.dates && <p className="field__error">{errors.dates}</p>}
         </fieldset>
         <CityField
           id="settings-home"
-          label="Leaving from"
+          label={tr('Leaving from')}
           value={home}
           onChange={setHome}
-          placeholder="St Martin"
-          hint="Where the trip starts and ends."
+          placeholder={tr('St Martin')}
+          hint={tr('Where the trip starts and ends.')}
         />
       </SketchBox>
 
       <SketchBox weight="light" className="form__sheet" seed={72}>
-        <h2 className="sheet-title">Budget</h2>
+        <h2 className="sheet-title">{tr('Budget')}</h2>
         <div className={`field${errors.target ? ' field--error' : ''}`}>
           <label htmlFor="settings-target" className="field__label">
-            Target
+            {tr('Target')}
           </label>
           <div className="field__box">
             <input
               id="settings-target"
               className="field__input num"
               inputMode="decimal"
-              placeholder="No target"
+              placeholder={tr('No target')}
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               aria-invalid={errors.target ? true : undefined}
@@ -138,17 +139,17 @@ export function TripForm({ detail, onSaved }: { detail: TripDetail; onSaved: () 
               {errors.target}
             </p>
           )}
-          <div className="switch" role="radiogroup" aria-label="Target for">
+          <div className="switch" role="radiogroup" aria-label={tr('Target for')}>
             <button
               type="button"
               role="radio"
               aria-checked={scope === 'per_person'}
               onClick={() => setScope('per_person')}
             >
-              Per person
+              {tr('Per person')}
             </button>
             <button type="button" role="radio" aria-checked={scope === 'total'} onClick={() => setScope('total')}>
-              Whole trip
+              {tr('Whole trip')}
             </button>
           </div>
         </div>
@@ -161,7 +162,7 @@ export function TripForm({ detail, onSaved }: { detail: TripDetail; onSaved: () 
         disabled={busy}
         aria-busy={busy || undefined}
       >
-        {busy ? 'Saving…' : 'Save the trip'}
+        {busy ? tr('Saving…') : tr('Save the trip')}
       </button>
     </form>
   )

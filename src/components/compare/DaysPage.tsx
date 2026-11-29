@@ -1,8 +1,9 @@
+import { tr } from '../../lib/i18n'
 import { Fragment, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { isReadOnly, tripBase } from '../../lib/demo'
 import { nearOf } from '../../lib/itemDetails'
-import { daySections, momentDays, type DaySection } from '../../lib/moments'
+import { daySections, momentDays, type DaySection, momentName } from '../../lib/moments'
 import { formatWhole, parseAmount } from '../../lib/money'
 import { optionCount } from '../../lib/options'
 import { emptyCity, rememberedSpots, searchSpots, type CityValue } from '../../lib/places'
@@ -72,15 +73,15 @@ export function DaysPage({
             </section>
           ))}
         </div>
-        <section className="days-wide__none" aria-label="No day yet">
-          <h3 className="days-wide__title">No day yet</h3>
+        <section className="days-wide__none" aria-label={tr('No day yet')}>
+          <h3 className="days-wide__title">{tr('No day yet')}</h3>
           <NoDay ctx={ctx} />
         </section>
       </div>
     )
   return (
     <>
-      <div className="when-chips days-chips" role="radiogroup" aria-label="Day">
+      <div className="when-chips days-chips" role="radiogroup" aria-label={tr('Day')}>
         {[...days, 'none' as const].map((d) => (
           <button
             key={d}
@@ -90,7 +91,7 @@ export function DaysPage({
             className="chip chip--pick"
             onClick={() => setShown(d)}
           >
-            {d === 'none' ? 'No day yet' : `Day ${d}`}
+            {d === 'none' ? tr('No day yet') : tr('Day {0}', d)}
           </button>
         ))}
       </div>
@@ -124,7 +125,7 @@ function Day({ ctx, day }: { ctx: Ctx; day: number }) {
   const Form = adding === 'do' ? WhatWeDo : WhereWeEat
   return (
     <>
-      {sections.length === 0 && <p className="hand form-note">an empty day, for now</p>}
+      {sections.length === 0 && <p className="hand form-note">{tr('an empty day, for now')}</p>}
       {sections.map((s) => {
         if (s.kind === 'moment') return <Section key={s.key} ctx={ctx} section={s} />
         // A line with several options is a question of its own ("Saturday dinner"): its options show.
@@ -157,17 +158,19 @@ function Day({ ctx, day }: { ctx: Ctx; day: number }) {
               type="button"
               className="day-prompt"
               onClick={() => setAdding('do')}
-              aria-label={`What we do on day ${day}`}
+              aria-label={tr('What we do on day {0}', day)}
             >
-              <i aria-hidden="true">+</i>What we do
+              <i aria-hidden="true">+</i>
+              {tr('What we do')}
             </button>
             <button
               type="button"
               className="day-prompt"
               onClick={() => setAdding('eat')}
-              aria-label={`Where we eat on day ${day}`}
+              aria-label={tr('Where we eat on day {0}', day)}
             >
-              <i aria-hidden="true">+</i>Where we eat
+              <i aria-hidden="true">+</i>
+              {tr('Where we eat')}
             </button>
           </div>
         ))}
@@ -186,7 +189,7 @@ function Section({ ctx, section }: { ctx: Ctx; section: DaySection }) {
           .sort((a, b) => a.position - b.position)
       : section.items
   const one = moment?.kind === 'meal'
-  const hint = moment ? (items.length === 0 ? 'to fill' : one ? 'pick one' : 'pick several') : null
+  const hint = moment ? (items.length === 0 ? tr('to fill') : one ? tr('pick one') : tr('pick several')) : null
   return (
     <section className="moment" aria-label={section.title}>
       <header className="moment__head">
@@ -207,7 +210,7 @@ function Section({ ctx, section }: { ctx: Ctx; section: DaySection }) {
             <span className="add-row__plus" aria-hidden="true">
               +
             </span>
-            {one ? 'Add a place' : 'Add an idea'}
+            {one ? tr('Add a place') : tr('Add an idea')}
           </button>
         ))}
     </section>
@@ -218,7 +221,7 @@ function Section({ ctx, section }: { ctx: Ctx; section: DaySection }) {
 function priceText(detail: TripDetail, item: Item): string | null {
   const own = detail.options.filter((o) => o.item_id === item.id)
   const option = own.find((o) => o.is_chosen) ?? (own.length === 1 ? own[0] : undefined)
-  if (!option) return own.length > 1 ? 'to decide' : null
+  if (!option) return own.length > 1 ? tr('to decide') : null
   if (option.amount === null) return null
   return Number(option.amount) === 0
     ? 'free'
@@ -255,7 +258,7 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
           type="button"
           role={one ? 'radio' : 'checkbox'}
           aria-checked={picked}
-          aria-label={`Pick ${item.name}`}
+          aria-label={tr('Pick {0}', item.name)}
           className="pick__box"
           disabled={readOnly || busy}
           onClick={() => void toggle()}
@@ -268,7 +271,7 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
           type="button"
           className="pick__name"
           aria-expanded={open}
-          aria-label={`Details of ${item.name}`}
+          aria-label={tr('Details of {0}', item.name)}
           onClick={() => setOpen((o) => !o)}
         >
           <span>
@@ -302,12 +305,12 @@ function Pick({ ctx, item, one, inMoment }: { ctx: Ctx; item: Item; one: boolean
                 <>
                   {picked ? (
                     <Link to={tripBase(detail.trip) + `#place-${item.place_id}`} className="moment__more">
-                      Time, price, booking: on the trip page ›
+                      {tr('Time, price, booking: on the trip page ›')}
                     </Link>
                   ) : (
                     !several && (
                       <button type="button" className="link-button" onClick={() => setEditing(true)}>
-                        Name, price, note
+                        {tr('Name, price, note')}
                       </button>
                     )
                   )}
@@ -336,10 +339,10 @@ function PutOn({ ctx, item, first }: { ctx: Ctx; item: Item; first?: number }) {
   const targets = [
     ...moments
       .filter((m) => m.id !== item.moment_id)
-      .map((m) => ({ day: m.day_number, value: m.id, label: `Day ${m.day_number} · ${m.name}` })),
+      .map((m) => ({ day: m.day_number, value: m.id, label: tr('Day {0} · {1}', m.day_number, momentName(m)) })),
     ...days
       .filter((d) => d !== item.day_number || item.moment_id)
-      .map((d) => ({ day: d, value: `day:${d}`, label: `Day ${d} · by itself` })),
+      .map((d) => ({ day: d, value: `day:${d}`, label: tr('Day {0} · by itself', d) })),
   ].sort((a, b) => Number(b.day === first) - Number(a.day === first))
 
   async function put(to: string) {
@@ -359,18 +362,18 @@ function PutOn({ ctx, item, first }: { ctx: Ctx; item: Item; first?: number }) {
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <select
         className="field__input"
-        aria-label={`Put ${item.name} on`}
+        aria-label={tr('Put {0} on', item.name)}
         value=""
         disabled={busy}
         onChange={(e) => e.target.value && void put(e.target.value)}
       >
-        <option value="">Put on…</option>
+        <option value="">{tr('Put on…')}</option>
         {targets.map((t) => (
           <option key={t.value} value={t.value}>
             {t.label}
           </option>
         ))}
-        {(item.day_number !== null || item.moment_id) && <option value="none">No day yet</option>}
+        {(item.day_number !== null || item.moment_id) && <option value="none">{tr('No day yet')}</option>}
       </select>
     </div>
   )
@@ -389,8 +392,8 @@ function IdeaForm({ ctx, moment, onDone }: { ctx: Ctx; moment: Moment; onDone: (
     e.preventDefault()
     const amount = price.trim() ? parseAmount(price) : null
     const found = {
-      ...(at.name.trim() ? {} : { name: 'Give it a name.' }),
-      ...(price.trim() && amount === null ? { price: 'Enter an amount, like 30.' } : {}),
+      ...(at.name.trim() ? {} : { name: tr('Give it a name.') }),
+      ...(price.trim() && amount === null ? { price: tr('Enter an amount, like 30.') } : {}),
     }
     setErrors(found)
     if (Object.keys(found).length) return
@@ -417,10 +420,10 @@ function IdeaForm({ ctx, moment, onDone }: { ctx: Ctx; moment: Moment; onDone: (
       {errors.form && <FormMessage tone="error">{errors.form}</FormMessage>}
       <CityField
         id={id}
-        label="Name"
+        label={tr('Name')}
         value={at}
         onChange={setAt}
-        placeholder={moment.kind === 'meal' ? 'La Cevichería' : 'Castillo San Felipe'}
+        placeholder={moment.kind === 'meal' ? tr('La Cevichería') : tr('Castillo San Felipe')}
         error={errors.name}
         autoFocus
         naming
@@ -428,11 +431,11 @@ function IdeaForm({ ctx, moment, onDone }: { ctx: Ctx; moment: Moment; onDone: (
         known={(q) => rememberedSpots(q, near)}
         google={{ near }}
         readLinks
-        looking="looking for it nearby…"
+        looking={tr('looking for it nearby…')}
       />
       <div className={`field${errors.price ? ' field--error' : ''}`}>
         <label htmlFor={`${id}-price`} className="field__label">
-          Price for everyone <span className="field__optional">(optional)</span>
+          {tr('Price for everyone')} <span className="field__optional">{tr('(optional)')}</span>
         </label>
         <div className="field__box">
           <input
@@ -446,7 +449,7 @@ function IdeaForm({ ctx, moment, onDone }: { ctx: Ctx; moment: Moment; onDone: (
         </div>
         {errors.price && <p className="field__error">{errors.price}</p>}
       </div>
-      <FormActions busy={busy} submitLabel="Add" onCancel={onDone} />
+      <FormActions busy={busy} submitLabel={tr('Add')} onCancel={onDone} />
     </form>
   )
 }
@@ -457,7 +460,7 @@ function Asked({ ctx, item }: { ctx: Ctx; item: Item }) {
     <div className="moment">
       <header className="moment__head">
         <h3 className="moment__name">{item.name}</h3>
-        <small className="moment__hint">pick one</small>
+        <small className="moment__hint">{tr('pick one')}</small>
       </header>
       {ctx.decision(item)}
       {!ctx.readOnly && <PutOn ctx={ctx} item={item} />}
@@ -484,11 +487,11 @@ function Tray({ ctx, day }: { ctx: Ctx; day: number }) {
   return (
     <div className="days-tray">
       <button type="button" className="days-tray__head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        No day yet · {items.length}
+        {tr('No day yet ·')} {items.length}
         <span aria-hidden="true">{open ? '▾' : '▴'}</span>
       </button>
       {open && (
-        <ul className="picks days-tray__list" aria-label="No day yet">
+        <ul className="picks days-tray__list" aria-label={tr('No day yet')}>
           {items.map((i) => (
             <li key={i.id} className="pick days-tray__item">
               <span>
@@ -512,7 +515,7 @@ function NoDay({ ctx }: { ctx: Ctx }) {
   const others = none.filter((i) => !ideas.includes(i))
   return (
     <>
-      {none.length === 0 && <p className="hand form-note">no idea waiting</p>}
+      {none.length === 0 && <p className="hand form-note">{tr('no idea waiting')}</p>}
       <ul className="picks">
         {ideas.map((i) => (
           <Waiting key={i.id} ctx={ctx} item={i} />
@@ -537,7 +540,7 @@ function NoDay({ ctx }: { ctx: Ctx }) {
             <span className="add-row__plus" aria-hidden="true">
               +
             </span>
-            Add an idea
+            {tr('Add an idea')}
           </button>
         ))}
     </>
@@ -555,7 +558,7 @@ function Waiting({ ctx, item }: { ctx: Ctx; item: Item }) {
           type="button"
           className="pick__name"
           aria-expanded={open}
-          aria-label={`Details of ${item.name}`}
+          aria-label={tr('Details of {0}', item.name)}
           onClick={() => setOpen((o) => !o)}
         >
           <span>

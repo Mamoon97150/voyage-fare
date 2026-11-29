@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { previewLink, type LinkPreview } from '../../lib/trips'
 import { canPaste } from '../../lib/pwa'
@@ -43,25 +44,25 @@ export function LinkReader({
     try {
       const text = await navigator.clipboard.readText()
       const url = text.match(/https?:\/\/[^\s<>"]+/)?.[0]
-      if (!url) return setError('No link copied yet.')
+      if (!url) return setError(tr('No link copied yet.'))
       onLink(url)
       void read(url)
     } catch {
-      setError('The phone didn’t allow pasting: press and hold in the box, then Paste.')
+      setError(tr('The phone didn’t allow pasting: press and hold in the box, then Paste.'))
     }
   }
 
   return (
     <div className="field link-reader">
       <label htmlFor={`${id}-link`} className="field__label">
-        Paste a link <span className="field__optional">(optional)</span>
+        {tr('Paste a link')} <span className="field__optional">{tr('(optional)')}</span>
       </label>
       <div className="link-row">
         <input
           id={`${id}-link`}
           className="field__input"
           inputMode="url"
-          placeholder="Booking, Airbnb, the hotel’s site…"
+          placeholder={tr('Booking, Airbnb, the hotel’s site…')}
           value={link}
           onChange={(e) => {
             onLink(e.target.value)
@@ -72,19 +73,19 @@ export function LinkReader({
         />
         {link.trim() ? (
           <button type="button" className="paste-button" onClick={() => void read(link)} disabled={reading}>
-            Read it
+            {tr('Read it')}
           </button>
         ) : (
           canPaste() && (
             <button type="button" className="paste-button" onClick={() => void paste()}>
-              <span aria-hidden="true">📋</span> Paste
+              <span aria-hidden="true">📋</span> {tr('Paste')}
             </button>
           )
         )}
       </div>
       {reading && (
         <p className="hand link-reader__reading" role="status">
-          reading the page…
+          {tr('reading the page…')}
         </p>
       )}
       {error && <FormMessage tone="error">{error}</FormMessage>}
@@ -95,25 +96,25 @@ export function LinkReader({
 
 function FoundList({ found }: { found: LinkPreview }) {
   const rows: [boolean, string][] = [
-    [Boolean(found.name), found.name ? 'the name' : 'the name: type it'],
-    [Boolean(found.image), found.image ? 'a picture' : 'no picture on the page'],
+    [Boolean(found.name), found.name ? tr('the name') : tr('the name: type it')],
+    [Boolean(found.image), found.image ? tr('a picture') : tr('no picture on the page')],
     [
       found.latitude !== null,
       found.latitude !== null
         ? `where it is${found.place ? `: ${found.place}` : ''}, pinned`
-        : 'where it is: search it below',
+        : tr('where it is: search it below'),
     ],
     [
       found.price !== null,
       found.price !== null
         ? `the price: ${found.price} ${found.currency}`
-        : `the price: ${found.site ?? 'the site'} doesn’t show it to us, type it`,
+        : `the price: ${found.site ?? tr('the site')} doesn’t show it to us, type it`,
     ],
   ]
   return (
     <div className="link-found" role="status">
-      {found.image && <GluedPhoto src={found.image} label="from the link" className="link-found__photo" />}
-      {found.refused && <p className="field__hint">The site didn’t let the app read it: type the details.</p>}
+      {found.image && <GluedPhoto src={found.image} label={tr('from the link')} className="link-found__photo" />}
+      {found.refused && <p className="field__hint">{tr('The site didn’t let the app read it: type the details.')}</p>}
       <ul className="link-found__list">
         {rows.map(([ok, text]) => (
           <li key={text}>
@@ -146,12 +147,12 @@ export function PhotoPicker({
   return (
     <div className="field photo-picker">
       <span className="field__label">
-        Photo <span className="field__optional">(optional)</span>
+        {tr('Photo')} <span className="field__optional">{tr('(optional)')}</span>
       </span>
       {src && <GluedPhoto src={src} className="photo-picker__photo" />}
       <div className="photo-picker__actions">
         <label htmlFor={`${id}-photo`} className="link-button">
-          {src ? 'Change the photo' : '+ Add a photo'}
+          {src ? tr('Change the photo') : tr('+ Add a photo')}
         </label>
         <input
           id={`${id}-photo`}
@@ -174,7 +175,7 @@ export function PhotoPicker({
               onRemove()
             }}
           >
-            Take it away
+            {tr('Take it away')}
           </button>
         )}
       </div>

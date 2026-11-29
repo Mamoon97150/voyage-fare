@@ -1,5 +1,6 @@
 // "Your trips" as a shelf of notebooks (mockup trips-welcome-v5, 15 Nov): which trip goes where,
 // the countdown, the day you're on, and the lines each card says. Dates are ISO calendar days.
+import { locale, tr } from './i18n'
 import type { TripCard } from './trips'
 import { formatWhole } from './money'
 import { shortDay } from './tripText'
@@ -48,9 +49,9 @@ export const daysTo = (t: TripCard, today: string) => (t.start_date ? days(today
 
 /** "Tomorrow", "In 148 days"; on a small card, far away: "In 7 months". */
 export function countdown(n: number, short = false): string {
-  if (n <= 0) return 'Today'
-  if (n === 1) return 'Tomorrow'
-  if (!short || n <= 60) return `In ${n} days`
+  if (n <= 0) return tr('Today')
+  if (n === 1) return tr('Tomorrow')
+  if (!short || n <= 60) return tr('In {0} days', n)
   const months = Math.round(n / 30.4)
   return months >= 12 && months % 12 === 0
     ? `In ${months / 12} ${months === 12 ? 'year' : 'years'}`
@@ -79,17 +80,17 @@ export const nights = (t: TripCard) => t.places.reduce((sum, p) => sum + p.night
 
 /** The hand note under the title: "Hi Djamina, 148 days to Lisbon" · "Day 6, enjoy Medellín!" */
 export function greeting(shelf: Shelf, name: string | null, today: string): string {
-  const hi = name ? `Hi ${name}` : 'Hi'
+  const hi = name ? `Hi ${name}` : tr('Hi')
   const t = shelf.featured
-  if (!t) return name ? `${hi}, where to next?` : 'Where to next?'
+  if (!t) return name ? tr('{0}, where to next?', hi) : tr('Where to next?')
   if (shelf.travelling) {
     const { day } = dayOfTrip(t, today)
     const place = placeOn(t, day)
-    return place ? `Day ${day}, enjoy ${place.name}!` : `Day ${day}, enjoy!`
+    return place ? tr('Day {0}, enjoy {1}!', day, place.name) : tr('Day {0}, enjoy!', day)
   }
   const n = daysTo(t, today) as number
   const where = t.places[0]?.name ?? t.name
-  return n === 1 ? `${hi}, you leave for ${where} tomorrow` : `${hi}, ${n} days to ${where}`
+  return n === 1 ? tr('{0}, you leave for {1} tomorrow', hi, where) : tr('{0}, {1} days to {2}', hi, n, where)
 }
 
 /** What's left to sort out on a trip to come: the next payment due, the lines with no option chosen. */
@@ -102,22 +103,22 @@ export function toSortOut(t: TripCard): { lines: string[]; count: number } {
 }
 
 export function sortOutNote(count: number): string {
-  return count === 0 ? 'all sorted' : count === 1 ? '1 thing to sort out' : `${count} things to sort out`
+  return count === 0 ? tr('all sorted') : count === 1 ? tr('1 thing to sort out') : tr('{0} things to sort out', count)
 }
 
 /** "You owe Danielle 42 €" · "Peggy owes you 69 €": the biggest first. */
 export function settleLines(t: TripCard): { text: string; youPay: boolean }[] {
   return t.settle.map((s) => ({
     text: s.youPay
-      ? `You owe ${s.name} ${formatWhole(s.amount, t.currency)}`
-      : `${s.name} owes you ${formatWhole(s.amount, t.currency)}`,
+      ? tr('You owe {0} {1}', s.name, formatWhole(s.amount, t.currency))
+      : tr('{0} owes you {1}', s.name, formatWhole(s.amount, t.currency)),
     youPay: s.youPay,
   }))
 }
 
 /** "Sept 2026" for a past trip. */
 export const monthYear = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  new Intl.DateTimeFormat(locale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${iso}T00:00:00Z`),
   )
 
@@ -126,10 +127,10 @@ export type Need = { key: string; text: string; sub: string; to: string; kind: '
 /** How soon a payment is due, in words: "due in 5 days", "due today", "was due on 1 Apr". */
 function dueWords(today: string, dueOn: string): string {
   const n = days(today, dueOn)
-  if (n < 0) return `was due on ${shortDay(dueOn)}`
-  if (n === 0) return 'due today'
-  if (n === 1) return 'due tomorrow'
-  return `due in ${n} days`
+  if (n < 0) return tr('was due on {0}', shortDay(dueOn))
+  if (n === 0) return tr('due today')
+  if (n === 1) return tr('due tomorrow')
+  return tr('due in {0} days', n)
 }
 
 /**
@@ -146,7 +147,7 @@ export function needsYou(cards: TripCard[], today: string): Need[] {
     if (t.nextDue && !over && days(today, t.nextDue.dueOn) <= 30)
       pay.push({
         key: `pay-${t.id}`,
-        text: `${t.nextDue.name}: ${formatWhole(t.nextDue.left, t.currency)} to pay`,
+        text: tr('{0}: {1} to pay', t.nextDue.name, formatWhole(t.nextDue.left, t.currency)),
         sub: `${t.name} · ${dueWords(today, t.nextDue.dueOn)}`,
         to: `/trips/${t.id}/budget`,
         kind: 'pay',
@@ -156,7 +157,7 @@ export function needsYou(cards: TripCard[], today: string): Need[] {
       if (s.youPay)
         owe.push({
           key: `owe-${t.id}-${s.name}`,
-          text: `You owe ${s.name} ${formatWhole(s.amount, t.currency)}`,
+          text: tr('You owe {0} {1}', s.name, formatWhole(s.amount, t.currency)),
           sub: t.name,
           to: `/trips/${t.id}/who-paid`,
           kind: 'owe',
@@ -164,8 +165,8 @@ export function needsYou(cards: TripCard[], today: string): Need[] {
     if (t.undecidedCount > 0 && !over)
       decide.push({
         key: `decide-${t.id}`,
-        text: t.undecidedCount === 1 ? '1 line to decide' : `${t.undecidedCount} lines to decide`,
-        sub: `${t.name}${t.undecided ? ` · ${t.undecided.name}${t.undecidedCount > 1 ? ' and more' : ''}` : ''}`,
+        text: t.undecidedCount === 1 ? tr('1 line to decide') : tr('{0} lines to decide', t.undecidedCount),
+        sub: `${t.name}${t.undecided ? ` · ${t.undecided.name}${t.undecidedCount > 1 ? tr(' and more') : ''}` : ''}`,
         to: `/trips/${t.id}/compare`,
         kind: 'decide',
       })

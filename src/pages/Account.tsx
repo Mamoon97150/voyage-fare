@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FormMessage, TextField } from '../components/AuthForm'
@@ -53,7 +54,7 @@ export function Account() {
     setMessage(
       error
         ? { tone: 'error', text: explainAuthError(error).message }
-        : { tone: 'info', text: 'Saved. New trips will use this name for you.' },
+        : { tone: 'info', text: tr('Saved. New trips will use this name for you.') },
     )
   }
 
@@ -78,7 +79,7 @@ export function Account() {
       return
     }
     setPassword('')
-    setMessage({ tone: 'info', text: 'Your password is changed.' })
+    setMessage({ tone: 'info', text: tr('Your password is changed.') })
   }
 
   // Supabase sends a link to the new address; the change happens when it's opened.
@@ -103,7 +104,11 @@ export function Account() {
     setChangingEmail(false)
     setMessage({
       tone: 'info',
-      text: `We sent a link to ${newEmail.trim()}. Open it to finish the change; until then, keep signing in with ${user?.email}.`,
+      text: tr(
+        'We sent a link to {0}. Open it to finish the change; until then, keep signing in with {1}.',
+        newEmail.trim(),
+        user?.email,
+      ),
     })
     setNewEmail('')
   }
@@ -132,10 +137,10 @@ export function Account() {
   return (
     <div className="screen">
       <header className="screen__top">
-        <Link to="/trips" className="round-button" aria-label="Your trips">
+        <Link to="/trips" className="round-button" aria-label={tr('Your trips')}>
           ‹
         </Link>
-        <h1 className="screen__title">Your account</h1>
+        <h1 className="screen__title">{tr('Your account')}</h1>
       </header>
       <div className="screen__body">
         {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
@@ -144,47 +149,47 @@ export function Account() {
           <form onSubmit={saveName} noValidate className="account__form">
             <TextField
               field="firstName"
-              label="First name"
+              label={tr('First name')}
               type="text"
               value={firstName}
               onChange={setFirstName}
               errors={errors}
               autoComplete="given-name"
-              hint="You, in every new trip. Your travel partners see it."
+              hint={tr('You, in every new trip. Your travel partners see it.')}
             />
             <button type="submit" className="button button--quiet" disabled={busy !== null}>
-              {busy === 'name' ? 'Saving…' : 'Save'}
+              {busy === 'name' ? tr('Saving…') : tr('Save')}
             </button>
           </form>
           <div className="kv">
-            <span>Email</span>
+            <span>{tr('Email')}</span>
             <b>{user?.email}</b>
           </div>
           {changingEmail ? (
             <form onSubmit={saveEmail} noValidate className="account__form">
               <TextField
                 field="email"
-                label="New email"
+                label={tr('New email')}
                 type="email"
                 value={newEmail}
                 onChange={setNewEmail}
                 errors={errors}
                 autoComplete="email"
-                hint="We send a link to the new address; the change happens when you open it."
+                hint={tr('We send a link to the new address; the change happens when you open it.')}
                 autoFocus
               />
               <div className="add-item__actions">
                 <button type="button" className="button button--quiet" onClick={() => setChangingEmail(false)}>
-                  Cancel
+                  {tr('Cancel')}
                 </button>
                 <button type="submit" className="button button--primary" disabled={busy !== null}>
-                  {busy === 'email' ? 'Sending…' : 'Send the link'}
+                  {busy === 'email' ? tr('Sending…') : tr('Send the link')}
                 </button>
               </div>
             </form>
           ) : (
             <button type="button" className="link-button account__change" onClick={() => setChangingEmail(true)}>
-              Change my email
+              {tr('Change my email')}
             </button>
           )}
         </SketchBox>
@@ -193,44 +198,45 @@ export function Account() {
           <form onSubmit={savePassword} noValidate className="account__form">
             <TextField
               field="password"
-              label="New password"
+              label={tr('New password')}
               type="password"
               value={password}
               onChange={setPassword}
               errors={errors}
               autoComplete="new-password"
-              hint={`At least ${MIN_PASSWORD} characters.`}
+              hint={tr('At least {0} characters.', MIN_PASSWORD)}
             />
             <button type="submit" className="button button--quiet" disabled={busy !== null}>
-              {busy === 'password' ? 'Saving…' : 'Change password'}
+              {busy === 'password' ? tr('Saving…') : tr('Change password')}
             </button>
           </form>
         </SketchBox>
 
         <button type="button" className="button button--quiet button--wide" onClick={signOut} disabled={busy !== null}>
-          {busy === 'out' ? 'Signing out…' : 'Sign out'}
+          {busy === 'out' ? tr('Signing out…') : tr('Sign out')}
         </button>
 
         <SketchBox weight="light" className="form__sheet account__delete" seed={53}>
           <h2 className="account__title" id="delete">
-            Delete my account
+            {tr('Delete my account')}
           </h2>
           {confirmDelete ? (
-            <div className="confirm-delete" role="group" aria-label="Delete my account">
+            <div className="confirm-delete" role="group" aria-label={tr('Delete my account')}>
               <p>
-                <b>Delete your account for good?</b>
+                <b>{tr('Delete your account for good?')}</b>
               </p>
               <ul>
-                <li>The trips only you are on are deleted.</li>
+                <li>{tr('The trips only you are on are deleted.')}</li>
                 <li>
-                  On shared trips, you become a name again: your share and what you paid stay, for the others. A trip
-                  you created goes to the next person on it.
+                  {tr(
+                    'On shared trips, you become a name again: your share and what you paid stay, for the others. A trip you created goes to the next person on it.',
+                  )}
                 </li>
               </ul>
-              <p className="field__hint">This can’t be undone.</p>
+              <p className="field__hint">{tr('This can’t be undone.')}</p>
               <div className="add-item__actions">
                 <button type="button" className="button button--quiet" onClick={() => setConfirmDelete(false)}>
-                  Keep it
+                  {tr('Keep it')}
                 </button>
                 <button
                   type="button"
@@ -238,7 +244,7 @@ export function Account() {
                   onClick={deleteAccount}
                   disabled={busy !== null}
                 >
-                  {busy === 'delete' ? 'Deleting…' : 'Yes, delete it'}
+                  {busy === 'delete' ? tr('Deleting…') : tr('Yes, delete it')}
                 </button>
               </div>
             </div>
@@ -248,7 +254,7 @@ export function Account() {
               className="button button--quiet account__danger"
               onClick={() => setConfirmDelete(true)}
             >
-              Delete my account…
+              {tr('Delete my account…')}
             </button>
           )}
         </SketchBox>

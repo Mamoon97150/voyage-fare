@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect } from 'react'
 import { useInstallCard, useOnline } from '../lib/pwa'
 import { Sketch, SketchBox } from './Sketch'
@@ -20,35 +21,35 @@ export function InstallCard() {
         <img src="/illustrations/compass.svg" alt="" />
       </span>
       <span>
-        <h2 className="install-card__title">Keep it on your phone</h2>
+        <h2 className="install-card__title">{tr('Keep it on your phone')}</h2>
         <p className="install-card__lead">
-          One tap from your home screen, full screen, like an app. Free, nothing to download from a store.
+          {tr('One tap from your home screen, full screen, like an app. Free, nothing to download from a store.')}
         </p>
       </span>
       {card === 'ios' && (
         <div className="install-card__ios">
-          <b>On iPhone:</b>
+          <b>{tr('On iPhone:')}</b>
           <ol>
             <li>
-              tap{' '}
-              <span className="install-card__sym" aria-label="the Share button">
+              {tr('tap')}{' '}
+              <span className="install-card__sym" aria-label={tr('the Share button')}>
                 ⬆
               </span>{' '}
-              Share at the bottom of Safari,
+              {tr('Share at the bottom of Safari,')}
             </li>
             <li>
-              then <b>Add to Home Screen</b>.
+              {tr('then')} <b>{tr('Add to Home Screen')}</b>.
             </li>
           </ol>
         </div>
       )}
       <div className="install-card__actions">
         <button type="button" className="button button--quiet" onClick={notNow}>
-          Not now
+          {tr('Not now')}
         </button>
         {card === 'button' && (
           <button type="button" className="button button--primary" onClick={() => void install()}>
-            Add to home screen
+            {tr('Add to home screen')}
           </button>
         )}
       </div>
@@ -67,7 +68,7 @@ export function OfflineStrip() {
   if (online) return null
   return (
     <p className="offline-strip" role="status">
-      <b>● Offline · read only.</b> You’re seeing your trips as last opened. Changes need a connection.
+      <b>{tr('● Offline · read only.')}</b> {tr('You’re seeing your trips as last opened. Changes need a connection.')}
     </p>
   )
 }
@@ -77,12 +78,12 @@ export function NoConnection({ onRetry }: { onRetry: () => void }) {
   return (
     <SketchBox weight="light" className="empty no-connection">
       <Sketch name="no-trips" width={200} />
-      <h2 className="empty__title">No connection</h2>
+      <h2 className="empty__title">{tr('No connection')}</h2>
       <p className="empty__lead">
-        Your trips need the internet to open. They’ll be here as soon as you’re back online.
+        {tr('Your trips need the internet to open. They’ll be here as soon as you’re back online.')}
       </p>
       <button type="button" className="button button--primary" onClick={onRetry}>
-        Try again
+        {tr('Try again')}
       </button>
     </SketchBox>
   )

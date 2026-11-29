@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { FormMessage } from '../AuthForm'
 import { SketchBox } from '../Sketch'
@@ -49,8 +50,8 @@ export function MainCurrency({ detail, onChanged }: { detail: TripDetail; onChan
     if (!to || rate === null) {
       setError(
         text.trim()
-          ? 'That rate doesn’t look right: type it like 1,1531.'
-          : `What’s the rate? 1 ${from} is how many ${to}?`,
+          ? tr('That rate doesn’t look right: type it like 1,1531.')
+          : tr('What’s the rate? 1 {0} is how many {1}?', from, to),
       )
       return
     }
@@ -65,28 +66,28 @@ export function MainCurrency({ detail, onChanged }: { detail: TripDetail; onChan
 
   return (
     <SketchBox weight="light" className="form__sheet" seed={73}>
-      <h2 className="sheet-title">Main currency</h2>
+      <h2 className="sheet-title">{tr('Main currency')}</h2>
       <div className="kv">
-        <span>Totals and shares in</span>
+        <span>{tr('Totals and shares in')}</span>
         <b>{currencyLabel(from)}</b>
       </div>
       {fixed ? (
-        <p className="field__hint">Fixed since the first payment: who owes whom is counted in it.</p>
+        <p className="field__hint">{tr('Fixed since the first payment: who owes whom is counted in it.')}</p>
       ) : !open ? (
         <>
-          <p className="field__hint">It can change until the first payment; after that it’s fixed.</p>
+          <p className="field__hint">{tr('It can change until the first payment; after that it’s fixed.')}</p>
           <button type="button" className="button button--quiet" onClick={() => setOpen(true)}>
-            Change the main currency
+            {tr('Change the main currency')}
           </button>
         </>
       ) : (
         <div className="currency-change">
           <div className="field">
             <label htmlFor="new-currency" className="field__label">
-              New main currency
+              {tr('New main currency')}
             </label>
             <select id="new-currency" className="field__input" value={to} onChange={(e) => void pick(e.target.value)}>
-              <option value="">Pick one</option>
+              <option value="">{tr('Pick one')}</option>
               {CURRENCIES.filter((c) => c !== from).map((c) => (
                 <option key={c} value={c}>
                   {currencyLabel(c)}
@@ -97,7 +98,7 @@ export function MainCurrency({ detail, onChanged }: { detail: TripDetail; onChan
           {to && (
             <div className="field">
               <label htmlFor="new-currency-rate" className="field__label">
-                Rate
+                {tr('Rate')}
               </label>
               <div className="field__box rate">
                 <span className="rate__left num">1 {inverted ? to : from} =</span>
@@ -113,14 +114,17 @@ export function MainCurrency({ detail, onChanged }: { detail: TripDetail; onChan
               </div>
               <p className="field__hint">
                 {state === 'loading'
-                  ? 'Getting today’s rate…'
+                  ? tr('Getting today’s rate…')
                   : state === 'failed'
-                    ? 'Couldn’t get today’s rate: type it.'
-                    : 'Today’s rate. Every price keeps its own currency; the ones in ' +
+                    ? tr('Couldn’t get today’s rate: type it.')
+                    : tr('Today’s rate. Every price keeps its own currency; the ones in ') +
                       from +
-                      ' are converted with it.'}
+                      tr(' are converted with it.')}
                 {target !== null && rate !== null && (
-                  <b className="num"> Your target becomes {formatMoney(Math.round(target * rate), to)}.</b>
+                  <b className="num">
+                    {' '}
+                    {tr('Your target becomes')} {formatMoney(Math.round(target * rate), to)}.
+                  </b>
                 )}
               </p>
             </div>
@@ -128,7 +132,7 @@ export function MainCurrency({ detail, onChanged }: { detail: TripDetail; onChan
           {error && <FormMessage tone="error">{error}</FormMessage>}
           <div className="add-item__actions">
             <button type="button" className="button button--quiet" onClick={() => setOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </button>
             <button
               type="button"
@@ -136,7 +140,7 @@ export function MainCurrency({ detail, onChanged }: { detail: TripDetail; onChan
               disabled={busy || !to}
               onClick={() => void change()}
             >
-              {busy ? 'Changing…' : to ? `Change to ${to}` : 'Change'}
+              {busy ? tr('Changing…') : to ? tr('Change to {0}', to) : tr('Change')}
             </button>
           </div>
         </div>

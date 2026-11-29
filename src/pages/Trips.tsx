@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { HomeNav } from '../components/HomeNav'
@@ -72,12 +73,12 @@ export function Trips() {
     <div className="page page--nav">
       <header className="app-header">
         <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span className="app-header__name">Voyage Fare</span>
+        <span className="app-header__name">{tr('Voyage Fare')}</span>
       </header>
       <main className={wide ? 'trips trips--wide' : 'trips'}>
         <div className="trips__main">
           <div className="trips__head">
-            <h1 className="trips__title">Your trips</h1>
+            <h1 className="trips__title">{tr('Your trips')}</h1>
             {shelf && trips && trips.length > 0 && (
               <p className="hand trips__hello">{greeting(shelf, firstName, today)}</p>
             )}
@@ -91,27 +92,27 @@ export function Trips() {
           {trips?.length === 0 && (
             <SketchBox tape="green" className="empty">
               <Sketch name="no-trips" width={240} />
-              <h2 className="empty__title">Your first trip</h2>
+              <h2 className="empty__title">{tr('Your first trip')}</h2>
               <p className="empty__lead">
-                Where to? Add the places, then what you’re thinking of: the app adds it up, for each of you.
+                {tr('Where to? Add the places, then what you’re thinking of: the app adds it up, for each of you.')}
               </p>
               <Link to="/trips/new" className="button button--primary button--wide">
-                + Start a trip
+                {tr('+ Start a trip')}
               </Link>
               <Link to="/demo" className="empty__demo">
-                or look at a real trip first ›
+                {tr('or look at a real trip first ›')}
               </Link>
             </SketchBox>
           )}
           {shelf && trips && trips.length > 0 && (
             <div className="shelf">
               {shelf.featured && (
-                <Group label={shelf.travelling ? 'Travelling now' : 'Coming up'}>
+                <Group label={shelf.travelling ? tr('Travelling now') : tr('Coming up')}>
                   <BigTrip trip={shelf.featured} travelling={shelf.travelling} today={today} />
                 </Group>
               )}
               {shelf.coming.length > 0 && (
-                <Group label={shelf.featured && !shelf.travelling ? 'After that' : 'Coming up'}>
+                <Group label={shelf.featured && !shelf.travelling ? tr('After that') : tr('Coming up')}>
                   {shelf.coming.map((t, i) => (
                     <SmallTrip key={t.id} trip={t} seed={70 + i}>
                       <span className="small-trip__meta">
@@ -122,7 +123,7 @@ export function Trips() {
                 </Group>
               )}
               {shelf.dreams.length > 0 && (
-                <Group label="Still a dream" aside="no dates yet">
+                <Group label={tr('Still a dream')} aside="no dates yet">
                   {shelf.dreams.map((t, i) => (
                     <SmallTrip key={t.id} trip={t} seed={80 + i}>
                       <span className="small-trip__meta">
@@ -134,7 +135,7 @@ export function Trips() {
               )}
               {!wide && <StartATrip trips={trips} />}
               {shelf.past.length > 0 && (
-                <Group label="Past trips" aside={String(shelf.past.length)}>
+                <Group label={tr('Past trips')} aside={String(shelf.past.length)}>
                   {shelf.past.map((t, i) => (
                     <PastTrip key={t.id} trip={t} seed={90 + i} />
                   ))}
@@ -171,7 +172,7 @@ function SomedayPeek() {
   return (
     <SketchBox weight="light" className="someday-peek" seed={67}>
       <h2 className="someday-peek__title">
-        Someday <small>{ideas.length ? plural(ideas.length, 'idea') : 'ideas without a trip yet'}</small>
+        {tr('Someday')} <small>{ideas.length ? plural(ideas.length, 'idea') : tr('ideas without a trip yet')}</small>
       </h2>
       <ul className="someday-peek__list">
         {ideas
@@ -188,7 +189,7 @@ function SomedayPeek() {
           ))}
       </ul>
       <Link to="/someday" className="someday-peek__all">
-        {ideas.length ? 'See them all ›' : '+ Save an idea ›'}
+        {ideas.length ? tr('See them all ›') : tr('+ Save an idea ›')}
       </Link>
     </SketchBox>
   )
@@ -198,9 +199,9 @@ function SomedayPeek() {
 function NeedsYou({ needs }: { needs: Need[] }) {
   return (
     <SketchBox weight="light" className="needs-you" seed={58}>
-      <h2 className="needs-you__title">Needs you</h2>
+      <h2 className="needs-you__title">{tr('Needs you')}</h2>
       {needs.length === 0 ? (
-        <p className="hand needs-you__none">nothing right now: all sorted</p>
+        <p className="hand needs-you__none">{tr('nothing right now: all sorted')}</p>
       ) : (
         <ul className="needs-you__list">
           {needs.map((n) => (
@@ -227,38 +228,38 @@ function NeedsYou({ needs }: { needs: Need[] }) {
 function StartATrip({ trips }: { trips: TripCard[] }) {
   const [picking, setPicking] = useState(false)
   return (
-    <section className="shelf__group" aria-label="Start a trip">
-      <p className="shelf__label">Start a trip</p>
+    <section className="shelf__group" aria-label={tr('Start a trip')}>
+      <p className="shelf__label">{tr('Start a trip')}</p>
       <div className="starts">
         <Link to="/trips/new" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={63}>
-            <b>+ A new trip</b>
-            <span className="hand">a blank page</span>
+            <b>{tr('+ A new trip')}</b>
+            <span className="hand">{tr('a blank page')}</span>
           </SketchBox>
         </Link>
         <Link to="/trips/import" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={64}>
-            <b>✦ From my AI</b>
-            <span className="hand">paste its plan</span>
+            <b>{tr('✦ From my AI')}</b>
+            <span className="hand">{tr('paste its plan')}</span>
           </SketchBox>
         </Link>
         {trips.length > 0 && (
           <button type="button" className="new-page-link start__button" onClick={() => setPicking((p) => !p)}>
             <SketchBox weight="light" dashed className="new-page start" seed={65}>
-              <b>⧉ From a trip you had</b>
-              <span className="hand">same route, fresh dates</span>
+              <b>{tr('⧉ From a trip you had')}</b>
+              <span className="hand">{tr('same route, fresh dates')}</span>
             </SketchBox>
           </button>
         )}
         <Link to="/demo" className="new-page-link">
           <SketchBox weight="light" dashed className="new-page start" seed={66}>
-            <b>◎ See the demo</b>
-            <span className="hand">a real trip, names hidden</span>
+            <b>{tr('◎ See the demo')}</b>
+            <span className="hand">{tr('a real trip, names hidden')}</span>
           </SketchBox>
         </Link>
       </div>
       {picking && (
-        <ul className="starts__pick" aria-label="Start from which trip?">
+        <ul className="starts__pick" aria-label={tr('Start from which trip?')}>
           {trips.map((t) => (
             <li key={t.id}>
               <Link to={`/trips/${t.id}/settings?again=1`} className="me__row">
@@ -305,11 +306,11 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
   const owes = settleLines(t)
   const link = here ? `/trips/${t.id}#place-${here.id}` : `/trips/${t.id}`
   return (
-    <Link to={link} className="big-trip-link" aria-label={`${t.name}: open`}>
+    <Link to={link} className="big-trip-link" aria-label={tr('{0}: open', t.name)}>
       <SketchBox tape={travelling ? 'green' : 'mustard'} className="big-trip" seed={61}>
         <div className="big-trip__kicker">
           <span className={`countdown${travelling ? ' countdown--now' : ''}`}>
-            {now ? `Day ${now.day}${now.of ? ` of ${now.of}` : ''}` : countdown(daysTo(t, today) ?? 0)}
+            {now ? `Day ${now.day}${now.of ? tr(' of {0}', now.of) : ''}` : countdown(daysTo(t, today) ?? 0)}
           </span>
           <Avatars travellers={t.travellers} />
         </div>
@@ -340,7 +341,7 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
             {t.home_city && !travelling && (
               <>
                 <i aria-hidden="true">→</i>
-                <span className="route-words__home">home</span>
+                <span className="route-words__home">{tr('home')}</span>
               </>
             )}
           </p>
@@ -351,7 +352,7 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
             {t.today && t.today.length > 0 && (
               <p>
                 <span className="dot-ok" aria-hidden="true" />
-                Today: {t.today.join(', ')}
+                {tr('Today:')} {t.today.join(', ')}
               </p>
             )}
             {owes.slice(0, 2).map((o) => (
@@ -376,8 +377,8 @@ function BigTrip({ trip: t, travelling, today }: { trip: TripCard; travelling: b
           </div>
         )}
         <div className="big-trip__foot">
-          <span className="hand">{travelling ? 'add a spend on the go' : sortOutNote(sortOut.count)}</span>
-          <span className="big-trip__open">{travelling ? 'Open today ›' : 'Open ›'}</span>
+          <span className="hand">{travelling ? tr('add a spend on the go') : sortOutNote(sortOut.count)}</span>
+          <span className="big-trip__open">{travelling ? tr('Open today ›') : tr('Open ›')}</span>
         </div>
       </SketchBox>
     </Link>
@@ -391,7 +392,9 @@ function Share({ trip: t }: { trip: TripCard }) {
     <div className="card-share">
       <div className="card-share__row">
         <span className="card-share__figure num">{formatWhole(total, t.currency)}</span>
-        <span className="card-share__words">{solo(t) ? 'the trip' : <Underlined>your share</Underlined>}</span>
+        <span className="card-share__words">
+          {solo(t) ? tr('the trip') : <Underlined>{tr('your share')}</Underlined>}
+        </span>
       </div>
       {total > 0 && (
         <>
@@ -403,10 +406,11 @@ function Share({ trip: t }: { trip: TripCard }) {
           />
           <div className="card-share__legend num">
             <span>
-              <b className="card-share__confirmed">{formatWhole(t.shareConfirmed, t.currency)}</b> confirmed
+              <b className="card-share__confirmed">{formatWhole(t.shareConfirmed, t.currency)}</b> {tr('confirmed')}
             </span>
             <span>
-              <b className="card-share__estimated">{formatWhole(t.shareEstimated, t.currency)}</b> still estimated
+              <b className="card-share__estimated">{formatWhole(t.shareEstimated, t.currency)}</b>{' '}
+              {tr('still estimated')}
             </span>
           </div>
         </>
@@ -432,7 +436,7 @@ function SmallTrip({ trip: t, seed, children }: { trip: TripCard; seed: number; 
               {formatWhole(total, t.currency)}
             </b>
           )}
-          {total > 0 && (solo(t) ? 'the trip' : 'your share')}
+          {total > 0 && (solo(t) ? tr('the trip') : tr('your share'))}
         </span>
         {total > 0 && (
           <span className="small-trip__bar">
@@ -470,10 +474,10 @@ function PastTrip({ trip: t, seed }: { trip: TripCard; seed: number }) {
           </span>
         </span>
         <span className="small-trip__side">
-          <span className="hand">{solo(t) ? 'it cost' : 'it cost you'}</span>
+          <span className="hand">{solo(t) ? tr('it cost') : tr('it cost you')}</span>
           <b className="num">{formatWhole(total, t.currency)}</b>
           {t.settled ? (
-            <span className="small-trip__tag small-trip__tag--ok">● All settled</span>
+            <span className="small-trip__tag small-trip__tag--ok">{tr('● All settled')}</span>
           ) : owes.length > 0 ? (
             <span className={`small-trip__tag${owes[0].youPay ? ' small-trip__tag--owe' : ''}`}>{owes[0].text}</span>
           ) : null}
@@ -520,7 +524,11 @@ function WelcomeSlip() {
   const name = user?.user_metadata?.first_name as string | undefined
   return (
     <div className="welcome-slip" role="status">
-      <p>Email confirmed, welcome{name ? ` ${name}` : ''}! Your notebook is ready.</p>
+      <p>
+        {tr('Email confirmed, welcome')}
+        {name ? ` ${name}` : ''}
+        {tr('! Your notebook is ready.')}
+      </p>
     </div>
   )
 }

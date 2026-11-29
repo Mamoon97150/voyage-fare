@@ -1,5 +1,6 @@
 // The restaurant pool "To try" (mockup to-try-v5, 15 Nov): where a link comes from, a place's days,
 // what's already planned on each, and which lines are in the pool.
+import { locale, tr } from './i18n'
 import type { Item, Place, TripDetail } from './trips'
 import { addDays } from './tripText'
 
@@ -19,17 +20,17 @@ export function sourceOf(link: string | null): (Source & { handle: string | null
   if (host === 'instagram.com' || host === 'instagr.am') {
     // instagram.com/<account>/ is an account; /p/, /reel/ … are posts (no account in the address).
     const handle = parts[0] && !['p', 'reel', 'reels', 'tv', 'stories', 'explore'].includes(parts[0]) ? parts[0] : null
-    return { kind: 'instagram', label: 'Instagram', badge: 'IG', handle: handle && `@${handle}`, name: null }
+    return { kind: 'instagram', label: tr('Instagram'), badge: tr('IG'), handle: handle && `@${handle}`, name: null }
   }
   if (host.endsWith('tiktok.com')) {
     const handle = parts.find((p) => p.startsWith('@')) ?? null
-    return { kind: 'tiktok', label: 'TikTok', badge: 'TT', handle, name: null }
+    return { kind: 'tiktok', label: tr('TikTok'), badge: tr('TT'), handle, name: null }
   }
   if (host === 'maps.app.goo.gl' || host === 'goo.gl' || (host.startsWith('google.') && parts[0] === 'maps')) {
     // google.com/maps/place/Pergamino+Caf%C3%A9/@… carries the name.
     const i = parts.indexOf('place')
     const name = i >= 0 && parts[i + 1] ? decodeURIComponent(parts[i + 1].replace(/\+/g, ' ')) : null
-    return { kind: 'maps', label: 'Google Maps', badge: 'G', handle: null, name }
+    return { kind: 'maps', label: tr('Google Maps'), badge: 'G', handle: null, name }
   }
   return { kind: 'web', label: host, badge: '↗', handle: null, name: null }
 }
@@ -62,7 +63,7 @@ export function placeDays(detail: Pick<TripDetail, 'places'>, place: Place): num
   return []
 }
 
-const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
+const weekday = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
 
 /** "Wed 9" for a day of the trip, or null without dates. */
 export const dayDate = (start: string | null, day: number) =>
@@ -98,13 +99,13 @@ export function dayHasCome(start: string | null, day: number | null, today: stri
 }
 
 export const MEALS = [
-  ['breakfast', 'Breakfast'],
-  ['lunch', 'Lunch'],
-  ['dinner', 'Dinner'],
+  ['breakfast', tr('Breakfast')],
+  ['lunch', tr('Lunch')],
+  ['dinner', tr('Dinner')],
 ] as const
 
 export const VERDICTS = [
-  ['loved', '♥ Loved it'],
-  ['fine', 'Fine'],
-  ['skip', 'Skip'],
+  ['loved', tr('♥ Loved it')],
+  ['fine', tr('Fine')],
+  ['skip', tr('Skip')],
 ] as const

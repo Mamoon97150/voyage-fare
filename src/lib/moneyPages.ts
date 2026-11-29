@@ -1,19 +1,20 @@
 // Budget and Who paid (build 4, mockups budget-v4 / who-paid-v4): what each card says, worked out
 // from the trip and its money. The database does the sums (BR-13); this file only picks and words.
+import { tr } from './i18n'
 import { formatMoney, num } from './money'
 import { shortDay } from './tripText'
 import type { Item, TripDetail, TripMoney } from './trips'
 import { itemLine, itemTitle, leftLine, type Mode } from './tripView'
 
 export const CATEGORIES: { key: string; label: string }[] = [
-  { key: 'main_transport', label: 'Travel' },
-  { key: 'accommodation', label: 'Stay' },
-  { key: 'local_transport', label: 'Getting around' },
-  { key: 'activities', label: 'Activities' },
-  { key: 'food', label: 'Food' },
-  { key: 'insurance', label: 'Insurance' },
-  { key: 'package', label: 'Package' },
-  { key: 'buffer', label: 'Other' },
+  { key: 'main_transport', label: tr('Travel') },
+  { key: 'accommodation', label: tr('Stay') },
+  { key: 'local_transport', label: tr('Getting around') },
+  { key: 'activities', label: tr('Activities') },
+  { key: 'food', label: tr('Food') },
+  { key: 'insurance', label: tr('Insurance') },
+  { key: 'package', label: tr('Package') },
+  { key: 'buffer', label: tr('Other') },
 ]
 
 export type MoneyLine = {
@@ -63,10 +64,10 @@ export function categoryLines(detail: TripDetail, money: TripMoney, viewer: stri
     const word =
       zero && items.length > 0
         ? inPackage
-          ? 'in the package'
+          ? tr('in the package')
           : items.every((i) => i.status === 'booked' || i.status === 'paid')
-            ? 'Included'
-            : 'Free'
+            ? tr('Included')
+            : tr('Free')
         : undefined
     const meta = [
       key === 'package' ? packageCovers(detail) : names,
@@ -166,7 +167,8 @@ export function notCounted(detail: TripDetail): string[] {
 
 // ── Who paid ────────────────────────────────────────────────────────────────
 
-const nameOf = (detail: TripDetail, id: string | null) => detail.travellers.find((t) => t.id === id)?.name ?? 'Someone'
+const nameOf = (detail: TripDetail, id: string | null) =>
+  detail.travellers.find((t) => t.id === id)?.name ?? tr('Someone')
 
 // Who pays together (build 10): a group settles up as one. A "party" is a group, or someone on their own.
 
@@ -202,9 +204,9 @@ function partyOf(detail: TripDetail, travellerId: string | null): Party | undefi
 
 /** How a party is called to the viewer: "you", "you two", "your group", or its name. */
 function partyWords(party: Party | undefined, viewer: string | null): string {
-  if (!party) return 'Someone'
+  if (!party) return tr('Someone')
   if (viewer && party.members.includes(viewer)) {
-    return party.members.length === 1 ? 'you' : party.members.length === 2 ? 'you two' : 'your group'
+    return party.members.length === 1 ? 'you' : party.members.length === 2 ? tr('you two') : tr('your group')
   }
   return party.name
 }
@@ -221,7 +223,7 @@ export function headline(detail: TripDetail, money: TripMoney, viewer: string | 
   const paid = num(grouped ? row?.paid : b?.paid) ?? 0
   const share = num(grouped ? row?.share_of_paid : b?.share_of_paid) ?? 0
   const currency = detail.trip.currency
-  const who = grouped ? (mine!.members.length === 2 ? 'You two' : 'Your group') : 'You'
+  const who = grouped ? (mine!.members.length === 2 ? tr('You two') : tr('Your group')) : tr('You')
   const words =
     Math.abs(balance) < 0.5
       ? `${who === 'You' ? 'You’re' : `${who} are`} all square`
@@ -232,7 +234,12 @@ export function headline(detail: TripDetail, money: TripMoney, viewer: string | 
     words,
     amount: Math.abs(balance) < 0.5 ? null : Math.abs(balance),
     owed: balance > 0,
-    sub: `${who.toLowerCase()} paid ${formatMoney(Math.round(paid), currency)} · your share of it is ${formatMoney(Math.round(share), currency)}`,
+    sub: tr(
+      '{0} paid {1} · your share of it is {2}',
+      who.toLowerCase(),
+      formatMoney(Math.round(paid), currency),
+      formatMoney(Math.round(share), currency),
+    ),
   }
 }
 
@@ -263,7 +270,7 @@ export function balanceLines(detail: TripDetail, money: TripMoney) {
     ]
       .filter(Boolean)
       .join(' · ')
-  const tagOf = (balance: number) => (Math.abs(balance) < 0.5 ? 'settled' : balance > 0 ? 'is owed' : 'owes')
+  const tagOf = (balance: number) => (Math.abs(balance) < 0.5 ? 'settled' : balance > 0 ? tr('is owed') : 'owes')
   // Groups settle as one: one row per group (build 10).
   if (hasGroups(detail) && money.parties) {
     return parties(detail).map((p) => {
@@ -278,7 +285,7 @@ export function balanceLines(detail: TripDetail, money: TripMoney) {
         members: p.members,
         meta: words(num(row?.paid) ?? 0, num(row?.share_of_paid) ?? 0),
         balance,
-        tag: p.members.length > 1 && tag !== 'settled' ? (tag === 'is owed' ? 'are owed' : 'owe') : tag,
+        tag: p.members.length > 1 && tag !== 'settled' ? (tag === 'is owed' ? tr('are owed') : 'owe') : tag,
       }
     })
   }
@@ -319,7 +326,7 @@ export function betweenLines(detail: TripDetail, money: TripMoney, viewer: strin
       if (item) why.set(key, [...(why.get(key) ?? []), item.name])
     }
   }
-  const name = (id: string) => detail.travellers.find((t) => t.id === id)?.name ?? 'Someone'
+  const name = (id: string) => detail.travellers.find((t) => t.id === id)?.name ?? tr('Someone')
   return [...net.entries()].flatMap(([key, value]) => {
     if (Math.abs(value) < 0.5) return []
     const [a, b] = key.split('|')
@@ -353,9 +360,9 @@ export function paidLines(detail: TripDetail, viewer: string | null) {
       const amount = num(detail.amounts.find((a) => a.item_id === i.id)?.actual)
       const sharedBy = detail.shares.filter((s) => s.item_id === i.id).length
       const who = i.paid_each
-        ? 'each paid their own share'
+        ? tr('each paid their own share')
         : i.paid_by === viewer
-          ? 'paid by you'
+          ? tr('paid by you')
           : `paid by ${nameOf(detail, i.paid_by)}`
       const when = i.paid_on && !i.paid_each ? ` on ${shortDay(i.paid_on)}` : ''
       const own =
@@ -415,30 +422,30 @@ export function repaymentLines(detail: TripDetail, money: TripMoney, viewer: str
     id: r.id,
     words:
       r.to_traveller === viewer
-        ? `${nameOf(detail, r.from_traveller)} paid you back`
+        ? tr('{0} paid you back', nameOf(detail, r.from_traveller))
         : r.from_traveller === viewer
-          ? `You paid ${nameOf(detail, r.to_traveller)} back`
-          : `${nameOf(detail, r.from_traveller)} paid ${nameOf(detail, r.to_traveller)} back`,
+          ? tr('You paid {0} back', nameOf(detail, r.to_traveller))
+          : tr('{0} paid {1} back', nameOf(detail, r.from_traveller), nameOf(detail, r.to_traveller)),
     meta: [shortDay(r.paid_on), r.note].filter(Boolean).join(' · '),
     amount: Number(r.amount),
   }))
 }
 
 const COVER_CATEGORY: Record<string, string> = {
-  main_transport: 'Travel',
-  accommodation: 'Stay',
-  local_transport: 'Getting around',
-  activities: 'Activities',
-  food: 'Food',
-  insurance: 'Insurance',
-  buffer: 'Other',
+  main_transport: tr('Travel'),
+  accommodation: tr('Stay'),
+  local_transport: tr('Getting around'),
+  activities: tr('Activities'),
+  food: tr('Food'),
+  insurance: tr('Insurance'),
+  buffer: tr('Other'),
 }
 
 /** The Package category's meta: "covers Travel · Stay · Getting around". */
 function packageCovers(detail: TripDetail): string | null {
   const cats = new Set(detail.items.filter((i) => i.package_id && i.status !== 'dropped').map((i) => i.category))
   const words = CATEGORIES.filter((c) => cats.has(c.key)).map((c) => COVER_CATEGORY[c.key])
-  return words.length ? `covers ${words.join(' · ')}` : null
+  return words.length ? tr('covers {0}', words.join(' · ')) : null
 }
 
 /** "+ the stay, in the package", "+ 3 lines in the package" (by place). */
@@ -447,13 +454,13 @@ function inPackageWords(covered: Item[]): string | null {
   if (covered.length === 1) {
     const what =
       covered[0].kind === 'housing'
-        ? 'the stay'
+        ? tr('the stay')
         : covered[0].kind === 'activity'
-          ? 'the activity'
+          ? tr('the activity')
           : covered[0].kind === 'restaurant'
-            ? 'the meal'
-            : 'the transfer'
-    return `+ ${what}, in the package`
+            ? tr('the meal')
+            : tr('the transfer')
+    return tr('+ {0}, in the package', what)
   }
-  return `+ ${covered.length} lines in the package`
+  return tr('+ {0} lines in the package', covered.length)
 }

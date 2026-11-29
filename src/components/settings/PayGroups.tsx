@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { FormMessage } from '../AuthForm'
 import { joinNames } from '../../lib/moneyPages'
@@ -20,10 +21,12 @@ export function PayGroups({ detail, onChanged }: { detail: TripDetail; onChanged
   return (
     <section className="pay-groups" aria-labelledby="pay-groups-title">
       <h3 className="pay-groups__title" id="pay-groups-title">
-        Who pays together
+        {tr('Who pays together')}
       </h3>
       {groups.length === 0 && editing === null && (
-        <p className="field__hint">A couple, sisters, a family… they settle up as one. Each keeps their own share.</p>
+        <p className="field__hint">
+          {tr('A couple, sisters, a family… they settle up as one. Each keeps their own share.')}
+        </p>
       )}
       <ul className="pay-groups__list">
         {groups.map((g) =>
@@ -42,11 +45,11 @@ export function PayGroups({ detail, onChanged }: { detail: TripDetail; onChanged
               </span>
               <span>
                 <b>{joinNames(members(g).map((m) => m.name))}</b>
-                <small>one share in the balances</small>
+                <small>{tr('one share in the balances')}</small>
               </span>
               {!readOnly && (
                 <button type="button" className="link-button" onClick={() => setEditing(g)}>
-                  Change
+                  {tr('Change')}
                 </button>
               )}
             </li>
@@ -61,7 +64,7 @@ export function PayGroups({ detail, onChanged }: { detail: TripDetail; onChanged
             <span className="add-row__plus" aria-hidden="true">
               +
             </span>
-            People who pay together
+            {tr('People who pay together')}
           </button>
         )
       )}
@@ -92,7 +95,7 @@ function GroupPicker({
   }
 
   async function save() {
-    if (picked.length < 2) return setError('Pick at least 2 people.')
+    if (picked.length < 2) return setError(tr('Pick at least 2 people.'))
     setError(undefined)
     await run(async () => {
       await setPayGroup(detail.trip.id, picked, groupId)
@@ -102,7 +105,7 @@ function GroupPicker({
   }
 
   return (
-    <div className="pay-groups__picker" role="group" aria-label="People who pay together">
+    <div className="pay-groups__picker" role="group" aria-label={tr('People who pay together')}>
       {detail.travellers.map((t) => (
         <label key={t.id} className="pay-groups__check">
           <input type="checkbox" checked={picked.includes(t.id)} onChange={() => toggle(t.id)} />
@@ -111,7 +114,7 @@ function GroupPicker({
           </span>
           <span>
             {t.name}
-            {elsewhere(t.id) && <small> · moves from their group</small>}
+            {elsewhere(t.id) && <small> {tr('· moves from their group')}</small>}
           </span>
         </label>
       ))}
@@ -130,14 +133,14 @@ function GroupPicker({
               }, setError)
             }
           >
-            Not together
+            {tr('Not together')}
           </button>
         )}
         <button type="button" className="button button--quiet" onClick={onDone}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button type="button" className="button button--primary" disabled={busy} onClick={() => void save()}>
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? tr('Saving…') : tr('Save')}
         </button>
       </div>
     </div>

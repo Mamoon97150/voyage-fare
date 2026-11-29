@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { useState } from 'react'
 import { deleteItem, updateTicket, type TicketMode, type TripDetail } from '../../lib/trips'
 import { itemLine, MODES, ticketOf, type LegLine, type Mode } from '../../lib/tripView'
@@ -29,7 +30,7 @@ export function RouteGap({
   const [editing, setEditing] = useState<string | null>(null) // an item id
   if (legs.length === 0) return null
   return (
-    <ul className="legs" aria-label="Travel">
+    <ul className="legs" aria-label={tr('Travel')}>
       {legs.map(({ leg, item, roundTrip }) => {
         // The form opens where the ticket was tapped, in place of its first leg in this gap.
         if (editing === item.id && legs.find((l) => l.item.id === item.id)?.leg.id === leg.id) {
@@ -38,7 +39,7 @@ export function RouteGap({
               <TicketForm
                 detail={detail}
                 initial={ticketOf(detail, item, priceOf(detail, item))}
-                submitLabel="Save"
+                submitLabel={tr('Save')}
                 options={priceInCompare(detail, item)}
                 onSubmit={async (t) => {
                   await updateTicket(item.id, t, priceInCompare(detail, item) !== undefined)
@@ -49,8 +50,8 @@ export function RouteGap({
                   await deleteItem(item.id)
                   onChanged()
                 }}
-                deleteName="this ticket"
-                deleteNote={roundTrip ? 'Both ways go, and its price comes out of the budget.' : undefined}
+                deleteName={tr('this ticket')}
+                deleteNote={roundTrip ? tr('Both ways go, and its price comes out of the budget.') : undefined}
                 onCancel={() => setEditing(null)}
               />
               <WhoFor detail={detail} item={item} onChanged={onChanged} />
@@ -72,7 +73,11 @@ export function RouteGap({
         const line = itemLine(detail, item, viewer, mode)
         const dot = !line.priced ? 'dot--none' : line.confirmed ? 'dot--confirmed' : 'dot--estimated'
         const meta = [
-          roundTrip ? (isReturn ? 'Included in the round trip' : '⇄ Round trip') : MODES[leg.mode as TicketMode]?.label,
+          roundTrip
+            ? isReturn
+              ? tr('Included in the round trip')
+              : tr('⇄ Round trip')
+            : MODES[leg.mode as TicketMode]?.label,
           leg.via && `via ${leg.via}`,
         ]
           .filter(Boolean)
@@ -88,7 +93,7 @@ export function RouteGap({
                 setEditing(item.id)
                 onOpen?.()
               }}
-              aria-label={`Change ${leg.from_name} → ${leg.to_name}`}
+              aria-label={tr('Change {0} → {1}', leg.from_name, leg.to_name)}
             >
               <span className="leg__icon" aria-hidden="true">
                 {MODES[leg.mode as TicketMode]?.icon ?? '•'}

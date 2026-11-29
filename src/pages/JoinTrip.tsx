@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
@@ -45,23 +46,25 @@ export function JoinTrip() {
   if (preview === null) {
     return (
       <Shell>
-        <Notice title="This link doesn’t work">Check you copied the whole link, or ask for a new one.</Notice>
+        <Notice title={tr('This link doesn’t work')}>
+          {tr('Check you copied the whole link, or ask for a new one.')}
+        </Notice>
       </Shell>
     )
   }
   // Opening the link again once in: just open the trip.
   if (preview.state === 'joined') return <Navigate to={`/trips/${preview.trip_id}`} replace />
 
-  const who = preview.invited_by_name ?? 'Someone'
+  const who = preview.invited_by_name ?? tr('Someone')
   if (preview.state !== 'open') {
     const why =
       preview.state === 'used'
-        ? 'Someone already joined the trip with this link.'
-        : 'This invitation was cancelled or has expired.'
+        ? tr('Someone already joined the trip with this link.')
+        : tr('This invitation was cancelled or has expired.')
     return (
       <Shell>
-        <Notice title="This invitation doesn’t work any more">
-          {why} Ask {who} for a new one.
+        <Notice title={tr('This invitation doesn’t work any more')}>
+          {why} {tr('Ask')} {who} {tr('for a new one.')}
         </Notice>
       </Shell>
     )
@@ -82,33 +85,36 @@ export function JoinTrip() {
   return (
     <Shell>
       <SketchBox tape="mustard" className="join__sheet" seed={41}>
-        <p className="join__kicker">{who} invited you to</p>
+        <p className="join__kicker">
+          {who} {tr('invited you to')}
+        </p>
         <h1 className="join__title">{preview.trip_name}</h1>
         {(dates || where) && <p className="join__meta">{[dates, where].filter(Boolean).join(' · ')}</p>}
         <div className="join__you">
           <span className="avatar" aria-hidden="true">
             {preview.traveller_name.slice(0, 1).toUpperCase()}
           </span>
-          <p className="join__hand">on this trip, you are</p>
+          <p className="join__hand">{tr('on this trip, you are')}</p>
           <b>{preview.traveller_name}</b>
         </div>
         {error && <FormMessage tone="error">{error}</FormMessage>}
         {signedIn ? (
           <button type="button" className="button button--primary button--wide" onClick={join} disabled={busy}>
-            {busy ? 'Joining…' : `Join as ${preview.traveller_name}`}
+            {busy ? tr('Joining…') : tr('Join as {0}', preview.traveller_name)}
           </button>
         ) : (
           <>
             <Link to={`/sign-up?next=${next}`} className="button button--primary button--wide">
-              Create my account
+              {tr('Create my account')}
             </Link>
             <Link to={`/sign-in?next=${next}`} className="button button--quiet button--wide">
-              I already have an account
+              {tr('I already have an account')}
             </Link>
           </>
         )}
         <p className="join__small">
-          Not {preview.traveller_name}? Ask {who} for your own link.
+          {tr('Not')} {preview.traveller_name}
+          {tr('? Ask')} {who} {tr('for your own link.')}
         </p>
       </SketchBox>
     </Shell>
@@ -120,7 +126,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="auth">
       <Link to="/" className="auth__brand">
         <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span>Voyage Fare</span>
+        <span>{tr('Voyage Fare')}</span>
       </Link>
       <main className="auth__page join">{children}</main>
     </div>
@@ -133,7 +139,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
       <h1 className="join__title join__title--small">{title}</h1>
       <p className="join__meta">{children}</p>
       <Link to="/" className="button button--quiet button--wide">
-        Go to Voyage Fare
+        {tr('Go to Voyage Fare')}
       </Link>
     </SketchBox>
   )

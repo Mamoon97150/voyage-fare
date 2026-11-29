@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n'
 import { formatWhole } from '../../lib/money'
 import { plural } from '../../lib/tripText'
 import type { LeftLine } from '../../lib/tripView'
@@ -22,7 +23,7 @@ export function LeftWords({
     if (!line.hasPayments || line.leftShown <= 0) return null
     return (
       <span className="item-row__left">
-        {line.paidWord} · {formatWhole(line.leftShown, currency)} left
+        {line.paidWord} · {formatWhole(line.leftShown, currency)} {tr('left')}
       </span>
     )
   }
@@ -31,7 +32,7 @@ export function LeftWords({
     line.dueIn < 0
       ? `balance late by ${plural(-line.dueIn, 'day')}`
       : line.dueIn === 0
-        ? 'balance due today'
+        ? tr('balance due today')
         : `balance due in ${plural(line.dueIn, 'day')}`
   return (
     <span className="item-row__soon">
