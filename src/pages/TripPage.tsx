@@ -15,6 +15,8 @@ import { DayPrompts, WhereWeSleep } from '../components/trip/PlacePrompts'
 import { DayMoments } from '../components/trip/DayMoments'
 import { WhatWeDo, WhereWeEat } from '../components/trip/QuickAdd'
 import { daySections, momentDays, momentsOn } from '../lib/moments'
+import { HomeEnd, TripCover } from '../components/trip/TripCover'
+import { homeEnds } from '../lib/cover'
 import { DayMap } from '../components/trip/DayMap'
 import { dayMap, kmText } from '../lib/dayMap'
 import { PlaceForm } from '../components/trip/PlaceForm'
@@ -138,6 +140,7 @@ export function TripPage() {
   // The trip has started (or is over): "+ Cash" shows on each day (build 10).
   const started = Boolean(detail?.trip.start_date && detail.trip.start_date <= localToday())
   const days = tripDays(detail)
+  const home = homeEnds(detail)
   const meta = tripSubtitle(trip, travellers.length)
   // Tickets with a route are drawn between the places, not listed again here.
   const wholeTrip = items.filter((i) => !i.place_id && !hasLegs(detail, i))
@@ -200,6 +203,8 @@ export function TripPage() {
         </SketchBox>
       ) : (
         <>
+          {wide && <TripCover detail={detail} />}
+          {home.start && <HomeEnd name={trip.home_city as string} />}
           <RouteGap
             detail={detail}
             legs={legsAfter(detail, null)}
@@ -514,6 +519,7 @@ export function TripPage() {
             )
           })}
 
+          {home.end && <HomeEnd name={trip.home_city as string} again />}
           <section aria-labelledby="whole-trip">
             <SketchBox weight="light" dashed className="place place--trip" seed={29}>
               <header className="place__head">
@@ -614,7 +620,8 @@ export function TripPage() {
       <div className="screen screen--trip trip-wide">
         <aside className="trip-wide__side">
           <WideBrand />
-          <TripTopBar title={trip.name} subtitle={meta} />
+          {/* With places, the cover says the dates. */}
+          <TripTopBar title={trip.name} subtitle={places.length ? undefined : meta} />
           <TripNav tripId={trip.id} solo={solo} />
         </aside>
         <div className="trip-wide__main">
