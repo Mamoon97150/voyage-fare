@@ -276,7 +276,7 @@ describe('create an account', () => {
       expect.objectContaining({
         email: 'dana@mail.com',
         password: 'long enough',
-        options: expect.objectContaining({ data: { first_name: 'Dana' } }),
+        options: expect.objectContaining({ data: { first_name: 'Dana', lang: 'en' } }),
       }),
     )
   })
