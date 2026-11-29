@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { homeEnds, nextUp } from './cover'
 import type { TripDetail } from './trips'
+
+// No Supabase settings on GitHub: the cover only needs the rules.
+vi.mock('./supabase', () => ({ supabase: {} }))
 
 const today = '2026-11-28'
 const place = (id: string, name: string, position: number, nights = 3) => ({ id, name, position, nights })

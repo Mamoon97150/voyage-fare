@@ -56,7 +56,8 @@ export default defineConfig({
     // Each database test starts its own Postgres in memory: one worker per core took 20 GB (28 Nov).
     maxWorkers: 2,
     // The "not a robot" check stays off in tests, even with the key in .env.local.
-    env: { VITE_TURNSTILE_SITE_KEY: '' },
+    // Nor the Supabase settings: GitHub has none, so a test that needs them must fail here too.
+    env: { VITE_TURNSTILE_SITE_KEY: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_SUPABASE_URL: '' },
     // The smoke test talks to the real Supabase project with the demo account: run it on demand.
     exclude: [...configDefaults.exclude, 'tests/smoke/**'],
   },
