@@ -668,14 +668,14 @@
 /* On a computer the days stand side by side, what has no day on the right. */
 .days-wide {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  grid-template-columns: minmax(0, 1fr) clamp(21rem, 28%, 30rem);
   gap: var(--space-6);
   align-items: start;
 }
 
 .days-wide__days {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-6);
   align-items: start;
 }
@@ -706,4 +706,24 @@
   .days-wide {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* In a narrow column the buttons go to the next line rather than out of the sheet. */
+.days-wide .add-item__actions,
+.pick__more .add-item__actions {
+  flex-wrap: wrap;
+}
+
+.days-wide__none .pick__more {
+  padding-left: 0;
+}
+
+.days-wide__none .pick__more > * {
+  width: 100%;
+}
+
+.pick__more .confirm-delete .button--danger,
+.days-wide .confirm-delete .button--danger {
+  flex-basis: 10rem;
+  height: auto;
 }

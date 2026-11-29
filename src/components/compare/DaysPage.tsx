@@ -542,7 +542,6 @@ function Waiting({ ctx, item }: { ctx: Ctx; item: Item }) {
                 }}
                 onCancel={() => setOpen(false)}
               />
-              <DeleteLine item={item} onDeleted={onChanged} />
             </>
           )}
         </div>
