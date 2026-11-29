@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { HomeNav } from '../components/HomeNav'
 import { useWide } from '../lib/useWide'
-import { reading, recall, TRIPS } from '../lib/tripCache'
+import { readOnce, recall, TRIPS } from '../lib/tripCache'
 import { FormMessage } from '../components/AuthForm'
 import { HandBar } from '../components/HandBar'
 import { InstallCard, NoConnection } from '../components/PhoneApp'
@@ -48,10 +48,8 @@ export function Trips() {
 
   useEffect(() => {
     let active = true
-    const keepIt = reading(TRIPS)
-    listTrips()
+    readOnce(TRIPS, listTrips)
       .then((t) => {
-        keepIt(t)
         if (!active) return
         setTrips(t)
         setError(undefined)

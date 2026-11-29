@@ -19,7 +19,7 @@ export function keep(key: string, value: unknown) {
  * Call before reading; what it returns keeps the answer. Also when the page was left meanwhile: the
  * next one opens with it instead of "Opening your notebook…".
  */
-export function reading(key: string) {
+function reading(key: string) {
   const mine = ++turn
   const then = era
   newest.set(key, mine)
@@ -28,13 +28,43 @@ export function reading(key: string) {
   }
 }
 
+// The same reading asked twice at once (the page and the menu around it): one is enough. Only while
+// it's on its way and just begun, so a change made meanwhile is never missed.
+const JUST_BEGUN = 1500
+const onTheWay = new Map<string, { since: number; answer: Promise<unknown> }>()
+
+export function readOnce<T>(key: string, read: () => Promise<T>): Promise<T> {
+  const before = onTheWay.get(key)
+  if (before && Date.now() - before.since < JUST_BEGUN) return before.answer as Promise<T>
+  const answer = readFresh(key, read)
+  const mine = { since: Date.now(), answer }
+  onTheWay.set(key, mine)
+  const done = () => {
+    if (onTheWay.get(key) === mine) onTheWay.delete(key)
+  }
+  answer.then(done, done)
+  return answer
+}
+
+/** After a change: read again, whatever is on its way. */
+export function readFresh<T>(key: string, read: () => Promise<T>): Promise<T> {
+  onTheWay.delete(key)
+  const keepIt = reading(key)
+  return read().then((value) => {
+    keepIt(value ?? undefined)
+    return value
+  })
+}
+
 export const forget = (key: string) => {
+  onTheWay.delete(key)
   newest.delete(key)
   kept.delete(key)
 }
 
 export function forgetTrips() {
   era++
+  onTheWay.clear()
   newest.clear()
   kept.clear()
 }

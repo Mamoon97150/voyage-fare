@@ -9,7 +9,7 @@ import { Loading } from '../lib/auth'
 import { getMoney, type TripDetail, type TripMoney } from '../lib/trips'
 import { tripSubtitle } from '../lib/tripText'
 import { budgetView, isSolo, type Mode } from '../lib/tripView'
-import { reading, recall, tripKey } from '../lib/tripCache'
+import { readFresh, readOnce, recall, tripKey } from '../lib/tripCache'
 import { FormMessage } from './AuthForm'
 import { Columns } from './Columns'
 import { SketchBox } from './Sketch'
@@ -42,7 +42,9 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   const { session } = useAuth()
   const key = `money:${demo?.base ?? ''}:${tripId}`
   const [data, setData] = useState<Data | undefined>(() => {
-    const before = recall<Data>(key)
+    const last = recall<Data>(key)
+    // Deleted or not shared any more: never kept on screen.
+    const before = last?.detail ? last : undefined
     // Coming from Trip or Compare: the notebook is open already, only the amounts are missing.
     const detail = recall<TripDetail>(tripKey(demo?.base, tripId))
     return before ?? (detail && { detail, money: undefined })
@@ -51,26 +53,25 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   const [mode, setMode] = useState<Mode>('mine')
   const viewer = useViewer(data?.detail, session?.user.id)
 
-  const fetchAll = useCallback(async () => {
-    const keepTrip = reading(tripKey(demo?.base, tripId))
-    const keepPage = reading(key)
-    const trip = loadTrip(demo, tripId).then((t) => {
-      keepTrip(t ?? undefined)
-      return t
-    })
-    // Read at the same time, not one after the other. A share link never shows who paid what: no money side.
-    const [detail, money] = await Promise.all([trip, demo?.share ? null : getMoney(tripId)])
-    const d: Data = { detail, money: !detail ? null : demo?.share ? (detail.shared?.money ?? null) : money }
-    keepPage(d.detail ? d : undefined)
-    return d
-  }, [demo, tripId, key])
+  const fetchAll = useCallback(
+    (read: typeof readOnce): Promise<Data> =>
+      read(key, async () => {
+        // Read at the same time, not one after the other. A share link never shows who paid what: no money side.
+        const [detail, money] = await Promise.all([
+          read(tripKey(demo?.base, tripId), () => loadTrip(demo, tripId)),
+          demo?.share ? null : getMoney(tripId),
+        ])
+        if (!detail) return { detail, money: null }
+        return { detail, money: demo?.share ? (detail.shared?.money ?? null) : money }
+      }),
+    [demo, tripId, key],
+  )
 
   useEffect(() => {
     let active = true
-    fetchAll()
+    fetchAll(readOnce)
       .then((d) => {
-        if (!active) return
-        setData(d)
+        if (active) setData(d)
       })
       .catch((e) => active && !recall(key) && setError(explainAuthError(e).message))
     return () => {
@@ -79,7 +80,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
   }, [fetchAll, key])
 
   const reload = () =>
-    void fetchAll()
+    void fetchAll(readFresh)
       .then(setData)
       .catch((e) => setError(explainAuthError(e).message))
 

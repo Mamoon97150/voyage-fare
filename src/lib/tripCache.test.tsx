@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { forget, forgetTrips, keep, reading, recall, TRIPS } from './tripCache'
+import { forget, forgetTrips, keep, readFresh, readOnce, recall, TRIPS } from './tripCache'
 import { useTrip } from './useTrip'
 
 const loadTrip = vi.hoisted(() => vi.fn())
@@ -82,20 +82,43 @@ describe('a trip opened a moment ago', () => {
     render(<Page id="t" />)
     expect(screen.getByText('Japan')).toBeInTheDocument()
   })
-  it('an older reading never replaces a newer one, nor comes back after it was forgotten', () => {
-    const [older, newer] = [reading('t'), reading('t')]
-    newer('new')
-    older('old')
+  it('an older reading never replaces a newer one, nor comes back after it was forgotten', async () => {
+    let old: (v: string) => void = () => {}
+    const first = readFresh('t', () => new Promise<string>((r) => (old = r)))
+    await readFresh('t', async () => 'new')
+    old('old')
+    await first
     expect(recall('t')).toBe('new')
-    const list = reading(TRIPS)
+    let gone: (v: string) => void = () => {}
+    const list = readFresh(TRIPS, () => new Promise<string>((r) => (gone = r)))
     forget(TRIPS)
-    list(['deleted'])
+    gone('deleted')
+    await list
     expect(recall(TRIPS)).toBeUndefined()
   })
-  it('read for an account that left meanwhile: not kept', () => {
-    const late = reading('t')
+  it('read for an account that left meanwhile: not kept', async () => {
+    let late: (v: string) => void = () => {}
+    const reading = readFresh('t', () => new Promise<string>((r) => (late = r)))
     forgetTrips()
     late('theirs')
+    await reading
     expect(recall('t')).toBeUndefined()
+  })
+  it('asked twice at once: read once; after a change: read again', async () => {
+    const read = vi.fn(() => new Promise<string>(() => {}))
+    void readOnce('t', read)
+    void readOnce('t', read)
+    expect(read).toHaveBeenCalledTimes(1)
+    void readFresh('t', read)
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+  it('one that has been on its way for a while isn’t waited for', () => {
+    vi.useFakeTimers()
+    const read = vi.fn(() => new Promise<string>(() => {}))
+    void readOnce('t', read)
+    vi.advanceTimersByTime(2000)
+    void readOnce('t', read)
+    expect(read).toHaveBeenCalledTimes(2)
+    vi.useRealTimers()
   })
 })

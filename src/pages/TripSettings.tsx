@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
 import { Loading } from '../lib/auth'
-import { reading, recall, tripKey } from '../lib/tripCache'
+import { readFresh, readOnce, recall, tripKey } from '../lib/tripCache'
 import { useAuth } from '../lib/authContext'
 import { explainAuthError } from '../lib/authForm'
 import { getTrip, isTripOwner, type TripDetail } from '../lib/trips'
@@ -29,10 +29,11 @@ export function TripSettings() {
   const [loadError, setLoadError] = useState<string>()
 
   const load = useCallback(async () => {
-    const keepIt = reading(tripKey(undefined, tripId))
     try {
-      const [d, o] = await Promise.all([getTrip(tripId), session ? isTripOwner(tripId, session.user.id) : false])
-      keepIt(d ?? undefined)
+      const [d, o] = await Promise.all([
+        readFresh(tripKey(undefined, tripId), () => getTrip(tripId)),
+        session ? isTripOwner(tripId, session.user.id) : false,
+      ])
       setDetail(d)
       setOwner(o)
     } catch (e) {
@@ -50,10 +51,11 @@ export function TripSettings() {
 
   useEffect(() => {
     let active = true
-    const keepIt = reading(tripKey(undefined, tripId))
-    Promise.all([getTrip(tripId), session ? isTripOwner(tripId, session.user.id) : false])
+    Promise.all([
+      readOnce(tripKey(undefined, tripId), () => getTrip(tripId)),
+      session ? isTripOwner(tripId, session.user.id) : false,
+    ])
       .then(([d, o]) => {
-        keepIt(d ?? undefined)
         if (!active) return
         setDetail(d)
         setOwner(o)
