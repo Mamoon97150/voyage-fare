@@ -22,7 +22,7 @@ export function DemoStrip({ detail }: { detail: TripDetail }) {
       ) : (
         <p>
           <b className="demo-strip__kicker">{tr('Demo')}</b>
-          {tr('A real trip, the names changed. Look around: nothing you do here is saved.')}
+          {tr('Based on a real trip, still being planned. Look around: nothing you do here is saved.')}
         </p>
       )}
       <Link to={demo.share ? '/' : '/sign-up'} className="demo-strip__make">

@@ -153,7 +153,7 @@ function LeftToPayCard({
         <p>{tr('Still to pay')}</p>
         <b className="num">{formatWhole(left.total, currency)}</b>
         <span>
-          {tr('on')} {plural(left.lines.length, 'line')}
+          {tr('on {0}', plural(left.lines.length, 'line'))}
           {left.late ? tr(' · {0} late', left.late) : ''}
         </span>
       </div>

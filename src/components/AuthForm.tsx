@@ -149,12 +149,12 @@ export function ResendLink({
   )
 }
 
-/** "just looking? Try it with a real trip ›" under the account forms (sign-in polish, 15 Nov). */
+/** "just looking? Try it with a sample trip ›" under the account forms (sign-in polish, 15 Nov). */
 export function JustLooking() {
   return (
     <p className="just-looking">
       <span className="hand">{tr('just looking?')}</span>
-      <Link to="/demo">{tr('Try it with a real trip ›')}</Link>
+      <Link to="/demo">{tr('Try it with a sample trip ›')}</Link>
     </p>
   )
 }

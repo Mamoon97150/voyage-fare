@@ -243,6 +243,12 @@ export function subjectsFor(detail: TripDetail, tab: Tab): Subject[] {
   return pages
 }
 
+/** The first place whose stay has several options and none chosen. */
+export const stayToChoose = (detail: TripDetail): string | undefined =>
+  subjectsFor(detail, 'stay').find((s) =>
+    s.items.some((i) => i.status === 'idea' && detail.options.filter((o) => o.item_id === i.id).length > 1),
+  )?.key
+
 /** A tab gets a mustard dot when something in it is still to decide: an item with no chosen option. */
 export function tabToDecide(detail: TripDetail, tab: Tab): boolean {
   if (tab === 'days') {

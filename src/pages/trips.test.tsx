@@ -21,7 +21,7 @@ describe('your trips', () => {
     open('/trips')
     expect(await screen.findByText('Your first trip')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '+ Start a trip' })).toHaveAttribute('href', '/trips/new')
-    expect(screen.getByRole('link', { name: 'or look at a real trip first ›' })).toHaveAttribute('href', '/demo')
+    expect(screen.getByRole('link', { name: 'or look at a sample trip first ›' })).toHaveAttribute('href', '/demo')
   })
 
   it('right after confirming the email: a welcome note, once', async () => {

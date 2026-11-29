@@ -13,7 +13,7 @@ import { TripPage } from './TripPage'
 import { WhoPaid } from './WhoPaid'
 
 /**
- * The demo trip (build 7, step 3, mockup demo-v5): a real trip, the names changed, read-only and
+ * The demo trip (build 7, step 3, mockup demo-v5): a sample trip based on a real one, read-only and
  * open without signing up. The same pages as a trip, under /demo; "See it as" is shared by them.
  */
 export function Demo() {

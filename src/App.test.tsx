@@ -67,10 +67,10 @@ describe('home', () => {
     expect(screen.getAllByText('Voyage Fare')).toHaveLength(2) // the bar and the footer
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/what it really costs/)
     // The demo is the main button (build 7, step 3); creating a notebook comes next.
-    const demo = await screen.findAllByRole('link', { name: 'Try it with a real trip' })
+    const demo = await screen.findAllByRole('link', { name: 'Try it with a sample trip' })
     expect(demo[0]).toHaveAttribute('href', '/demo')
     expect(screen.getAllByRole('link', { name: /create (my|your) notebook/i })[0]).toHaveAttribute('href', '/sign-up')
-    // A real trip as a sample, then how it works in three steps.
+    // A sample trip, then how it works in three steps.
     expect(screen.getByRole('heading', { name: 'Colombia & Panama' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How it works' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Who paid what, settled' })).toBeInTheDocument()
@@ -171,7 +171,7 @@ describe('sign in', () => {
 
   it('just looking: the demo is one tap away', async () => {
     open('/sign-in')
-    expect(await screen.findByRole('link', { name: 'Try it with a real trip ›' })).toHaveAttribute('href', '/demo')
+    expect(await screen.findByRole('link', { name: 'Try it with a sample trip ›' })).toHaveAttribute('href', '/demo')
   })
 })
 
@@ -362,7 +362,7 @@ describe('your account', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     const menu = document.getElementById('site-menu') as HTMLElement
     expect(within(menu).getByRole('link', { name: /How it works/ })).toHaveAttribute('href', '/#how')
-    expect(within(menu).getByRole('link', { name: /See a real trip/ })).toHaveAttribute('href', '/demo')
+    expect(within(menu).getByRole('link', { name: /See a sample trip/ })).toHaveAttribute('href', '/demo')
     expect(within(menu).getByText('soon')).toBeInTheDocument() // the story, until it's written
     expect(within(menu).getByRole('link', { name: /Contact/ })).toHaveAttribute('href', 'mailto:hello@voyagefare.app')
     expect(within(menu).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')

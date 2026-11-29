@@ -397,12 +397,18 @@ export function paidLines(detail: TripDetail, viewer: string | null) {
     .map((i) => {
       const amount = num(detail.amounts.find((a) => a.item_id === i.id)?.actual)
       const sharedBy = detail.shares.filter((s) => s.item_id === i.id).length
-      const who = i.paid_each
+      // Paid through payments (a deposit, a balance): who paid is written there, not on the line.
+      const parts = i.paid_by || i.paid_each ? [] : detail.payments.filter((p) => p.item_id === i.id)
+      const each = i.paid_each || (parts.length > 0 && parts.every((p) => p.paid_each))
+      const payer = i.paid_by ?? parts[0]?.paid_by ?? null
+      const who = each
         ? tr('each paid their own share')
-        : i.paid_by === viewer
-          ? tr('paid by you')
-          : tr('paid by {0}', nameOf(detail, i.paid_by))
-      const when = i.paid_on && !i.paid_each ? tr(' on {0}', shortDay(i.paid_on)) : ''
+        : parts.some((p) => p.paid_each || p.paid_by !== payer)
+          ? tr('paid in {0} parts', parts.length)
+          : payer === viewer
+            ? tr('paid by you')
+            : tr('paid by {0}', nameOf(detail, payer))
+      const when = i.paid_on && !each ? tr(' on {0}', shortDay(i.paid_on)) : ''
       const own =
         i.actual_currency && i.actual_currency !== detail.trip.currency
           ? formatMoney(num(i.actual_amount), i.actual_currency)

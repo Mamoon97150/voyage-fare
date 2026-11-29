@@ -1,5 +1,5 @@
 import { tr } from '../lib/i18n'
-import { tripBase, useTripId, useViewer } from '../lib/demo'
+import { tripBase, useTripId, useViewer, useDemo } from '../lib/demo'
 import { DemoStrip, YourTurn, demoShare } from '../components/DemoParts'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -28,6 +28,7 @@ import {
   subjectsFor,
   tabOr,
   tabsFor,
+  stayToChoose,
   tabToDecide,
   type Sort,
   type Subject,
@@ -76,6 +77,7 @@ export function Compare() {
   const { detail, loadError, load } = useTrip(tripId)
   const viewer = useViewer(detail, session?.user.id)
   const [mode, setMode] = useState<Mode>('mine')
+  const demo = useDemo()
 
   if (loadError) {
     return (
@@ -101,11 +103,13 @@ export function Compare() {
     )
   }
 
-  const tab = tabOr(detail, params.get('tab'))
+  // The demo opens on a stay still to choose, the best of Compare at once.
+  const first = detail.trip.is_demo && !demo?.share && !params.has('tab') ? stayToChoose(detail) : undefined
+  const tab = first ? 'stay' : tabOr(detail, params.get('tab'))
   const subjects = subjectsFor(detail, tab)
   const index = Math.max(
     0,
-    subjects.findIndex((s) => s.key === params.get('page')),
+    subjects.findIndex((s) => s.key === (first ?? params.get('page'))),
   )
   const subject = subjects[index]
   const solo = isSolo(detail)

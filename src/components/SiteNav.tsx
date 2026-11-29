@@ -12,7 +12,7 @@ import { SketchBox } from './Sketch'
 
 const LINKS = [
   { to: '/#how', label: tr('How it works') },
-  { to: DEMO_LINK, label: tr('See a real trip'), note: tr('the demo, no sign-up') },
+  { to: DEMO_LINK, label: tr('See a sample trip'), note: tr('the demo, no sign-up') },
 ] as const
 
 function Story({ onClick }: { onClick?: () => void }) {

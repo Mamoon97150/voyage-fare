@@ -9,7 +9,7 @@ vi.mock('../lib/places', async (original) => ({
   searchPlaces: (await import('../test/fakes')).data.searchPlaces,
 }))
 
-// Mockup demo-v5 (15 Nov): a real trip, names changed, read-only, open without signing up.
+// Mockup demo-v5 (15 Nov): a sample trip, read-only, open without signing up.
 const travellers = [
   { id: 'a', name: 'Ana', user_id: null, position: 1 },
   { id: 'b', name: 'Bea', user_id: null, position: 2 },
@@ -80,7 +80,7 @@ describe('the demo', () => {
     data.getDemoTripId.mockResolvedValue('demo')
     data.getTrip.mockResolvedValue(demoTrip())
     open('/demo')
-    expect(await screen.findByText(/A real trip, the names changed/)).toBeInTheDocument()
+    expect(await screen.findByText(/Based on a real trip, still being planned/)).toBeInTheDocument()
     expect(data.getTrip).toHaveBeenCalledWith('demo')
     expect(screen.getByRole('link', { name: 'Make my own ›' })).toHaveAttribute('href', '/sign-up')
     expect(screen.getByRole('radio', { name: 'Ana’s share' })).toBeInTheDocument()

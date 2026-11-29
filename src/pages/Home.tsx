@@ -9,7 +9,7 @@ import { useAuth } from '../lib/authContext'
 
 /**
  * The welcome page, before signing in (mockup trips-welcome-v5, 15 Nov): the palm-tree sketch, what
- * it's for, a real trip as a sample (names hidden), how it works in three small pieces of the app,
+ * it's for, a sample trip, how it works in three small pieces of the app,
  * four short facts, and who made it.
  */
 export function Home() {
@@ -82,10 +82,10 @@ export function Home() {
             <SketchBox weight="light" className="welcome-mini" seed={92}>
               <div className="welcome-people">
                 {[
-                  ['A', '3 452 €', 'you'],
-                  ['B', '3 074 €', 'Bea'],
-                  ['C', '2 754 €', 'Cleo'],
-                  ['E', '2 820 €', 'Eva'],
+                  ['A', '1 882 €', 'you'],
+                  ['B', '1 791 €', 'Bea'],
+                  ['C', '1 822 €', 'Cleo'],
+                  ['E', '1 822 €', 'Eva'],
                 ].map(([initial, amount, name]) => (
                   <span key={name}>
                     <span className={`avatar${name === 'you' ? ' avatar--me' : ''}`} aria-hidden="true">
@@ -104,17 +104,17 @@ export function Home() {
             <SketchBox weight="light" className="welcome-mini" seed={93}>
               <p className="welcome-owe">
                 <span className="avatar" aria-hidden="true">
-                  B
-                </span>
-                {tr('Bea pays you')}
-                <b className="num">354 €</b>
-              </p>
-              <p className="welcome-owe">
-                <span className="avatar" aria-hidden="true">
                   E
                 </span>
                 {tr('Eva pays you')}
-                <b className="num">236 €</b>
+                <b className="num">781 €</b>
+              </p>
+              <p className="welcome-owe">
+                <span className="avatar" aria-hidden="true">
+                  C
+                </span>
+                {tr('Cleo pays you')}
+                <b className="num">661 €</b>
               </p>
             </SketchBox>
           </Step>
@@ -161,7 +161,7 @@ function Actions({ signedIn, end = false }: { signedIn: boolean; end?: boolean }
     return (
       <div className="welcome-actions">
         <Link to={DEMO_LINK ?? '/sign-up'} className="button button--primary">
-          {DEMO_LINK ? tr('Try it with a real trip') : tr('Create my notebook')}
+          {DEMO_LINK ? tr('Try it with a sample trip') : tr('Create my notebook')}
         </Link>
         <p className="welcome-actions__small">
           {DEMO_LINK ? (
@@ -179,7 +179,7 @@ function Actions({ signedIn, end = false }: { signedIn: boolean; end?: boolean }
     <div className="welcome-actions">
       {DEMO_LINK && (
         <Link to={DEMO_LINK} className="button button--primary">
-          {tr('Try it with a real trip')}
+          {tr('Try it with a sample trip')}
         </Link>
       )}
       <Link to="/sign-up" className={`button ${DEMO_LINK ? 'button--quiet' : 'button--primary'}`}>
@@ -192,11 +192,11 @@ function Actions({ signedIn, end = false }: { signedIn: boolean; end?: boolean }
   )
 }
 
-/** A real trip (Colombia & Panama, the names hidden), with the screen's one tape. */
+/** The demo trip (Colombia & Panama; its figures are the demo’s), with the screen's one tape. */
 function SampleTrip() {
   return (
     <SketchBox tape="mustard" className="welcome-sample" seed={81}>
-      <p className="hand welcome-sample__label">{tr('a real trip, 4 travellers')}</p>
+      <p className="hand welcome-sample__label">{tr('a sample trip, 4 travellers')}</p>
       <div className="big-trip__kicker">
         <span className="countdown countdown--now">{tr('14 nights · 5 places')}</span>
         <span className="avatars" aria-label={tr('Ana (you), Bea, Cleo, Eva')}>
@@ -218,16 +218,16 @@ function SampleTrip() {
       </p>
       <div className="card-share">
         <div className="card-share__row">
-          <span className="card-share__figure num">3 452 €</span>
+          <span className="card-share__figure num">1 882 €</span>
           <span className="card-share__words">{tr('your share')}</span>
         </div>
-        <HandBar confirmed={0.993} estimated={0.007} target={null} over={false} />
+        <HandBar confirmed={0.548} estimated={0.452} target={null} over={false} />
         <div className="card-share__legend num">
           <span>
-            <b className="card-share__confirmed">3 428 €</b> {tr('confirmed')}
+            <b className="card-share__confirmed">1 031 €</b> {tr('confirmed')}
           </span>
           <span>
-            <b className="card-share__estimated">25 €</b> {tr('still estimated')}
+            <b className="card-share__estimated">851 €</b> {tr('still estimated')}
           </span>
         </div>
       </div>

@@ -105,7 +105,7 @@ export function Trips() {
                 {tr('+ Start a trip')}
               </Link>
               <Link to="/demo" className="empty__demo">
-                {tr('or look at a real trip first ›')}
+                {tr('or look at a sample trip first ›')}
               </Link>
             </SketchBox>
           )}
@@ -263,7 +263,7 @@ function StartATrip({ trips }: { trips: TripCard[] }) {
           <SketchBox weight="light" dashed className="new-page start" seed={66}>
             <Icon name="eye" size={30} />
             <b>{tr('See the demo')}</b>
-            <span className="hand">{tr('a real trip, names hidden')}</span>
+            <span className="hand">{tr('a sample trip')}</span>
           </SketchBox>
         </Link>
       </div>

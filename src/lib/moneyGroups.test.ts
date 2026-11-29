@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanceLines, betweenLines, headline, joinNames, parties, settleWords } from './moneyPages'
+import { balanceLines, betweenLines, headline, joinNames, paidLines, parties, settleWords } from './moneyPages'
 import type { TripDetail, TripMoney } from './trips'
 
 // Build 10 (mockup money-v6): Djamina & Danielle pay together, so do Peggy & Gabriel.
@@ -87,5 +87,29 @@ describe('who pays together', () => {
       between: [...money.between!, { ...money.between![0], owed_by: 'da', owed_to: 'dj', item_id: null }],
     }
     expect(betweenLines(detail, repaid as TripMoney, 'dj')).toEqual([])
+  })
+})
+
+describe('paid through payments', () => {
+  const pay = (paid_by: string | null) => ({ item_id: 'h', paid_by, paid_each: paid_by === null })
+  const words = (...payments: unknown[]) =>
+    paidLines(
+      {
+        ...detail,
+        items: [{ id: 'h', name: 'Hotel', status: 'paid', paid_by: null, paid_each: false, paid_on: null }],
+        options: [],
+        legs: [],
+        places: [],
+        amounts: [],
+        shares: [],
+        payments,
+      } as unknown as TripDetail,
+      'dj',
+    )[0].meta
+  it('says who, never "Someone"', () => {
+    expect(words(pay('pe'))).toBe('paid by Peggy')
+    expect(words(pay('dj'), pay('dj'))).toBe('paid by you')
+    expect(words(pay(null))).toBe('each paid their own share')
+    expect(words(pay('pe'), pay('ga'))).toBe('paid in 2 parts')
   })
 })
