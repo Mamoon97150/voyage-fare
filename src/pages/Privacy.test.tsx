@@ -18,6 +18,14 @@ it('without PostHog, the page doesn’t speak of it', async () => {
   expect(screen.queryByRole('switch', { name: /Count my visits/ })).toBeNull()
 })
 
+it('the browser already says no: said so, no switch that would do nothing', async () => {
+  vi.stubGlobal('navigator', { ...navigator, userAgent: 'test', language: 'en', globalPrivacyControl: true })
+  vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test')
+  open('/privacy')
+  expect(await screen.findByText(/Your browser asks not to be counted/)).toBeInTheDocument()
+  expect(screen.queryByRole('switch')).toBeNull()
+})
+
 it('with it, the page says what’s counted, and the switch stops it', async () => {
   const sent = vi.fn(() => Promise.resolve(new Response()))
   vi.stubGlobal('fetch', sent)

@@ -50,12 +50,23 @@ const key = () => import.meta.env.VITE_POSTHOG_KEY as string | undefined
 /** Is it plugged in at all? (The Privacy page only speaks of it then.) */
 export const statsReady = () => Boolean(key())
 
-/** Said no here, or in the browser ("Do Not Track", Global Privacy Control). */
-export function statsWanted(): boolean {
+/** The browser itself asks not to be counted ("Do Not Track", Global Privacy Control). */
+export function browserSaysNo(): boolean {
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean }
-  if (nav.doNotTrack === '1' || nav.globalPrivacyControl) return false
-  return statsChoice()
+  return nav.doNotTrack === '1' || Boolean(nav.globalPrivacyControl)
 }
+
+// Robots that say so: search engines, link previews, page checkers, Vercel's screenshots. Read on the
+// device, never sent. Not "facebook" or "instagram" alone: their apps' own browsers hold real people.
+const ROBOT =
+  /bot\b|bots\b|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|vercel|facebookexternalhit|whatsapp\/|embedly|curl\/|wget\/|python-|puppeteer|playwright/i
+
+/** A robot (Cubot is a phone, not one), or a browser driven by a program. One that pretends to be a person isn't caught. */
+export const isRobot = () =>
+  Boolean(navigator.webdriver) || ROBOT.test((navigator.userAgent ?? '').replace(/cubot/gi, ''))
+
+/** Nobody said no, here or in the browser. */
+export const statsWanted = () => !browserSaysNo() && statsChoice()
 
 export function statsChoice(): boolean {
   try {
@@ -82,7 +93,7 @@ let visit: string | undefined
 export function count<E extends keyof Events>(event: E, ...[details]: Events[E] extends undefined ? [] : [Events[E]]) {
   try {
     const api_key = key()
-    if (!api_key || !statsWanted()) return
+    if (!api_key || !statsWanted() || isRobot()) return
     visit ??= crypto.randomUUID()
     void fetch(URL, {
       method: 'POST',

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { count, pageKind, setStatsChoice, statsReady } from './stats'
+import { count, isRobot, pageKind, setStatsChoice, statsReady } from './stats'
 
 const sent = vi.fn(() => Promise.resolve(new Response()))
 const body = (n = 0) => JSON.parse((sent.mock.calls as unknown as [string, RequestInit][])[n][1].body as string)
@@ -46,6 +46,34 @@ describe('anonymous numbers', () => {
     vi.stubGlobal('navigator', { doNotTrack: '1' })
     count('place_added')
     vi.stubGlobal('navigator', { globalPrivacyControl: true })
+    count('place_added')
+    expect(sent).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', true],
+    ['Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/130.0 Safari/537.36', true],
+    ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', true],
+    ['WhatsApp/2.23.20.0', true],
+    ['vercel-screenshot/1.0', true],
+    ['curl/8.5.0', true],
+    [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+      false,
+    ],
+    ['Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0', false],
+    ['Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36', false],
+    ['Mozilla/5.0 (Linux; Android 10; CUBOT X30) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', false],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Instagram 350.0 (iPhone15,2)', false],
+  ])('%s: robot %s', (userAgent, robot) => {
+    vi.stubGlobal('navigator', { userAgent })
+    count('place_added')
+    expect(isRobot()).toBe(robot)
+    expect(sent).toHaveBeenCalledTimes(robot ? 0 : 1)
+  })
+
+  it('a browser driven by a program isn’t counted', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 Chrome/130.0', webdriver: true })
     count('place_added')
     expect(sent).not.toHaveBeenCalled()
   })

@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { setStatsChoice, statsChoice } from '../lib/stats'
+import { browserSaysNo, setStatsChoice, statsChoice } from '../lib/stats'
 import { tr } from '../lib/i18n'
 
 /** On the Privacy page, for everyone (account or not): count my visits, or don't. */
 export function StatsChoice() {
   const [on, setOn] = useState(statsChoice)
   const [failed, setFailed] = useState(false)
+  if (browserSaysNo())
+    return <p className="field__hint">{tr('Your browser asks not to be counted, so your visits aren’t.')}</p>
   return (
     <>
       <button
