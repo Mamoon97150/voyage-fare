@@ -1,3 +1,4 @@
+import { TripFeedback } from '../components/trip/TripFeedback'
 import { Columns } from '../components/Columns'
 import { tr } from '../lib/i18n'
 import { useCallback, useEffect, useState } from 'react'
@@ -141,6 +142,7 @@ function Screen({ tripId, name, children }: { tripId: string; name?: string; chi
       </header>
       {name && <p className="screen__meta">{name}</p>}
       <Columns className="screen__body">{children}</Columns>
+      {name && <TripFeedback tripName={name} />}
     </div>
   )
 }

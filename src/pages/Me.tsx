@@ -1,7 +1,7 @@
 import { FRENCH_READY, langChoice, setLangChoice, tr, type LangChoice } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { FeedbackSheet } from '../components/FeedbackSheet'
+import { FeedbackSheet, FeedbackThanks } from '../components/FeedbackSheet'
 import { HomeNav } from '../components/HomeNav'
 import { SketchBox } from '../components/Sketch'
 import { useAuth } from '../lib/authContext'
@@ -28,12 +28,6 @@ export function Me() {
   const [busy, setBusy] = useState(false)
   const firstName = (session?.user.user_metadata?.first_name as string | undefined) ?? ''
   const email = session?.user.email ?? ''
-
-  useEffect(() => {
-    if (!thanks) return
-    const t = setTimeout(() => setThanks(false), 5000)
-    return () => clearTimeout(t)
-  }, [thanks])
 
   async function signOut() {
     setBusy(true)
@@ -119,15 +113,7 @@ export function Me() {
           }}
         />
       )}
-      {thanks && (
-        <div className="copied-note" role="status">
-          <b>
-            {tr('Thank you')}
-            {firstName ? `, ${firstName}` : ''}!
-          </b>
-          <p>{tr('It’s with Djamina. If you said she can, she’ll write back to you by email.')}</p>
-        </div>
-      )}
+      {thanks && <FeedbackThanks onDone={() => setThanks(false)} />}
       <HomeNav />
     </div>
   )

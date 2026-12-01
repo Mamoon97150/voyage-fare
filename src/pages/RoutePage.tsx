@@ -1,3 +1,4 @@
+import { TripFeedback } from '../components/trip/TripFeedback'
 import { tr } from '../lib/i18n'
 import { Fragment, useMemo } from 'react'
 import { Link } from 'react-router'
@@ -135,6 +136,7 @@ export function RoutePage() {
           </li>
         )}
       </ol>
+      <TripFeedback tripName={detail.trip.name} />
     </Shell>
   )
 }

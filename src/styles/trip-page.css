@@ -790,3 +790,11 @@
   align-items: flex-start;
   gap: var(--space-1);
 }
+
+/* "Something off? Send feedback": quiet, the last thing on a trip page. */
+.trip-feedback {
+  margin: var(--space-6) 0 var(--space-4);
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--ink-soft);
+}

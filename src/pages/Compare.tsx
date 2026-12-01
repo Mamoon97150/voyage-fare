@@ -1,3 +1,4 @@
+import { TripFeedback } from '../components/trip/TripFeedback'
 import { tr } from '../lib/i18n'
 import { tripBase, useTripId, useViewer, useDemo } from '../lib/demo'
 import { DemoStrip, YourTurn, demoShare } from '../components/DemoParts'
@@ -234,6 +235,7 @@ export function Compare() {
 
       <div className="screen__body">
         <YourTurn detail={detail} />
+        <TripFeedback tripName={detail.trip.name} />
       </div>
     </>
   )

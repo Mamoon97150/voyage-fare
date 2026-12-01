@@ -1,3 +1,4 @@
+import { TripFeedback } from './trip/TripFeedback'
 import { tr } from '../lib/i18n'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -127,6 +128,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
           {money ? children({ detail, money, viewer, mode: shownMode, solo, reload }) : <Loading />}
           <YourTurn detail={detail} />
         </Columns>
+        <TripFeedback tripName={detail.trip.name} />
       </TripWideFrame>
     )
   return (
@@ -151,6 +153,7 @@ export function MoneyScreen({ children }: { children: (page: MoneyPage) => React
       <div className="cards">
         {money ? children({ detail, money, viewer, mode: shownMode, solo, reload }) : <Loading />}
         <YourTurn detail={detail} />
+        <TripFeedback tripName={detail.trip.name} />
       </div>
       <TripNav tripId={detail.trip.id} solo={solo} />
     </div>

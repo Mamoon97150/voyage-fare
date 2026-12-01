@@ -566,7 +566,7 @@ export const fr: Record<string, string> = {
   'I love it': 'J’adore',
   'What kind of message is it?': 'C’est quel genre de message ?',
   'Write a few words first.': 'Écris d’abord quelques mots.',
-  'Send feedback': 'Donner mon avis',
+  'Send feedback': 'Donne ton avis',
   'Something broken, unclear, or an idea? Djamina reads every message.':
     'Un bug, un truc pas clair, une idée ? Djamina lit tous les messages.',
   'What kind': 'Quel genre',
@@ -1331,6 +1331,7 @@ export const fr: Record<string, string> = {
   'Put it on my phone': 'Le mettre sur mon téléphone',
   'something broken, unclear, an idea': 'un bug, un truc pas clair, une idée',
   'See the demo': 'Voir la démo',
+  'Something off?': 'Quelque chose cloche ?',
   'Thank you': 'Merci',
   'It’s with Djamina. If you said she can, she’ll write back to you by email.':
     'Djamina l’a reçu. Si tu as dit oui, elle te répondra par e-mail.',

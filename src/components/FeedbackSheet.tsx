@@ -1,5 +1,5 @@
 import { tr } from '../lib/i18n'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useAuth } from '../lib/authContext'
 import { deviceOf, pageOf } from '../lib/feedback'
@@ -20,10 +20,16 @@ const KINDS: [FeedbackKind, string][] = [
   ['love', tr('I love it')],
 ]
 
-/** The trip's name on a trip page, read from its title (the menu doesn't know the trip). */
-const tripTitle = () => document.querySelector('.screen__title--trip')?.textContent?.trim() || null
-
-export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent: () => void }) {
+export function FeedbackSheet({
+  tripName = null,
+  onClose,
+  onSent,
+}: {
+  /** The trip the page is about, when there is one. */
+  tripName?: string | null
+  onClose: () => void
+  onSent: () => void
+}) {
   const { session } = useAuth()
   const location = useLocation()
   const [kind, setKind] = useState<FeedbackKind | null>(null)
@@ -31,9 +37,15 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
   const [canReply, setCanReply] = useState(true)
   const [error, setError] = useState<string>()
   const { busy, run } = useSaving()
-  const page = pageOf(location.pathname, tripTitle())
+  const page = pageOf(location.pathname, tripName)
   const device = deviceOf(navigator.userAgent)
   const email = session?.user.email
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   async function send() {
     if (!kind) return setError(tr('What kind of message is it?'))
@@ -114,5 +126,24 @@ export function FeedbackSheet({ onClose, onSent }: { onClose: () => void; onSent
         </SketchBox>
       </div>
     </>
+  )
+}
+
+/** Once it's sent: a thank-you note, gone after a few seconds. */
+export function FeedbackThanks({ onDone }: { onDone: () => void }) {
+  const { session } = useAuth()
+  const firstName = (session?.user.user_metadata?.first_name as string | undefined) ?? ''
+  useEffect(() => {
+    const t = setTimeout(onDone, 6000)
+    return () => clearTimeout(t)
+  }, [onDone])
+  return (
+    <div className="copied-note" role="status">
+      <b>
+        {tr('Thank you')}
+        {firstName ? `, ${firstName}` : ''}!
+      </b>
+      <p>{tr('It’s with Djamina. If you said she can, she’ll write back to you by email.')}</p>
+    </div>
   )
 }

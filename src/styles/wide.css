@@ -199,6 +199,15 @@
     background: var(--paper-raised);
   }
 
+  /* Its pencil edge stays with the panel: inside it, it scrolled away with the form (1 Dec). */
+  .trip-wide .sketch-box.panel-form > .sketch-box__line {
+    position: fixed;
+    z-index: 31;
+    inset: 5.5rem var(--space-8) auto auto;
+    width: 26rem;
+    height: calc(100dvh - 5.5rem - var(--space-6));
+  }
+
   .trip-wide .repay-form::before {
     content: '';
     position: fixed;
@@ -639,6 +648,13 @@
   .trip-wide:not(.trip-wide--two) .trip-wide__side .screen__title--trip {
     font-size: var(--text-lg);
   }
+}
+
+/* Start a trip, then Someday: apart on a tablet too, where they follow the shelf (1 Dec). */
+.trips__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 
 /* Your trips on a computer: the shelf, and beside it every way to start and a peek at Someday. */

@@ -1,3 +1,4 @@
+import { TripFeedback } from '../components/trip/TripFeedback'
 import { tr } from '../lib/i18n'
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
@@ -632,6 +633,7 @@ export function TripPage() {
           {!readOnly && <BringIn detail={detail} />}
           <PlacesWeLoved detail={detail} />
           <YourTurn detail={detail} />
+          <TripFeedback tripName={trip.name} />
         </>
       )}
     </div>
