@@ -1,6 +1,7 @@
 // Budget and Who paid: totals by category, balances, repayments.
 import type { Tables } from '../database.types'
 import { supabase } from '../supabase'
+import { isNotThere } from './tripDetail'
 
 export type CategoryTotal = Tables<'v_budget_by_category'>
 export type TravellerCategoryTotal = Tables<'v_traveller_by_category'>
@@ -29,6 +30,13 @@ export type TripMoney = {
 }
 
 export async function getMoney(tripId: string): Promise<TripMoney> {
+  const { data, error } = await supabase.rpc('trip_money', { p_trip_id: tripId })
+  if (!error) return data as unknown as TripMoney
+  if (!isNotThere(error)) throw error
+  return getMoneyInParts(tripId)
+}
+
+async function getMoneyInParts(tripId: string): Promise<TripMoney> {
   const [categories, travellerCategories, balances, settlement, repayments, parties, between] = await Promise.all([
     supabase.from('v_budget_by_category').select('*').eq('trip_id', tripId),
     supabase.from('v_traveller_by_category').select('*').eq('trip_id', tripId),

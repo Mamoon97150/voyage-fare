@@ -12,7 +12,7 @@ const CACHE = `vf-app-${VERSION}`
 const DATA = 'vf-data'
 const OFF = '/__vf-keep-trips-off'
 // Functions that only read (safe to answer from the phone): the trip's money, Your trips.
-const READ_RPC = new Set(['trip_settlement', 'trip_cards', 'am_i_admin', 'shared_trip'])
+const READ_RPC = new Set(['trip_settlement', 'trip_page', 'trip_money', 'trip_cards', 'am_i_admin', 'shared_trip'])
 
 // A web page in place of a style sheet or a script (a deployment half done, 29 Nov: the app opened
 // without its styles) is never kept, and the new version's files always come from the server.

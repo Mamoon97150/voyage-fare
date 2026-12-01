@@ -2195,6 +2195,8 @@ export type Database = {
         Args: { p_new?: boolean; p_trip_id: string }
         Returns: string
       }
+      trip_money: { Args: { p_trip_id: string }; Returns: Json }
+      trip_page: { Args: { p_trip_id: string }; Returns: Json }
       trip_settlement: {
         Args: { p_trip_id: string }
         Returns: {

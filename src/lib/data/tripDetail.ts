@@ -62,6 +62,17 @@ export type TripDetail = {
 
 /** null when the trip doesn't exist or isn't shared with this person (privacy hides both the same way). */
 export async function getTrip(id: string): Promise<TripDetail | null> {
+  const { data, error } = await supabase.rpc('trip_page', { p_trip_id: id })
+  if (!error) return data as unknown as TripDetail | null
+  // The app is ahead of the database (not installed yet): the many reads, as before.
+  if (!isNotThere(error)) throw error
+  return getTripInParts(id)
+}
+
+/** The function isn't in the database (yet). */
+export const isNotThere = (error: { code?: string }) => error.code === 'PGRST202' || error.code === '42883'
+
+async function getTripInParts(id: string): Promise<TripDetail | null> {
   const [
     trip,
     travellers,
