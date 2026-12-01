@@ -1,5 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { formatMinutes, journeyMinutes, nextDay, optionLines, subjectsFor, tabToDecide, wayMinutes } from './options'
+import {
+  daysMark,
+  formatMinutes,
+  formatWay,
+  journeyMinutes,
+  optionLines,
+  subjectsFor,
+  tabToDecide,
+  wayTime,
+} from './options'
+import { AIRPORT_DATA } from './airportData'
+import { offsetAt, readAirports } from './airports'
 import type { Item, TripDetail, TripOption } from './trips'
 import { parseRate } from './rates'
 import { itemTitle } from './tripView'
@@ -36,22 +47,62 @@ const item = (over: Partial<Item>): Item =>
     ...over,
   }) as Item
 
-describe('durations, from the times', () => {
-  it('same day, next day, missing', () => {
-    expect(wayMinutes({ leaves: '13:05', arrives: '19:25' })).toBe(380)
-    expect(wayMinutes({ leaves: '19:00', arrives: '08:30' })).toBe(810) // night bus, arrives the next day
-    expect(nextDay({ leaves: '19:00', arrives: '08:30' })).toBe(true)
-    expect(wayMinutes({ leaves: '13:05' })).toBeNull()
+const airports = readAirports(AIRPORT_DATA)
+const fly = (fromAirport: string, leaves: string, toAirport: string, arrives: string, date = '2027-09-04') =>
+  wayTime({ fromAirport, leaves, toAirport, arrives }, { airports, date })
+
+describe('durations, with each airport’s time zone', () => {
+  it.each([
+    // from, to, date, what it takes, the days mark
+    ['SXM', '12:32', 'BOG', '17:07', '2027-09-04', '5 h 35', ''],
+    ['PTY', '07:24', 'SXM', '11:33', '2027-09-18', '3 h 09', ''],
+    ['BOG', '16:50', 'MDE', '17:50', '2027-09-06', '1 h 00', ''],
+    // Summer time: the same clocks, an hour apart.
+    ['JFK', '19:00', 'CDG', '08:30', '2027-07-01', '7 h 30', ' +1'],
+    ['JFK', '09:00', 'SXM', '14:00', '2027-01-15', '4 h 00', ''],
+    ['JFK', '09:00', 'SXM', '14:00', '2027-07-15', '5 h 00', ''],
+    // Across the Pacific: lands before it left on the clock, the same day, or the day before.
+    ['NRT', '17:00', 'LAX', '10:30', '2027-09-04', '9 h 30', ''],
+    ['HND', '00:05', 'LAX', '17:30', '2027-09-04', '9 h 25', ' −1'],
+    // Too far for 9 hours: a day more.
+    ['SXM', '13:00', 'BKK', '09:00', '2027-07-25', '33 h 00', ' +2'],
+    ['sxm ', '12:32', 'bog', '17:07', '2027-09-04', '5 h 35', ''],
+    // The night the clocks go back in Paris (31 Oct 2027).
+    ['JFK', '20:00', 'CDG', '09:00', '2027-10-30', '8 h 00', ' +1'],
+  ])('%s %s → %s %s, %s', (from, leaves, to, arrives, date, text, mark) => {
+    const t = fly(from, leaves, to, arrives, date)
+    expect([formatWay(t), daysMark(t), t.approx]).toEqual([text, mark, false])
+  })
+
+  it('an airport missing or unknown, or the list not there: the clocks, marked ≈', () => {
+    expect(formatWay(fly('SXM', '12:32', '', '17:07'))).toBe('≈ 4 h 35')
+    expect(formatWay(fly('SXM', '12:32', 'ZZZ', '17:07'))).toBe('≈ 4 h 35')
+    expect(formatWay(wayTime({ fromAirport: 'SXM', toAirport: 'BOG', leaves: '12:32', arrives: '17:07' }))).toBe(
+      '≈ 4 h 35',
+    )
+  })
+
+  it('a bus, a train: the clocks, the next day, a time missing', () => {
+    const bus = wayTime({ leaves: '19:00', arrives: '08:30' }, { mode: 'bus', airports })
+    expect([formatWay(bus), daysMark(bus)]).toEqual(['13 h 30', ' +1'])
+    expect(formatWay(wayTime({ leaves: '13:05' }))).toBe('—')
     expect(formatMinutes(380)).toBe('6 h 20')
-    expect(formatMinutes(70)).toBe('1 h 10')
     expect(formatMinutes(45)).toBe('45 min')
   })
 
-  it('a round trip adds both ways; a missing time means no total', () => {
-    const d = { out: { leaves: '13:05', arrives: '19:25' }, back: { leaves: '08:40', arrives: '15:45' } }
-    expect(journeyMinutes(d, true)).toBe(380 + 425)
-    expect(journeyMinutes(d, false)).toBe(380)
-    expect(journeyMinutes({ out: d.out }, true)).toBeNull()
+  it('a round trip adds both ways; one missing or not sure means no total', () => {
+    const out = fly('SXM', '12:32', 'BOG', '17:07')
+    const back = fly('PTY', '07:24', 'SXM', '11:33')
+    expect(journeyMinutes(out, back)).toBe(335 + 189)
+    expect(journeyMinutes(out, null)).toBe(335)
+    expect(journeyMinutes(out, wayTime({}))).toBeNull()
+    expect(journeyMinutes(out, fly('PTY', '07:24', '', '11:33'))).toBeNull()
+  })
+
+  it('every zone in the list is one this browser knows', () => {
+    const zones = new Set([...airports.values()].map((a) => a.zone))
+    expect([...zones].filter((zone) => offsetAt(zone, 0) === null)).toEqual([])
+    expect(airports.size).toBeGreaterThan(7500)
   })
 })
 
@@ -79,6 +130,12 @@ function trip(over: Partial<TripDetail> = {}): TripDetail {
 }
 
 describe('options side by side', () => {
+  const at = (fromAirport: string, leaves: string, toAirport: string, arrives: string) => ({
+    fromAirport,
+    leaves,
+    toAirport,
+    arrives,
+  })
   const flights = item({ id: 'f', name: 'St Martin ⇄ Cartagena' })
   const detail = trip({
     items: [flights],
@@ -91,13 +148,13 @@ describe('options side by side', () => {
         id: 'avianca',
         amount: 1470,
         rate: 3900,
-        details: { out: { leaves: '07:10', arrives: '16:50' }, back: { leaves: '11:30', arrives: '20:25' } },
+        details: { out: at('SXM', '07:10', 'CTG', '16:50'), back: at('CTG', '11:30', 'SXM', '20:25') },
       }),
       option({
         id: 'copa',
         amount: 1560,
         rate: 3900,
-        details: { out: { leaves: '13:05', arrives: '19:25' }, back: { leaves: '08:40', arrives: '15:45' } },
+        details: { out: at('SXM', '13:05', 'CTG', '19:25'), back: at('CTG', '08:40', 'SXM', '15:45') },
       }),
       option({ id: 'idea', amount: null, details: {} }),
     ],
@@ -109,7 +166,7 @@ describe('options side by side', () => {
   })
 
   it('your share in the trip currency, the gap to the cheapest, the tags', () => {
-    const lines = optionLines(detail, flights, 'ana', 'mine')
+    const lines = optionLines(detail, flights, 'ana', 'mine', 'cheapest', airports)
     expect(lines.map((l) => [l.option.id, l.share, l.more, l.cheapest, l.fastest])).toEqual([
       ['avianca', 1911000, 0, true, false],
       ['copa', 2028000, 117000, false, true],
@@ -118,11 +175,19 @@ describe('options side by side', () => {
   })
 
   it('sorted by speed: the fastest first, the untimed last', () => {
-    expect(optionLines(detail, flights, 'ana', 'mine', 'fastest').map((l) => l.option.id)).toEqual([
+    expect(optionLines(detail, flights, 'ana', 'mine', 'fastest', airports).map((l) => l.option.id)).toEqual([
       'copa',
       'avianca',
       'idea',
     ])
+  })
+
+  it('a flight without its airports is never the fastest', () => {
+    const options = detail.options.map((o) =>
+      o.id === 'copa' ? { ...o, details: { out: { leaves: '13:05', arrives: '13:35' } } } : o,
+    )
+    const lines = optionLines({ ...detail, options }, flights, 'ana', 'mine', 'fastest', airports)
+    expect(lines.some((l) => l.fastest)).toBe(false)
   })
 
   it('total: the whole price', () => {

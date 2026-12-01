@@ -63,7 +63,7 @@ describe('Compare', () => {
         details: {
           mode: 'plane',
           out: { fromAirport: 'SXM', toAirport: 'CTG', leaves: '13:05', arrives: '19:25', stops: 1, via: 'Panama' },
-          back: { leaves: '08:40', arrives: '15:45', stops: 1 },
+          back: { fromAirport: 'CTG', toAirport: 'SXM', leaves: '08:40', arrives: '15:45', stops: 1 },
           bag: true,
           refundable: true,
         },
@@ -81,8 +81,8 @@ describe('Compare', () => {
         note: null,
         details: {
           mode: 'plane',
-          out: { leaves: '07:10', arrives: '16:50', stops: 1, via: 'Bogotá' },
-          back: { leaves: '11:30', arrives: '20:25' },
+          out: { fromAirport: 'SXM', toAirport: 'CTG', leaves: '07:10', arrives: '16:50', stops: 1, via: 'Bogotá' },
+          back: { fromAirport: 'CTG', toAirport: 'SXM', leaves: '11:30', arrives: '20:25' },
           bag: false,
         },
       },
@@ -104,7 +104,8 @@ describe('Compare', () => {
     expect(screen.getByText('Cheapest', { selector: '.opt__tag' })).toBeInTheDocument()
     expect(screen.getByText('+100 €')).toBeInTheDocument()
     expect(screen.getByText('SXM 13:05 → CTG 19:25')).toBeInTheDocument()
-    expect(screen.getByText('6 h 20')).toBeInTheDocument()
+    // An hour between St Martin and Cartagena: 7 h 20 going, 6 h 05 coming back.
+    expect(await screen.findByText('7 h 20')).toBeInTheDocument()
     expect(screen.getByText('✗ No checked bag')).toBeInTheDocument()
     expect(screen.getByText(/Fastest · 13 h 25 in all/)).toBeInTheDocument()
   })

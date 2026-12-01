@@ -14,6 +14,7 @@ import { DeleteLine } from '../components/trip/DeleteLine'
 import { Sketch, SketchBox } from '../components/Sketch'
 import { TripTopBar } from '../components/trip/TripTopBar'
 import { TripWideFrame } from '../components/trip/TripWideFrame'
+import { useAirports } from '../lib/airports'
 import { useWide } from '../lib/useWide'
 import { OptionColumns } from '../components/compare/OptionColumns'
 import { TripBudget } from '../components/TripBudget'
@@ -287,7 +288,8 @@ function ItemOptions({
   const { busy, run } = useSaving()
   const [error, setError] = useState<string>()
   const roundTrip = detail.legs.some((l) => l.item_id === item.id && l.leg_number === 2)
-  const lines = optionLines(detail, item, viewer, mode, sort)
+  const airports = useAirports(item.kind === 'transport')
+  const lines = optionLines(detail, item, viewer, mode, sort, airports)
   const defaultMode = (detail.legs.find((l) => l.item_id === item.id)?.mode ?? 'plane') as TicketMode
   const timed = lines.filter((l) => l.minutes !== null).length > 1
   // Stays on a map (maps-v6): each option's price where it is; a tap brings its card up.

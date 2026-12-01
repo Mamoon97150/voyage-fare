@@ -5,6 +5,7 @@ import { plural } from './tripText'
 import { tr } from './i18n'
 import { tripBase } from './demo'
 import type { Item, ItemKind, Place, RoomInput, TicketMode, TripDetail, TripOption } from './trips'
+import { kmBetween, offsetAt, type Airports } from './airports'
 import { addDays, formatShortDates } from './tripText'
 import { legsAfter, type Mode } from './tripView'
 
@@ -47,26 +48,62 @@ export const detailsOf = (o: Pick<TripOption, 'details'>): OptionDetails =>
 export const isCovered = (item: Pick<Item, 'package_id' | 'status'>, option: Pick<TripOption, 'is_chosen'>) =>
   option.is_chosen && !!item.package_id && item.status !== 'dropped'
 
-// ── Durations, from the times (13 Nov: for now; local times, so a time difference skews it) ──
+// ── Durations, from the times and each airport's time zone (1 Dec) ───────────
 
 const minutesOf = (t?: string) => {
   const m = t && /^(\d{1,2}):(\d{2})$/.exec(t.trim())
   return m ? Number(m[1]) * 60 + Number(m[2]) : null
 }
 
-/** Minutes from leaving to arriving; an arrival "earlier" than the departure is the next day. */
-export function wayMinutes(way?: Way): number | null {
-  const a = minutesOf(way?.leaves)
-  const b = minutesOf(way?.arrives)
-  if (a === null || b === null) return null
-  return b > a ? b - a : b + 24 * 60 - a
+const DAY = 24 * 60
+/** Nothing flies faster than this, wind included: a shorter duration means a day more. */
+const MAX_KMH = 1100
+
+export type WayTime = {
+  minutes: number | null
+  /** A flight without both its airports: the clock times only, a time difference may skew it. */
+  approx: boolean
+  /** Days between leaving and arriving on the calendar: 1 is "+1". */
+  days: number
 }
 
-export const nextDay = (way?: Way) => {
+export type WayContext = { mode?: TicketMode | null; airports?: Airports | null; date?: string | null }
+
+/** How long one way takes; an arrival "earlier" than the departure is another day. */
+export function wayTime(way: Way | undefined, { mode = 'plane', airports, date }: WayContext = {}): WayTime {
   const a = minutesOf(way?.leaves)
   const b = minutesOf(way?.arrives)
-  return a !== null && b !== null && b <= a
+  if (a === null || b === null) return { minutes: null, approx: false, days: 0 }
+  const clock = b > a ? b - a : b + DAY - a
+  const plain = { minutes: clock, days: b > a ? 0 : 1 }
+  // Only planes have airports: codes left from before the mode changed don't count.
+  if (mode !== 'plane') return { ...plain, approx: false }
+  const airport = (code?: string) => airports?.get(code?.trim().toUpperCase() ?? '')
+  const from = airport(way?.fromAirport)
+  const to = airport(way?.toAirport)
+  if (!from || !to) return { ...plain, approx: true }
+  // The day matters for summer time; without one, today's.
+  const local = Date.parse(`${date ?? new Date().toISOString().slice(0, 10)}T00:00:00Z`) + a * 60000
+  const guess = offsetAt(from.zone, local)
+  const leaving = guess === null ? null : offsetAt(from.zone, local - guess * 60000)
+  if (leaving === null) return { ...plain, approx: true }
+  const left = local - leaving * 60000
+  const start = offsetAt(to.zone, left)
+  if (start === null) return { ...plain, approx: true }
+  const least = (kmBetween(from, to) / MAX_KMH) * 60
+  const lasting = (offset: number) => {
+    let m = (((b - a + leaving - offset) % DAY) + DAY) % DAY || DAY
+    while (m < least) m += DAY
+    return m
+  }
+  // The clocks there when it lands, not when it leaves.
+  const landing = offsetAt(to.zone, left + lasting(start) * 60000) ?? start
+  const minutes = lasting(landing)
+  return { minutes, approx: false, days: Math.floor((a + minutes + landing - leaving) / DAY) }
 }
+
+/** "+1", "+2", or "−1" when it lands the day before (across the Pacific). */
+export const daysMark = (t: WayTime) => (t.days > 0 ? ` +${t.days}` : t.days < 0 ? ` −${-t.days}` : '')
 
 export function formatMinutes(m: number | null): string {
   if (m === null) return '—'
@@ -75,13 +112,13 @@ export function formatMinutes(m: number | null): string {
   return h === 0 ? tr('{0} min', min) : `${h} h ${String(min).padStart(2, '0')}`
 }
 
-/** Out + back, or null when a way is missing a time (it then can't be "fastest"). */
-export function journeyMinutes(details: OptionDetails, roundTrip: boolean): number | null {
-  const out = wayMinutes(details.out)
-  if (out === null) return null
-  if (!roundTrip) return out
-  const back = wayMinutes(details.back)
-  return back === null ? null : out + back
+export const formatWay = (t: WayTime) => `${t.approx ? '≈ ' : ''}${formatMinutes(t.minutes)}`
+
+/** Out + back, or null when a way is missing a time or isn't sure (it then can't be "fastest"). */
+export function journeyMinutes(out: WayTime, back: WayTime | null): number | null {
+  if (out.minutes === null || out.approx) return null
+  if (!back) return out.minutes
+  return back.minutes === null || back.approx ? null : out.minutes + back.minutes
 }
 
 // ── Prices: your share, or the whole price ────────────────────────────────────
@@ -108,6 +145,9 @@ export type OptionLine = {
   share: number | null
   /** Above the cheapest, in the same terms (your share or total). */
   more: number | null
+  /** Each way of a journey; back only for a round trip. */
+  out: WayTime
+  back: WayTime | null
   minutes: number | null
   cheapest: boolean
   fastest: boolean
@@ -119,17 +159,29 @@ export function optionLines(
   viewer: string | null,
   mode: Mode,
   sort: Sort = 'cheapest',
+  airports: Airports | null = null,
 ): OptionLine[] {
-  const roundTrip = detail.legs.some((l) => l.item_id === item.id && l.leg_number === 2)
+  const leg = (n: number) => detail.legs.find((l) => l.item_id === item.id && l.leg_number === n)
+  const roundTrip = !!leg(2)
+  const dateOf = (n: number) => {
+    const day = leg(n)?.day_number
+    return detail.trip.start_date ? addDays(detail.trip.start_date, day ? day - 1 : 0) : null
+  }
   const lines = detail.options
     .filter((o) => o.item_id === item.id)
     .map((option) => {
       const details = detailsOf(option)
+      const time = (way: Way | undefined, n: number) =>
+        wayTime(way, { mode: details.mode ?? ((leg(1)?.mode ?? 'plane') as TicketMode), airports, date: dateOf(n) })
+      const out = time(details.out, 1)
+      const back = roundTrip ? time(details.back, 2) : null
       return {
         option,
         details,
+        out,
+        back,
         share: optionShare(detail, option, viewer, mode),
-        minutes: item.kind === 'transport' ? journeyMinutes(details, roundTrip) : null,
+        minutes: item.kind === 'transport' ? journeyMinutes(out, back) : null,
       }
     })
   const priced = lines.filter((l) => l.share !== null).map((l) => l.share as number)

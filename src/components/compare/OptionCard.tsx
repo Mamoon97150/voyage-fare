@@ -1,7 +1,15 @@
 import { plural } from '../../lib/tripText'
 import { tr } from '../../lib/i18n'
 import { formatMoney, formatWhole } from '../../lib/money'
-import { formatMinutes, nextDay, wayMinutes, type OptionLine, type Way, isCovered } from '../../lib/options'
+import {
+  daysMark,
+  formatMinutes,
+  formatWay,
+  type OptionLine,
+  type Way,
+  type WayTime,
+  isCovered,
+} from '../../lib/options'
 import type { Item, Place, TicketMode } from '../../lib/trips'
 import { MODES } from '../../lib/tripView'
 import { Underlined } from '../Sketch'
@@ -107,8 +115,13 @@ export function OptionCard({
 
         {item.kind === 'transport' && (
           <>
-            <WayLine label={roundTrip ? tr('Out') : tr('Go')} way={details.out} fast={fastest && !roundTrip} />
-            {roundTrip && <WayLine label={tr('Back')} way={details.back} />}
+            <WayLine
+              label={roundTrip ? tr('Out') : tr('Go')}
+              way={details.out}
+              time={line.out}
+              fast={fastest && !roundTrip}
+            />
+            {line.back && <WayLine label={tr('Back')} way={details.back} time={line.back} />}
           </>
         )}
 
@@ -167,9 +180,8 @@ export function OptionCard({
   )
 }
 
-function WayLine({ label, way, fast = false }: { label: string; way?: Way; fast?: boolean }) {
+function WayLine({ label, way, time, fast = false }: { label: string; way?: Way; time: WayTime; fast?: boolean }) {
   if (!way?.leaves && !way?.arrives && !way?.stops && !way?.via) return null
-  const minutes = wayMinutes(way)
   const stops = way.stops === undefined ? null : way.stops === 0 ? tr('Direct') : plural(way.stops, 'stop')
   return (
     <span className="opt__way num">
@@ -177,9 +189,9 @@ function WayLine({ label, way, fast = false }: { label: string; way?: Way; fast?
       <span className="opt__times">
         {[way.fromAirport, way.leaves].filter(Boolean).join(' ')} →{' '}
         {[way.toAirport, way.arrives].filter(Boolean).join(' ')}
-        {nextDay(way) ? ' +1' : ''}
+        {daysMark(time)}
       </span>
-      <span className={`opt__dur${fast ? ' opt__fast' : ''}`}>{formatMinutes(minutes)}</span>
+      <span className={`opt__dur${fast ? ' opt__fast' : ''}`}>{formatWay(time)}</span>
       {(stops || way.via) && (
         <span className="opt__stops">{[stops, way.via && tr('via {0}', way.via)].filter(Boolean).join(' · ')}</span>
       )}

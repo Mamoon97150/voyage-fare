@@ -1,7 +1,7 @@
 import { tr } from '../../lib/i18n'
 import type { ReactNode } from 'react'
 import { formatMoney, formatWhole } from '../../lib/money'
-import { formatMinutes, isCovered, nextDay, wayMinutes, type OptionLine, type Way } from '../../lib/options'
+import { daysMark, formatWay, isCovered, type OptionLine, type Way, type WayTime } from '../../lib/options'
 import type { Item, Place, TicketMode } from '../../lib/trips'
 import { usePhoto } from '../../lib/usePhoto'
 import { MODES } from '../../lib/tripView'
@@ -18,12 +18,12 @@ type Row = { label: string; cell: (l: OptionLine) => ReactNode }
 const yesNo = (v: boolean | undefined, yes: string, no: string) =>
   v === undefined ? <span className="cols__none">—</span> : v ? <span className="flag flag--yes">✓ {yes}</span> : no
 
-const times = (w?: Way) =>
+const times = (w: Way | undefined, t: WayTime | null) =>
   w && (w.leaves || w.arrives) ? (
     <span className="num">
       {[w.fromAirport, w.leaves].filter(Boolean).join(' ')} → {[w.toAirport, w.arrives].filter(Boolean).join(' ')}
-      {nextDay(w) ? ' +1' : ''}
-      {wayMinutes(w) !== null && <small> · {formatMinutes(wayMinutes(w))}</small>}
+      {t && daysMark(t)}
+      {t && t.minutes !== null && <small> · {formatWay(t)}</small>}
     </span>
   ) : (
     <span className="cols__none">—</span>
@@ -70,8 +70,8 @@ function rowsFor(item: Item, place: Place | null, currency: string, roundTrip: b
   if (item.kind === 'transport')
     return [
       { label: tr('How'), cell: (l) => MODES[(l.details.mode ?? 'plane') as TicketMode].label },
-      { label: roundTrip ? tr('Out') : tr('Go'), cell: (l) => times(l.details.out) },
-      ...(roundTrip ? [{ label: tr('Back'), cell: (l: OptionLine) => times(l.details.back) }] : []),
+      { label: roundTrip ? tr('Out') : tr('Go'), cell: (l) => times(l.details.out, l.out) },
+      ...(roundTrip ? [{ label: tr('Back'), cell: (l: OptionLine) => times(l.details.back, l.back) }] : []),
       {
         label: tr('Stops'),
         cell: (l) =>
