@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { card } from '../test/cards'
 import { todayIso } from '../lib/shelf'
@@ -262,6 +262,24 @@ describe('the app on the phone (pwa-v5)', () => {
     click('Try again')
     expect(await screen.findAllByText('Lisbon & Porto')).not.toHaveLength(0)
     online.mockRestore()
+  })
+})
+
+describe('offline: as of when (1 Dec)', () => {
+  it('Your trips, then a trip: the time each last came from the internet', async () => {
+    const at = new Date()
+    at.setHours(14, 32, 0, 0)
+    localStorage.setItem('vf-as-of', JSON.stringify({ trips: at.getTime(), 'trip::t1': at.getTime() - 60_000 }))
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    data.listTrips.mockRejectedValue(new Error('offline'))
+    open('/trips')
+    expect(await screen.findByText(/Your trips as of 14:32\. Changes need a connection\./)).toBeInTheDocument()
+    cleanup()
+    data.getTrip.mockRejectedValue(new Error('offline'))
+    open('/trips/t1/budget')
+    expect(await screen.findByText(/This trip as of 14:31\./)).toBeInTheDocument()
+    online.mockRestore()
+    localStorage.clear()
   })
 })
 

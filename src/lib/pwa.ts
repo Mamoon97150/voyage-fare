@@ -1,6 +1,7 @@
 // The app on the phone (build 7 step 5, mockup pwa-v5, 15 Nov): the service worker, the
 // "Keep it on your phone" card, being offline, and what a post shared from another app carries.
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { forgetAsOf } from './asOf'
 
 /** Keep the app itself on the phone, so it opens without the internet. Built app only. */
 export function registerServiceWorker() {
@@ -183,6 +184,7 @@ export function setKeepTrips(on: boolean) {
   } catch {
     // Private browsing: the worker still hears it for now.
   }
+  if (!on) forgetAsOf()
   tellWorker({ type: 'keep-trips', on })
 }
 

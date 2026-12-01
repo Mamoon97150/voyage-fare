@@ -95,6 +95,14 @@ export function categoryLines(detail: TripDetail, money: TripMoney, viewer: stri
   return lines.sort((a, b) => Number(Boolean(a.word)) - Number(Boolean(b.word)) || (b.amount ?? 0) - (a.amount ?? 0))
 }
 
+/** What was paid in cash (build 10's leftover, 1 Dec): your share of it, or the whole trip's. */
+export function cashTotal(detail: TripDetail, viewer: string | null, mode: Mode): number {
+  const sum = detail.items
+    .filter((i) => i.is_cash && i.status === 'paid')
+    .reduce((total, i) => total + (itemLine(detail, i, viewer, mode).amount ?? 0), 0)
+  return Math.round(sum * 100) / 100
+}
+
 /** Your share (or the whole trip) by place, and what isn't tied to a place (BR-9: no total here). */
 export function placeLines(
   detail: TripDetail,

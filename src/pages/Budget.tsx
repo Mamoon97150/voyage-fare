@@ -6,7 +6,7 @@ import { HandBar } from '../components/HandBar'
 import { Card, MoneyScreen } from '../components/MoneyScreen'
 import { formatWhole } from '../lib/money'
 import { shortDay } from '../lib/tripText'
-import { categoryLines, everyoneLines, leftToPayLines, notCounted, placeLines } from '../lib/moneyPages'
+import { cashTotal, categoryLines, everyoneLines, leftToPayLines, notCounted, placeLines } from '../lib/moneyPages'
 
 /**
  * Budget (build 4, mockup budget-v4): the notebook's last page. One card per section, like the
@@ -26,6 +26,7 @@ export function Budget() {
             : detail.budget?.current_total
         const whose = solo ? tr('the trip') : mode === 'mine' ? tr('your share') : tr('whole trip')
         const missing = notCounted(detail)
+        const cash = cashTotal(detail, viewer, mode)
         const left = leftToPayLines(detail, viewer, mode)
         return (
           <>
@@ -64,6 +65,11 @@ export function Budget() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {cash > 0 && (
+                <p className="card__note">
+                  {formatWhole(cash, currency)} {tr('of it in cash')}
+                </p>
               )}
             </Card>
 

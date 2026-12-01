@@ -1,5 +1,8 @@
 import { tr } from '../lib/i18n'
 import { useEffect } from 'react'
+import { useLocation } from 'react-router'
+import { asOf, timeWords } from '../lib/asOf'
+import { TRIPS, tripKey } from '../lib/tripCache'
 import { useInstallCard, useOnline } from '../lib/pwa'
 import { Sketch, SketchBox } from './Sketch'
 import { Icon } from './Icon'
@@ -58,18 +61,32 @@ export function InstallCard() {
   )
 }
 
+/** What's on screen: one trip, or Your trips. Null on the other pages. */
+function keyOnScreen(pathname: string): string | null {
+  if (/^\/trips\/?$/.test(pathname)) return TRIPS
+  const trip = /^\/trips\/([^/]+)/.exec(pathname)?.[1]
+  return trip && trip !== 'new' && trip !== 'import' ? tripKey(undefined, trip) : null
+}
+
 /** Lost the connection: what's on screen stays, a note says changes have to wait. */
 export function OfflineStrip() {
   const online = useOnline()
+  const key = keyOnScreen(useLocation().pathname)
   // Read-only while offline (build 10): the add / save buttons are greyed out (phone-app.css).
   useEffect(() => {
     document.body.classList.toggle('is-offline', !online)
     return () => document.body.classList.remove('is-offline')
   }, [online])
   if (online) return null
+  const at = key ? asOf(key) : null
   return (
     <p className="offline-strip" role="status">
-      <b>{tr('● Offline · read only.')}</b> {tr('You’re seeing your trips as last opened. Changes need a connection.')}
+      <b>{tr('● Offline · read only.')}</b>{' '}
+      {at
+        ? key === TRIPS
+          ? tr('Your trips as of {0}. Changes need a connection.', timeWords(at))
+          : tr('This trip as of {0}. Changes need a connection.', timeWords(at))
+        : tr('You’re seeing your trips as last opened. Changes need a connection.')}
     </p>
   )
 }

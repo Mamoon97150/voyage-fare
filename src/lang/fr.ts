@@ -596,6 +596,11 @@ export const fr: Record<string, string> = {
   'Not now': 'Pas maintenant',
   'Add to home screen': 'Ajouter à l’écran d’accueil',
   '● Offline · read only.': '● Hors ligne · lecture seule.',
+  'Your trips as of {0}. Changes need a connection.':
+    'Tes voyages, vus en ligne pour la dernière fois : {0}. Pour les changer, il faut une connexion.',
+  'This trip as of {0}. Changes need a connection.':
+    'Ce voyage, vu pour la dernière fois en ligne : {0}. Pour le changer, il faut une connexion.',
+  'of it in cash': 'en espèces',
   'You’re seeing your trips as last opened. Changes need a connection.':
     'Tu vois tes voyages tels que tu les as ouverts la dernière fois. Pour les changer, il faut une connexion.',
   'No connection': 'Pas de connexion',

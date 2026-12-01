@@ -63,7 +63,13 @@ async function keepingOn(cache) {
   return !(await cache.match(OFF))
 }
 
-async function networkFirst(request) {
+// "From what was kept": the page then doesn't count it as news (the strip's "as of 14:32").
+async function sayKept(clientId) {
+  const client = clientId && (await self.clients.get(clientId))
+  if (client) client.postMessage({ type: 'from-kept' })
+}
+
+async function networkFirst(request, clientId) {
   const key = await keyFor(request)
   const cache = await caches.open(DATA)
   try {
@@ -72,8 +78,9 @@ async function networkFirst(request) {
     return response
   } catch (error) {
     const kept = await cache.match(key)
-    if (kept) return kept
-    throw error
+    if (!kept) throw error
+    await sayKept(clientId).catch(() => {})
+    return kept
   }
 }
 
@@ -98,7 +105,7 @@ self.addEventListener('fetch', (event) => {
   if (isData(url)) {
     const rpc = url.pathname.startsWith('/rest/v1/rpc/') ? url.pathname.slice('/rest/v1/rpc/'.length) : null
     if (request.method === 'GET' || (request.method === 'POST' && rpc && READ_RPC.has(rpc))) {
-      event.respondWith(networkFirst(request))
+      event.respondWith(networkFirst(request, event.clientId))
     }
     return
   }

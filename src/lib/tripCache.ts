@@ -1,3 +1,5 @@
+import { noteFresh } from './asOf'
+
 // The trips already opened, kept while the app is open: going from Trip to Compare shows the notebook
 // straight away, and it's read again behind (29 Nov). Emptied when the account changes.
 const kept = new Map<string, unknown>()
@@ -50,8 +52,11 @@ export function readOnce<T>(key: string, read: () => Promise<T>): Promise<T> {
 export function readFresh<T>(key: string, read: () => Promise<T>): Promise<T> {
   onTheWay.delete(key)
   const keepIt = reading(key)
+  const since = Date.now()
+  const then = era
   return read().then((value) => {
     keepIt(value ?? undefined)
+    if (value && then === era && (key === TRIPS || key.startsWith('trip::'))) noteFresh(key, since)
     return value
   })
 }

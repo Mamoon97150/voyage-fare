@@ -1,4 +1,5 @@
 import { currentLang, tr } from './i18n'
+import { forgetAsOf } from './asOf'
 import { tellWorker } from './pwa'
 import { forgetTrips } from './tripCache'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -26,7 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Signed out: the trips kept on this phone for offline reading go too (build 10).
       if (event === 'SIGNED_OUT') tellWorker({ type: 'forget-trips' })
       // Someone else on this phone: nothing of the previous account stays in memory.
-      if (event === 'SIGNED_OUT' || (user.current && user.current !== session?.user.id)) forgetTrips()
+      if (event === 'SIGNED_OUT' || (user.current && user.current !== session?.user.id)) {
+        forgetTrips()
+        forgetAsOf()
+      }
       user.current = session?.user.id
       setState({ session })
     })

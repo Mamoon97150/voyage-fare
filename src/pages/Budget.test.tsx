@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cartagena, click, data, detail, open, travellers, type } from '../test/app'
 
@@ -128,6 +128,22 @@ describe('Budget and Who paid (build 4)', () => {
   beforeEach(() => {
     data.getTrip.mockResolvedValue(trip2)
     data.getMoney.mockResolvedValue(money)
+  })
+
+  it('Budget: what was paid in cash, your share of it or the whole; nothing when there’s none', async () => {
+    open('/trips/t1/budget')
+    const card = await screen.findByRole('region', { name: 'By category' })
+    expect(card).not.toHaveTextContent('in cash')
+    cleanup()
+    const now = await data.getTrip()
+    data.getTrip.mockResolvedValue({
+      ...now,
+      items: now.items.map((i: { id: string }) => (i.id === 'flat' ? { ...i, is_cash: true } : i)),
+    })
+    open('/trips/t1/budget')
+    expect(await screen.findByText(/^500\s€ of it in cash$/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: /total/i }))
+    expect(await screen.findByText(/^1\s000\s€ of it in cash$/)).toBeInTheDocument()
   })
 
   it('Budget: one card per section, your share by category and by place', async () => {
