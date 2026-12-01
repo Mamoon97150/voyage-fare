@@ -51,26 +51,27 @@ export function Home() {
               'Flights, hotels, tours: put the options side by side. Circle the one you pick, it goes in the budget.',
             )}
             <SketchBox weight="light" className="welcome-mini" seed={91}>
+              <p className="welcome-mini__what">{tr('Medellín → Cartagena, your share')}</p>
               <div className="welcome-opt">
                 <span className="welcome-opt__pick welcome-opt__pick--on" aria-hidden="true">
                   ✓
                 </span>
                 <span>
-                  <Underlined>{tr('Avianca')}</Underlined>
-                  <small>{tr('via Bogotá · 13 h 25')}</small>
+                  <Underlined>{'Avianca'}</Underlined>
+                  <small>{tr('17:40 → 18:55 · checked bag')}</small>
                 </span>
                 <span className="welcome-opt__amount num">
-                  700 €<small className="welcome-opt__best">{tr('Cheapest')}</small>
+                  74 €<small>+11 €</small>
                 </span>
               </div>
               <div className="welcome-opt">
                 <span className="welcome-opt__pick" aria-hidden="true" />
                 <span>
-                  {tr('Copa')}
-                  <small>{tr('via Panama · 11 h 10')}</small>
+                  LATAM
+                  <small>{tr('21:05 → 22:20 · no checked bag')}</small>
                 </span>
                 <span className="welcome-opt__amount num">
-                  800 €<small>+100 €</small>
+                  63 €<small className="welcome-opt__best">{tr('Cheapest')}</small>
                 </span>
               </div>
             </SketchBox>
@@ -100,7 +101,9 @@ export function Home() {
           </Step>
 
           <Step n={3} title={tr('Who paid what, settled')}>
-            {tr('Deposits, balances, the Uber on day 6: it works out who owes whom, in as few payments as possible.')}
+            {tr(
+              'Deposits, balances, the dinner one of you paid: it works out who owes whom, in as few payments as possible.',
+            )}
             <SketchBox weight="light" className="welcome-mini" seed={93}>
               <p className="welcome-owe">
                 <span className="avatar" aria-hidden="true">
@@ -182,12 +185,11 @@ function Actions({ signedIn, end = false }: { signedIn: boolean; end?: boolean }
           {tr('Try it with a sample trip')}
         </Link>
       )}
+      {DEMO_LINK && <p className="hand welcome-actions__note">{tr('no sign-up to look around')}</p>}
       <Link to="/sign-up" className={`button ${DEMO_LINK ? 'button--quiet' : 'button--primary'}`}>
         {tr('Create my notebook')}
       </Link>
-      <p className="hand welcome-actions__note">
-        {DEMO_LINK ? tr('no sign-up to look around') : tr('free, and your trips stay private')}
-      </p>
+      {!DEMO_LINK && <p className="hand welcome-actions__note">{tr('free, and your trips stay private')}</p>}
     </div>
   )
 }
@@ -207,7 +209,7 @@ function SampleTrip() {
           ))}
         </span>
       </div>
-      <h2 className="big-trip__name">Colombia &amp; Panama</h2>
+      <h2 className="big-trip__name">{tr('Colombia & Panama')}</h2>
       <p className="route-words">
         {['Bogotá', 'Guatapé', 'Medellín', 'Cartagena', 'Panama'].map((p, i) => (
           <span key={p}>

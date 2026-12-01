@@ -9,7 +9,7 @@
 }
 
 .welcome-hero .sketch {
-  margin-bottom: calc(-1 * var(--space-2));
+  margin-bottom: var(--space-2);
 }
 
 .welcome-hero h1 {
@@ -120,6 +120,18 @@
   gap: 0 var(--space-2);
   align-items: center;
   padding: 0.45rem 0;
+}
+
+.welcome-mini__what {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+/* A thumb's size, without moving the line. */
+.welcome-actions__small a {
+  display: inline-block;
+  padding: 0.85rem 0;
+  margin: -0.85rem 0;
 }
 
 .welcome-opt + .welcome-opt {

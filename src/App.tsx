@@ -16,6 +16,8 @@ import { Home } from './pages/Home'
 import { JoinTrip } from './pages/JoinTrip'
 import { LinkExpired } from './pages/LinkExpired'
 import { RoutePage } from './pages/RoutePage'
+import { NotFound } from './pages/NotFound'
+import { PageTitle } from './components/PageTitle'
 import { NewTrip } from './pages/NewTrip'
 import { ImportIntoTrip, ImportNewTrip } from './pages/ImportFromAi'
 import { Privacy } from './pages/Privacy'
@@ -60,6 +62,7 @@ export function AppRoutes() {
     <>
       <LinkErrors />
       <PageCount />
+      <PageTitle />
       <OfflineStrip />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -230,7 +233,7 @@ export function AppRoutes() {
             </RequireAuth>
           }
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   )

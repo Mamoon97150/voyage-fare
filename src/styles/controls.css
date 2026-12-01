@@ -156,6 +156,15 @@ a {
   margin-bottom: var(--space-4);
 }
 
+/* On a phone, the drawing leaves room for the form and its button. */
+@media (max-width: 47.99rem) {
+  .auth__page > .sketch {
+    display: block;
+    width: 60%;
+    margin: 0 auto var(--space-2);
+  }
+}
+
 .auth__title {
   font-size: var(--text-3xl);
 }

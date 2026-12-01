@@ -2,6 +2,7 @@ import { tr } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { FormMessage } from '../components/AuthForm'
+import { LinkNotice, LinkShell } from '../components/LinkNotice'
 import { SketchBox } from '../components/Sketch'
 import { Loading } from '../lib/auth'
 import { useAuth } from '../lib/authContext'
@@ -38,18 +39,18 @@ export function JoinTrip() {
 
   if (loadError)
     return (
-      <Shell>
+      <LinkShell>
         <FormMessage tone="error">{loadError}</FormMessage>
-      </Shell>
+      </LinkShell>
     )
   if (session === undefined || preview === undefined) return <Loading />
   if (preview === null) {
     return (
-      <Shell>
-        <Notice title={tr('This link doesn’t work')}>
+      <LinkShell>
+        <LinkNotice title={tr('This link doesn’t work')}>
           {tr('Check you copied the whole link, or ask for a new one.')}
-        </Notice>
-      </Shell>
+        </LinkNotice>
+      </LinkShell>
     )
   }
   // Opening the link again once in: just open the trip.
@@ -62,11 +63,11 @@ export function JoinTrip() {
         ? tr('Someone already joined the trip with this link.')
         : tr('This invitation was cancelled or has expired.')
     return (
-      <Shell>
-        <Notice title={tr('This invitation doesn’t work any more')}>
+      <LinkShell>
+        <LinkNotice title={tr('This invitation doesn’t work any more')}>
           {why} {tr('Ask')} {who} {tr('for a new one.')}
-        </Notice>
-      </Shell>
+        </LinkNotice>
+      </LinkShell>
     )
   }
 
@@ -83,7 +84,7 @@ export function JoinTrip() {
   }
 
   return (
-    <Shell>
+    <LinkShell>
       <SketchBox tape="mustard" className="join__sheet" seed={41}>
         <p className="join__kicker">
           {who} {tr('invited you to')}
@@ -117,30 +118,6 @@ export function JoinTrip() {
           {tr('? Ask')} {who} {tr('for your own link.')}
         </p>
       </SketchBox>
-    </Shell>
-  )
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="auth">
-      <Link to="/" className="auth__brand">
-        <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span>{tr('Voyage Fare')}</span>
-      </Link>
-      <main className="auth__page join">{children}</main>
-    </div>
-  )
-}
-
-function Notice({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <SketchBox tape="mustard" className="join__sheet" seed={42}>
-      <h1 className="join__title join__title--small">{title}</h1>
-      <p className="join__meta">{children}</p>
-      <Link to="/" className="button button--quiet button--wide">
-        {tr('Go to Voyage Fare')}
-      </Link>
-    </SketchBox>
+    </LinkShell>
   )
 }

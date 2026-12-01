@@ -1,7 +1,8 @@
 import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
+import { LinkNotice, LinkShell } from '../components/LinkNotice'
 import { SketchBox } from '../components/Sketch'
 import { Loading } from '../lib/auth'
 import { useAuth } from '../lib/authContext'
@@ -29,14 +30,11 @@ export function ResetPassword() {
 
   if (session === null) {
     return (
-      <AuthSheet
-        title={tr('This link has expired')}
-        intro={tr('Reset links work once, for a short time. Ask for a new one.')}
-      >
-        <p className="auth__switch">
-          <Link to="/forgot-password">{tr('Send me a new link')}</Link>
-        </p>
-      </AuthSheet>
+      <LinkShell>
+        <LinkNotice title={tr('This link has expired')} to="/forgot-password" action={tr('Send me a new link')}>
+          {tr('Reset links work once, for a short time. Ask for a new one.')}
+        </LinkNotice>
+      </LinkShell>
     )
   }
 

@@ -7,7 +7,7 @@ import { SketchBox } from './Sketch'
 
 /*
  * The public pages' bar, menu and footer (mockup menus-v5, 15 Nov): the welcome page and Privacy.
- * Phone: compass + name, "Try the demo", ☰. Computer: the links sit in the bar.
+ * Phone: compass + name, "Sign in", ☰. Computer: the links sit in the bar.
  */
 
 const LINKS = [
@@ -15,16 +15,13 @@ const LINKS = [
   { to: DEMO_LINK, label: tr('See a sample trip'), note: tr('the demo, no sign-up') },
 ] as const
 
+/** The case study: shown once it's written (no "soon" that leads nowhere). */
 function Story({ onClick }: { onClick?: () => void }) {
   return STORY_LINK ? (
     <a href={STORY_LINK} onClick={onClick}>
       {tr('The story behind it')}
     </a>
-  ) : (
-    <span className="site-link--soon">
-      {tr('The story behind it')} <span className="hand">{tr('soon')}</span>
-    </span>
-  )
+  ) : null
 }
 
 export function SiteBar() {
@@ -63,9 +60,6 @@ export function SiteBar() {
             </Link>
           ) : (
             <>
-              <Link to={DEMO_LINK} className="pill site-bar__demo">
-                {tr('Try the demo')}
-              </Link>
               <Link to="/sign-in" className="site-bar__signin">
                 {tr('Sign in')}
               </Link>
@@ -100,9 +94,11 @@ export function SiteBar() {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Story onClick={close} />
-                </li>
+                {STORY_LINK && (
+                  <li>
+                    <Story onClick={close} />
+                  </li>
+                )}
                 <li>
                   <a href={`mailto:${CONTACT}`} onClick={close}>
                     {tr('Contact')} <small>{CONTACT}</small>

@@ -1,6 +1,7 @@
 import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Route, Routes, useParams } from 'react-router'
+import { Route, Routes, useParams } from 'react-router'
+import { LinkNotice, LinkShell } from '../components/LinkNotice'
 import { FormMessage } from '../components/AuthForm'
 import { Loading } from '../lib/auth'
 import { explainAuthError } from '../lib/authForm'
@@ -70,15 +71,10 @@ export function SharedTrip() {
 /** Turned off, or never existed: the same page, nothing about any trip. */
 function LinkOff() {
   return (
-    <div className="screen link-off">
-      <div className="screen__body link-off__body">
-        <p className="hand">{tr('this page is closed')}</p>
-        <h1 className="link-off__title">{tr('This link doesn’t work any more')}</h1>
-        <p className="link-off__lead">{tr('The person who shared it turned it off. Ask them for a new one.')}</p>
-        <Link to="/" className="button button--quiet">
-          {tr('What’s Voyage Fare?')}
-        </Link>
-      </div>
-    </div>
+    <LinkShell>
+      <LinkNotice title={tr('This link doesn’t work any more')} action={tr('What’s Voyage Fare?')}>
+        {tr('The person who shared it turned it off. Ask them for a new one.')}
+      </LinkNotice>
+    </LinkShell>
   )
 }

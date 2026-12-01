@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { configDefaults } from 'vitest/config'
@@ -28,6 +28,8 @@ function serviceWorker(): Plugin {
         .filter((file) => !file.endsWith('.map') && file !== '/sw.js')
         // The trips' pictures (160 files): each one is kept when it's first shown, not all at once.
         .filter((file) => !file.startsWith('/illustrations/trips/'))
+        // For search engines and link previews only.
+        .filter((file) => !['/og.jpg', '/robots.txt', '/sitemap.xml'].includes(file))
         .filter((file) => !/\.woff$|(cyrillic|greek|vietnamese|hebrew|math|symbols)/.test(file))
         .sort()
       const template = readFileSync('pwa/sw.js', 'utf8')
@@ -49,8 +51,49 @@ function serviceWorker(): Plugin {
   }
 }
 
+/**
+ * An invitation's and a shared trip's link: the same app, with its own preview words, the same for
+ * every link (never the trip's name or a person's), and kept out of search engines. vercel.json
+ * serves them for /join/… and /s/….
+ */
+export const LINK_PAGES = {
+  join: {
+    title: 'You’re invited on a trip · Tu es invité·e à un voyage',
+    words: 'Open the link to join it on Voyage Fare. · Ouvre le lien pour le rejoindre sur Voyage Fare.',
+  },
+  shared: {
+    title: 'A trip shared with you · Un voyage partagé avec toi',
+    words: 'Open the link to look at it, no account needed. · Ouvre le lien pour le voir, sans compte.',
+  },
+}
+
+export function linkPage(html: string, { title, words }: { title: string; words: string }) {
+  const set = (page: string, name: string, value: string) =>
+    page.replace(
+      new RegExp(`(<meta\\s+(?:name|property)="${name}"\\s+content=")[^"]*`),
+      (_, start: string) => start + value,
+    )
+  return set(set(set(html, 'og:title', title), 'og:description', words), 'description', words).replace(
+    '<title>',
+    '<meta name="robots" content="noindex" />\n    <title>',
+  )
+}
+
+function linkPages(): Plugin {
+  return {
+    name: 'voyage-fare-link-pages',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (!dir) return
+      const html = readFileSync(join(dir, 'index.html'), 'utf8')
+      for (const [name, words] of Object.entries(LINK_PAGES))
+        writeFileSync(join(dir, `${name}.html`), linkPage(html, words))
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), serviceWorker(), linkPages()],
   test: {
     environment: 'jsdom',
     globals: true,

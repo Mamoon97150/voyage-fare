@@ -4,6 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/join/(.*)", "destination": "/join.html" },
+    { "source": "/s/(.*)", "destination": "/shared.html" },
     {
       "source": "/((?!assets/|icons/|illustrations/|sketch/|sw\\.js|favicon\\.svg|manifest\\.webmanifest).*)",
       "destination": "/index.html"

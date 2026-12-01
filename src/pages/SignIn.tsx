@@ -93,7 +93,7 @@ export function SignIn() {
       <p className="auth__switch">
         {tr('New here?')}{' '}
         <Link to={`/sign-up${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>
-          {tr('Create an account')}
+          {tr('Create my notebook')}
         </Link>
       </p>
       <JustLooking />

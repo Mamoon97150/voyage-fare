@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /trips
+Disallow: /me
+Disallow: /account
+Disallow: /admin
+Disallow: /join/
+Disallow: /s/
+Disallow: /reset-password
+Disallow: /link-expired
+
+Sitemap: https://voyagefare.app/sitemap.xml

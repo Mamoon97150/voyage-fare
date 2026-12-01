@@ -229,7 +229,7 @@ describe('create an account', () => {
     type('Your first name', name)
     type('Email', email)
     type('Password', password)
-    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create my notebook' }))
   }
 
   it('our own leak check: a leaked password is refused before the account is made', async () => {
@@ -358,12 +358,12 @@ describe('your account', () => {
 
   it('menus-v5: the bar, ☰ and the footer', async () => {
     open('/')
-    expect(screen.getAllByRole('link', { name: 'Try the demo' })[0]).toHaveAttribute('href', '/demo')
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/sign-in')
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     const menu = document.getElementById('site-menu') as HTMLElement
     expect(within(menu).getByRole('link', { name: /How it works/ })).toHaveAttribute('href', '/#how')
     expect(within(menu).getByRole('link', { name: /See a sample trip/ })).toHaveAttribute('href', '/demo')
-    expect(within(menu).getByText('soon')).toBeInTheDocument() // the story, until it's written
+    expect(screen.queryByText(/The story/)).toBeNull() // until it's written
     expect(within(menu).getByRole('link', { name: /Contact/ })).toHaveAttribute('href', 'mailto:hello@voyagefare.app')
     expect(within(menu).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')
     fireEvent.keyDown(document, { key: 'Escape' })
