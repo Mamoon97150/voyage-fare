@@ -1,4 +1,5 @@
 // Trips: create, list, settings, travellers.
+import { count } from '../stats'
 import { forget, TRIPS } from '../tripCache'
 import type { Tables } from '../database.types'
 import { supabase } from '../supabase'
@@ -193,5 +194,6 @@ export async function duplicateTrip(change: {
     p_all_options: change.allOptions,
   })
   if (error) throw error
+  count('trip_created', { from: 'copy' })
   return data
 }

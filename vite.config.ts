@@ -59,7 +59,12 @@ export default defineConfig({
     maxWorkers: 2,
     // The "not a robot" check stays off in tests, even with the key in .env.local.
     // Nor the Supabase settings: GitHub has none, so a test that needs them must fail here too.
-    env: { VITE_TURNSTILE_SITE_KEY: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_SUPABASE_URL: '' },
+    env: {
+      VITE_TURNSTILE_SITE_KEY: '',
+      VITE_SUPABASE_PUBLISHABLE_KEY: '',
+      VITE_SUPABASE_URL: '',
+      VITE_POSTHOG_KEY: '',
+    },
     // The smoke test talks to the real Supabase project with the demo account: run it on demand.
     exclude: [...configDefaults.exclude, 'tests/smoke/**'],
   },

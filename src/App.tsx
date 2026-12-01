@@ -1,3 +1,4 @@
+import { count, pageKind } from './lib/stats'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { useEffect } from 'react'
 import { clearLinkErrorAtStart, linkError, linkErrorAtStart, linkKind } from './lib/linkAtStart'
@@ -47,10 +48,18 @@ function LinkErrors() {
   return <Navigate to={`/link-expired?kind=${kind}`} replace />
 }
 
+/** Anonymous numbers: each kind of page seen. */
+function PageCount() {
+  const page = pageKind(useLocation().pathname)
+  useEffect(() => count('page', { page }), [page])
+  return null
+}
+
 export function AppRoutes() {
   return (
     <>
       <LinkErrors />
+      <PageCount />
       <OfflineStrip />
       <Routes>
         <Route path="/" element={<Home />} />

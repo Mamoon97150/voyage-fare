@@ -1,3 +1,4 @@
+import { count } from '../lib/stats'
 import { currentLang, tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -66,6 +67,8 @@ export function SignUp() {
       else setFormError(message)
       return
     }
+    // An address that already has an account gets the same answer, without identities.
+    if (data.user?.identities?.length) count('account_created')
     // With email confirmation on, there is no session yet: the link in the email signs them in.
     if (data.session) navigate(next, { replace: true })
     else setSentTo(email.trim())

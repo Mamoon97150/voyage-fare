@@ -1,4 +1,5 @@
 // Lines, tickets and places: add, change, remove.
+import { count } from '../stats'
 import type { Json } from '../database.types'
 import { supabase } from '../supabase'
 import { sqlNull } from './sql'
@@ -85,6 +86,7 @@ export async function addPlace(place: {
     .select()
     .single()
   if (error) throw error
+  count('place_added')
   return data
 }
 
@@ -164,6 +166,7 @@ export async function setItemStatus(change: {
     p_paid_on: change.paidOn ?? undefined,
   })
   if (error) throw error
+  if (change.status === 'paid') count('marked_paid', { how: 'whole' })
 }
 
 export type TicketChange = {

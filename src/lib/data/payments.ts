@@ -1,4 +1,5 @@
 // Paid in parts: what's left to pay (build 6).
+import { count } from '../stats'
 import { supabase } from '../supabase'
 import { sqlNull } from './sql'
 
@@ -30,6 +31,7 @@ export async function addPayment(p: {
     p_for_payer: p.forPayer ?? false,
   })
   if (error) throw error
+  count('marked_paid', { how: 'part' })
   return data
 }
 

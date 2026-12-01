@@ -1,3 +1,4 @@
+import { count } from '../lib/stats'
 import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -68,6 +69,7 @@ export function NewTrip() {
         targetAmount: amount,
         targetScope: scope,
       })
+      count('trip_created', { from: 'blank' })
       const all = [...groups, building].filter((g) => g.length >= 2)
       // The trip exists either way: a group that fails can be set again in Trip settings.
       if (all.length) await groupByPosition(id, all).catch(() => undefined)

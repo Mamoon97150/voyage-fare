@@ -1,5 +1,6 @@
 // Read-only share link (build 8 step 6, mockup share-link-v5): the link, what it shows, turning it
 // off; and the trip as a visitor sees it (built on the server, without what stays private).
+import { count } from '../stats'
 import { supabase } from '../supabase'
 import type { TripMoney } from './money'
 import type { TripDetail } from './tripDetail'
@@ -10,6 +11,7 @@ export type ShareLink = { token: string; show_prices: boolean; show_names: boole
 export async function shareLink(tripId: string): Promise<ShareLink> {
   const { data, error } = await supabase.rpc('share_link', { p_trip_id: tripId })
   if (error) throw error
+  count('share_link_made')
   return data[0]
 }
 

@@ -1,4 +1,5 @@
 // Invitations (build 6).
+import { count } from '../stats'
 import { forget, TRIPS } from '../tripCache'
 import type { Tables } from '../database.types'
 import { supabase } from '../supabase'
@@ -34,6 +35,7 @@ export async function listOpenInvitations(tripId: string): Promise<Invitation[]>
 export async function inviteTraveller(travellerId: string): Promise<{ token: string; expiresAt: string }> {
   const { data, error } = await supabase.rpc('invite_traveller', { p_traveller_id: travellerId })
   if (error) throw error
+  count('invite_created')
   const row = data[0]
   return { token: row.token, expiresAt: row.expires_at }
 }
@@ -54,6 +56,7 @@ export async function getInvitationPreview(token: string): Promise<InvitationPre
 export async function acceptInvitation(token: string): Promise<string> {
   const { data, error } = await supabase.rpc('accept_invitation', { p_token: token })
   if (error) throw error
+  count('invite_accepted')
   return data
 }
 

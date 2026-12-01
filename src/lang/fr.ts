@@ -1331,6 +1331,9 @@ export const fr: Record<string, string> = {
   'Put it on my phone': 'Le mettre sur mon téléphone',
   'something broken, unclear, an idea': 'un bug, un truc pas clair, une idée',
   'See the demo': 'Voir la démo',
+  'Count my visits': 'Compter mes visites',
+  'anonymous, on this device': 'anonyme, sur cet appareil',
+  'This browser doesn’t let us remember your choice.': 'Ce navigateur ne nous laisse pas retenir ton choix.',
   'Something off?': 'Quelque chose cloche ?',
   'Thank you': 'Merci',
   'It’s with Djamina. If you said she can, she’ll write back to you by email.':

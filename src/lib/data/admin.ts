@@ -1,5 +1,6 @@
 // The Admin dashboard, stage A (build 8, mockup admin-v5): feedback from the app, and what admins
 // see. Every call is checked by the database (admins only), not just hidden in the app.
+import { count } from '../stats'
 import type { Database } from '../database.types'
 import { supabase } from '../supabase'
 
@@ -36,6 +37,7 @@ export async function sendFeedback(f: {
     can_reply: f.canReply,
   })
   if (error) throw error
+  count('feedback_sent', { kind: f.kind })
 }
 
 export async function amIAdmin(): Promise<boolean> {

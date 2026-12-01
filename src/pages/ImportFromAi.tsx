@@ -1,3 +1,4 @@
+import { count } from '../lib/stats'
 import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -329,6 +330,7 @@ function PreviewStep({
         targetAmount: null,
         targetScope: 'per_person',
       })
+      count('trip_created', { from: 'ai' })
       try {
         await importLines(id, asJson(preview.payload))
         await pinPlaces(id, found()).catch(() => {}) // off the map is fine

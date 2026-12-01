@@ -1,4 +1,5 @@
 // Options: compare, choose, coup de cœur (build 3), rooms (build 4).
+import { count } from '../stats'
 import type { Json } from '../database.types'
 import { trServer } from '../i18n'
 import { supabase } from '../supabase'
@@ -82,6 +83,7 @@ export async function addOption(detail: TripDetail, itemId: string, input: Optio
   if (error) throw error
   if (input.rooms !== undefined) await setOptionRooms(data.id, input.rooms)
   if (input.photo && input.photo !== 'remove') await setOptionPhoto(input.photo.tripId, data.id, input.photo.file, null)
+  count('option_added')
   return data.id
 }
 
@@ -203,6 +205,7 @@ export async function previewLink(url: string): Promise<LinkPreview> {
 export async function chooseOption(id: string): Promise<void> {
   const { error } = await supabase.from('options').update({ is_chosen: true }).eq('id', id)
   if (error) throw error
+  count('option_chosen')
 }
 
 export async function setFavourite(id: string, favourite: boolean): Promise<void> {
