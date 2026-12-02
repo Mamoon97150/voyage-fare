@@ -298,6 +298,22 @@
     top: var(--space-4);
   }
 
+  /* Not enough room for the columns and the map side by side (1280 px with the side bar, 2 Dec:
+     the third stay slid out of sight): the map goes under the columns. */
+  .compare-sheet {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 62rem) {
+    .compare-wide--map {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .compare-wide__map {
+      position: static;
+    }
+  }
+
   .cols-wrap {
     overflow-x: auto;
   }
