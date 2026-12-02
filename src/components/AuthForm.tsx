@@ -2,35 +2,45 @@ import { tr } from '../lib/i18n'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Field, FieldErrors } from '../lib/authForm'
-import { Sketch, Underlined, type Drawing } from './Sketch'
+import { TripPicture } from './TripPicture'
 import { sendLink } from '../lib/authLinks'
 
-/** The account pages: the compass, a drawing, the title, then the form (mockup 6, look B). */
+/**
+ * The account pages (public-v8): an open notebook. The drawing on the left page, the form on the
+ * right; on a phone, one page with a smaller drawing.
+ */
 export function AuthSheet({
   title,
   intro,
-  drawing,
+  picture = 'lake',
+  aside,
   children,
 }: {
   title: string
   intro?: ReactNode
-  drawing?: Drawing
+  /** One of the trips' drawings. */
+  picture?: string
+  /** Under the drawing, on a computer. */
+  aside?: ReactNode
   children: ReactNode
 }) {
   return (
-    <div className="auth">
-      <Link to="/" className="auth__brand">
-        <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
-        <span>{tr('Voyage Fare')}</span>
-      </Link>
-      <main className="auth__page">
-        {drawing && <Sketch name={drawing} width={330} />}
-        <h1 className="auth__title">
-          <Underlined>{title}</Underlined>
-        </h1>
-        {intro && <p className="auth__intro">{intro}</p>}
-        {children}
-      </main>
+    <div className="desk">
+      <div className="book">
+        <div className="book__left">
+          <Link to="/" className="auth__brand">
+            <img src="/illustrations/compass.svg" width={28} height={28} alt="" />
+            <span>{tr('Voyage Fare')}</span>
+          </Link>
+          <TripPicture name={picture} />
+          <div className="book__aside">{aside}</div>
+        </div>
+        <main className="book__right">
+          <h1 className="auth__title">{title}</h1>
+          {intro && <p className="auth__intro">{intro}</p>}
+          {children}
+        </main>
+      </div>
     </div>
   )
 }
@@ -146,15 +156,5 @@ export function ResendLink({
         <span className="resend__error"> {tr('Couldn’t send it. Wait a few minutes, then try again.')}</span>
       )}
     </span>
-  )
-}
-
-/** "just looking? Try it with a sample trip ›" under the account forms (sign-in polish, 15 Nov). */
-export function JustLooking() {
-  return (
-    <p className="just-looking">
-      <span className="hand">{tr('just looking?')}</span>
-      <Link to="/demo">{tr('Try it with a sample trip ›')}</Link>
-    </p>
   )
 }

@@ -299,20 +299,6 @@ input[type='radio'] {
   mask: url('/sketch/box-s.svg') 0 0 / 100% 100% no-repeat;
 }
 
-.pill--dark {
-  background: transparent;
-  color: var(--paper-raised);
-}
-
-.pill--dark::after {
-  -webkit-mask-image: url('/sketch/fill-s.svg');
-  mask-image: url('/sketch/fill-s.svg');
-}
-
-.site-bar__burger {
-  color: var(--pen);
-}
-
 /* ── Less blue (16 Nov, Djamina: "too much blue") ───────────────────────────────
    The pen is for the one thing that matters: the main button, text links, the option you
    circled on Compare. Everything else is written in sepia ink. */
@@ -337,14 +323,6 @@ input[type='radio'] {
   background: var(--ink);
 }
 
-.pill--dark {
-  color: var(--paper-raised);
-}
-
-.pill--dark::after {
-  background: var(--pen);
-}
-
 .trip-menu__button--open {
   --btn-ink: var(--ink);
   color: var(--paper-raised);
@@ -358,10 +336,6 @@ input[type='radio'] {
 .trip-menu__button:hover,
 .screen__back:hover {
   background-color: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-
-.site-bar__burger {
-  color: var(--ink);
 }
 
 /* Picked chips: ink, unless they are a category (then that category's pencil). The drawn line is

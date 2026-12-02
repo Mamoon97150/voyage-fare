@@ -2,8 +2,7 @@ import { count } from '../lib/stats'
 import { currentLang, tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { AuthSheet, FormMessage, JustLooking, SubmitButton, TextField } from '../components/AuthForm'
-import { SketchBox } from '../components/Sketch'
+import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
 import {
   LEAKED_PASSWORD,
   MIN_PASSWORD,
@@ -78,13 +77,20 @@ export function SignUp() {
 
   return (
     <AuthSheet
-      title={tr('Create your notebook')}
-      intro={tr('Plan the trip, and know what it really costs.')}
-      drawing="welcome"
+      title={tr('Create your account')}
+      picture="bay"
+      aside={
+        <p className="first-page">
+          <span className="hand">{tr('your first page')}</span>
+          <b>
+            {tr('Where are you')} {tr('going next?')}
+          </b>
+        </p>
+      }
     >
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
-        <SketchBox tape="mustard" className="form__sheet">
+        <div className="form__sheet">
           <TextField
             field="firstName"
             label={tr('Your first name')}
@@ -120,14 +126,13 @@ export function SignUp() {
               'We use your email only to sign you in and send you your links. Your trips are private: only the people you invite see them.',
             )}
           </p>
-        </SketchBox>
-        <SubmitButton busy={busy} label={tr('Create my notebook')} busyLabel={tr('Creating your notebook…')} />
+        </div>
+        <SubmitButton busy={busy} label={tr('Sign up')} busyLabel={tr('Creating your account…')} />
       </form>
       <p className="auth__switch">
         {tr('Already have an account?')}{' '}
         <Link to={`/sign-in${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>{tr('Sign in')}</Link>
       </p>
-      <JustLooking />
     </AuthSheet>
   )
 }
@@ -155,7 +160,7 @@ function CheckInbox({ email, next }: { email: string; next: string }) {
         </>
       }
     >
-      <SketchBox tape="green" className="form__sheet">
+      <div className="form__sheet">
         <p className="field__hint">
           {tr('Nothing after a few minutes? Look in your spam, or')}{' '}
           <button type="button" className="link-button" onClick={resend} disabled={state === 'sending'}>
@@ -167,7 +172,7 @@ function CheckInbox({ email, next }: { email: string; next: string }) {
         {state === 'error' && (
           <FormMessage tone="error">{tr('Couldn’t send it. Wait a few minutes, then try again.')}</FormMessage>
         )}
-      </SketchBox>
+      </div>
       <p className="auth__switch">
         <Link to="/sign-up" reloadDocument>
           {tr('Use another email')}

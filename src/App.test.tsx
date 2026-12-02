@@ -65,15 +65,14 @@ describe('home', () => {
   it('shows the name and the promise', async () => {
     open('/')
     expect(screen.getAllByText('Voyage Fare')).toHaveLength(2) // the bar and the footer
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/what it really costs/)
-    // The demo is the main button (build 7, step 3); creating a notebook comes next.
-    const demo = await screen.findAllByRole('link', { name: 'Try it with a sample trip' })
-    expect(demo[0]).toHaveAttribute('href', '/demo')
-    expect(screen.getAllByRole('link', { name: /create (my|your) notebook/i })[0]).toHaveAttribute('href', '/sign-up')
-    // A sample trip, then how it works in three steps.
-    expect(screen.getByRole('heading', { name: 'Colombia & Panama' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Where are you going next?')
+    // One action, in the bar, on top and at the end (Danielle, 1 Dec); the sample trip on its own below.
+    const up = screen.getAllByRole('link', { name: 'Sign up' })
+    expect(up.map((l) => l.getAttribute('href'))).toEqual(['/sign-up', '/sign-up', '/sign-up'])
+    expect(screen.getByRole('link', { name: 'Look around a sample trip' })).toHaveAttribute('href', '/demo')
     expect(screen.getByRole('heading', { name: 'How it works' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Who paid what, settled' })).toBeInTheDocument()
+    // Nothing promised about the price (Djamina, 1 Dec).
+    expect(document.querySelector('main')).not.toHaveTextContent(/it’s free|for free/i)
     expect(screen.getByText('Made by Djamina, for trips with her sisters.')).toBeInTheDocument()
   })
 })
@@ -85,7 +84,7 @@ describe('pages that need an account', () => {
       return { data: { session }, error: null }
     })
     open('/trips?from=link')
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
 
     type('Email', 'dana@mail.com')
     type('Password', 'anything')
@@ -101,7 +100,7 @@ describe('pages that need an account', () => {
       return { data: { session }, error: null }
     })
     open('/account')
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     type('Email', 'dana@mail.com')
     type('Password', 'anything')
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -119,7 +118,7 @@ describe('pages that need an account', () => {
     fake.state.session = session
     open('/me')
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
   })
 
   it('already signed in → sign in sends straight to the trips', async () => {
@@ -167,11 +166,6 @@ describe('sign in', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send the link again' }))
     expect(await screen.findByText('A new link is on its way.')).toBeInTheDocument()
     expect(fake.auth.resend).toHaveBeenCalledWith(expect.objectContaining({ type: 'signup', email: 'dana@mail.com' }))
-  })
-
-  it('just looking: the demo is one tap away', async () => {
-    open('/sign-in')
-    expect(await screen.findByRole('link', { name: 'Try it with a sample trip ›' })).toHaveAttribute('href', '/demo')
   })
 })
 
@@ -229,7 +223,7 @@ describe('create an account', () => {
     type('Your first name', name)
     type('Email', email)
     type('Password', password)
-    fireEvent.click(screen.getByRole('button', { name: 'Create my notebook' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign up' }))
   }
 
   it('our own leak check: a leaked password is refused before the account is made', async () => {
@@ -356,19 +350,15 @@ describe('your account', () => {
     expect(fake.auth.updateUser).not.toHaveBeenCalled()
   })
 
-  it('menus-v5: the bar, ☰ and the footer', async () => {
+  it('the bar and the footer', async () => {
     open('/')
-    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/sign-in')
-    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
-    const menu = document.getElementById('site-menu') as HTMLElement
-    expect(within(menu).getByRole('link', { name: /How it works/ })).toHaveAttribute('href', '/#how')
-    expect(within(menu).getByRole('link', { name: /See a sample trip/ })).toHaveAttribute('href', '/demo')
+    const bar = screen.getByRole('banner')
+    expect(within(bar).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')
+    expect(within(bar).getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/sign-up')
     expect(screen.queryByText(/The story/)).toBeNull() // until it's written
-    expect(within(menu).getByRole('link', { name: /Contact/ })).toHaveAttribute('href', 'mailto:hello@voyagefare.app')
-    expect(within(menu).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(document.getElementById('site-menu')).toBeNull()
     const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'A sample trip' })).toHaveAttribute('href', '/demo')
+    expect(within(footer).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', 'mailto:hello@voyagefare.app')
     expect(within(footer).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
   })
 })

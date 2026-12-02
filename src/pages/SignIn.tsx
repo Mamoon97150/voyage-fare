@@ -1,8 +1,7 @@
 import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { AuthSheet, FormMessage, JustLooking, ResendLink, SubmitButton, TextField } from '../components/AuthForm'
-import { SketchBox } from '../components/Sketch'
+import { AuthSheet, FormMessage, ResendLink, SubmitButton, TextField } from '../components/AuthForm'
 import { checkEmail, checkPassword, explainAuthError, onlyErrors, safeNext, type FieldErrors } from '../lib/authForm'
 import { captchaToken, preloadCaptcha } from '../lib/captcha'
 import { supabase } from '../lib/supabase'
@@ -48,7 +47,11 @@ export function SignIn() {
   }
 
   return (
-    <AuthSheet title={tr('Sign in')} intro={tr('Welcome back. Your trips are where you left them.')} drawing="welcome">
+    <AuthSheet
+      title={tr('Welcome back')}
+      picture="harbour"
+      aside={<p className="hand">{tr('right where you left off')}</p>}
+    >
       <form onSubmit={submit} noValidate className="form">
         {params.get('reset') === 'done' && (
           <FormMessage tone="info">{tr('Your password is changed. Sign in with the new one.')}</FormMessage>
@@ -64,7 +67,7 @@ export function SignIn() {
             )}
           </FormMessage>
         )}
-        <SketchBox tape="mustard" className="form__sheet">
+        <div className="form__sheet">
           <TextField
             field="email"
             label={tr('Email')}
@@ -87,16 +90,13 @@ export function SignIn() {
           <p className="form__aside">
             <Link to="/forgot-password">{tr('Forgot your password?')}</Link>
           </p>
-        </SketchBox>
+        </div>
         <SubmitButton busy={busy} label={tr('Sign in')} busyLabel={tr('Signing in…')} />
       </form>
       <p className="auth__switch">
         {tr('New here?')}{' '}
-        <Link to={`/sign-up${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>
-          {tr('Create my notebook')}
-        </Link>
+        <Link to={`/sign-up${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>{tr('Sign up')}</Link>
       </p>
-      <JustLooking />
     </AuthSheet>
   )
 }

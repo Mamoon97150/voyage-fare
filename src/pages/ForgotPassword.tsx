@@ -2,7 +2,6 @@ import { tr } from '../lib/i18n'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
-import { SketchBox } from '../components/Sketch'
 import { checkEmail, explainAuthError, onlyErrors, type FieldErrors } from '../lib/authForm'
 import { captchaToken, preloadCaptcha } from '../lib/captcha'
 import { supabase } from '../lib/supabase'
@@ -63,7 +62,7 @@ export function ForgotPassword() {
     >
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
-        <SketchBox tape="mustard" className="form__sheet">
+        <div className="form__sheet">
           <TextField
             field="email"
             label={tr('Email')}
@@ -74,7 +73,7 @@ export function ForgotPassword() {
             autoComplete="email"
             autoFocus
           />
-        </SketchBox>
+        </div>
         <SubmitButton busy={busy} label={tr('Send the link')} busyLabel={tr('Sending…')} />
       </form>
       <p className="auth__switch">

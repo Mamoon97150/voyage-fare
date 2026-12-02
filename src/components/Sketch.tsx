@@ -70,7 +70,7 @@ export function Underlined({ children }: { children: ReactNode }) {
   )
 }
 
-export type Drawing = 'welcome' | 'no-trips' | 'empty-trip' | 'compare-empty' | 'settled'
+export type Drawing = 'welcome' | 'wide' | 'no-trips' | 'empty-trip' | 'compare-empty' | 'settled'
 
 /** One of the carnet sketches. Decorative: the text next to it says what the page is about. */
 export function Sketch({ name, width }: { name: Drawing; width: number }) {

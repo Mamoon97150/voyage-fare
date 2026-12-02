@@ -1,310 +1,385 @@
-/* The welcome page, before signing in (mockup trips-welcome-v5, 15 Nov). */
-.page.welcome-page {
-  max-width: 64rem;
+/* The public pages (mockup public-v8, 1 Dec 2026): the welcome page. */
+.public {
+  overflow-x: clip;
 }
 
-.welcome-hero {
+.public__text {
+  max-width: 34rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.public h2 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* The place, edge to edge, dissolving into the paper. */
+.hero {
+  position: relative;
+  height: clamp(44rem, 64vw, 58rem);
   text-align: center;
-  padding-top: var(--space-2);
 }
 
-.welcome-hero .sketch {
-  margin-bottom: var(--space-2);
+.hero > .sketch {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: 74%;
+  object-fit: cover;
+  object-position: 50% 72%;
+  -webkit-mask: linear-gradient(transparent, #000 28%, #000 82%, transparent);
+  mask: linear-gradient(transparent, #000 28%, #000 82%, transparent);
 }
 
-.welcome-hero h1 {
-  font-size: clamp(1.8rem, 6.5vw, 2.6rem);
+.hero__words {
+  position: relative;
+  padding: clamp(1.5rem, 3vw, 2.75rem) var(--space-4) 0;
+}
+
+.hero .hero__kicker {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.hero h1 {
+  margin: var(--space-1) 0 0;
+  font-size: clamp(2.3rem, 1.3rem + 4.3vw, 4.7rem);
+  line-height: 1.06;
+}
+
+.hero__lede {
+  margin: var(--space-3) auto var(--space-6);
+  max-width: 40rem;
+  font-size: clamp(1rem, 1.6vw, 1.22rem);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.hero .button,
+.and-yours .button {
+  min-width: 11rem;
+}
+
+/* How it works */
+.how {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-12) 0;
+  scroll-margin-top: 4.5rem;
+}
+
+.how h2,
+.asked h2,
+.and-yours h2 {
+  text-align: center;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+  margin-top: 4.75rem;
+}
+
+.step:nth-of-type(even) {
+  grid-template-columns: 6fr 5fr;
+}
+
+.step:nth-of-type(even) > :first-child {
+  order: 2;
+}
+
+.step .hand {
+  font-size: 1.5rem;
+  color: var(--ink-soft);
+}
+
+.step h3 {
+  margin: 0.2rem 0 var(--space-3);
+  font-family: var(--font-title);
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
   line-height: 1.15;
   text-wrap: balance;
 }
 
-.welcome-hero__lede {
-  margin: var(--space-3) auto 0;
-  max-width: 32rem;
-  font-size: var(--text-body);
-  line-height: 1.5;
-  color: var(--ink-soft);
+/* Pieces of the app */
+.sample {
+  min-width: 0;
+  box-shadow: var(--shadow-3);
 }
 
-.welcome-hero__lede b {
-  color: var(--ink);
+.sample .item-row__tap {
+  cursor: default;
 }
 
-.welcome-actions {
+.sketch-box.sample__sheet {
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.sample__place,
+.sample__title,
+.sample__owe {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-6) auto 0;
-  max-width: 24rem;
-}
-
-.welcome-actions .button {
-  width: 100%;
-}
-
-.welcome-actions__note {
-  font-size: var(--text-note-l);
-  color: var(--ink-soft);
-  text-align: center;
-}
-
-.welcome-actions__small {
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-  text-align: center;
-  margin-top: var(--space-1);
-}
-
-.sketch-box.welcome-sample {
-  margin-top: var(--space-8);
-  padding: var(--space-6) var(--space-4) var(--space-4);
-}
-
-.welcome-sample__label {
-  text-align: center;
-  font-size: var(--text-note-l);
-  color: var(--ink-soft);
-  margin-bottom: var(--space-2);
-}
-
-/* How it works */
-.welcome-how {
-  max-width: 34rem;
-  margin: var(--space-12) auto 0;
-}
-
-.welcome-how h2 {
-  font-size: var(--text-2xl);
-}
-
-.welcome-how__note {
-  font-size: var(--text-note-l);
-  color: var(--ink-soft);
-}
-
-.welcome-step {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  gap: 0 var(--space-3);
-  margin-top: var(--space-6);
-}
-
-.welcome-step__n {
-  font-family: var(--font-hand);
-  font-size: 1.9rem;
-  line-height: 1;
-  text-align: center;
-  color: var(--estimated-text);
-}
-
-.welcome-step h3 {
-  font-size: var(--text-lg);
-}
-
-.welcome-step__text {
-  margin-top: 0.15rem;
-  font-size: var(--text-md);
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-.sketch-box.welcome-mini {
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  color: var(--ink);
-}
-
-.welcome-opt {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0 var(--space-2);
   align-items: center;
-  padding: 0.45rem 0;
+  gap: var(--space-2);
 }
 
-.welcome-mini__what {
-  font-size: var(--text-xs);
-  color: var(--ink-soft);
-}
-
-/* A thumb's size, without moving the line. */
-.welcome-actions__small a {
-  display: inline-block;
-  padding: 0.85rem 0;
-  margin: -0.85rem 0;
-}
-
-.welcome-opt + .welcome-opt {
-  border-top: 1px solid var(--line);
-}
-
-.welcome-opt small {
-  display: block;
-  font-size: var(--text-xs);
-  color: var(--ink-soft);
-}
-
-.welcome-opt .underlined {
-  margin-bottom: 0.35rem;
-}
-
-.welcome-opt .underlined path {
-  stroke: var(--chosen);
-}
-
-.welcome-opt__pick {
-  width: 1.1rem;
-  height: 1.1rem;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--ink-soft);
-  border-radius: var(--radius-pen);
-  font-size: 0.7rem;
-  color: var(--paper);
-}
-
-.welcome-opt__pick--on {
-  background: var(--chosen);
-  border-color: var(--chosen);
-}
-
-.welcome-opt__amount {
-  text-align: right;
-  font-weight: 700;
-}
-
-.welcome-opt__amount small {
-  font-size: var(--text-2xs);
+.sample__place b:first-of-type,
+.sample__title {
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
-.welcome-opt__amount .welcome-opt__best {
-  color: var(--pen);
-}
-
-.welcome-people {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
-}
-
-.welcome-people > span {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: var(--text-xs);
+.sample__place small,
+.sample__title small {
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 400;
   color: var(--ink-soft);
 }
 
-.welcome-people b {
-  color: var(--ink);
-  font-size: var(--text-md);
-  white-space: nowrap;
-}
-
-.welcome-people .avatar,
-.welcome-owe .avatar {
-  width: 1.6rem;
-  height: 1.6rem;
-  font-size: var(--text-2xs);
-  margin-bottom: 0.2rem;
-}
-
-.welcome-owe {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.3rem 0;
-  font-size: var(--text-md);
-}
-
-.welcome-owe + .welcome-owe {
-  border-top: 1px solid var(--line);
-}
-
-.welcome-owe .avatar {
-  margin-bottom: 0;
-}
-
-.welcome-owe b {
+.sample__end {
   margin-left: auto;
 }
 
-/* Four facts, the end, who made it */
-.welcome-facts {
-  max-width: 34rem;
-  margin: var(--space-8) auto 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3) var(--space-4);
+.sample .item-group__label {
+  margin-top: var(--space-4);
 }
 
-.welcome-facts p {
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--ink-soft);
-}
-
-.welcome-facts b {
+.sample__paid {
   display: block;
-  font-size: var(--text-md);
-  color: var(--ink);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--confirmed);
 }
 
-.welcome-end {
-  max-width: 34rem;
-  margin: var(--space-8) auto 0;
-}
-
-.welcome-foot {
-  max-width: 34rem;
-  margin: var(--space-8) auto 0;
-  padding: var(--space-3) 0 var(--space-6);
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
+.sample__title .hand {
+  font-size: 1.3rem;
   color: var(--ink-soft);
 }
 
-.welcome-foot a {
-  white-space: nowrap;
+.sample__stay {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+}
+
+.sample__stay + .sample__stay,
+.sample__owe + .sample__owe {
+  border-top: 1px solid var(--line);
+}
+
+.sample__stay small {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.sample__ring {
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: var(--radius-pen);
+}
+
+.sample__share {
+  text-align: right;
+}
+
+.sample__share b {
+  font-size: var(--text-lg);
+}
+
+.sample__stay .sample__best {
+  font-weight: 700;
+  color: var(--confirmed);
+}
+
+.sample__heart {
+  font-size: 1.3rem;
+  color: var(--ink-soft);
+}
+
+.sample__heart--on {
+  color: var(--estimated-ink);
+}
+
+.sample__owe {
+  min-height: 3.4rem;
+}
+
+.sketch-box.sample__cover {
+  display: grid;
+  grid-template-columns: 1fr 45%;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-6);
+}
+
+.sample__cover ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-weight: 600;
 }
 
-/* On a laptop: the words on the left, the trip on the right. */
-@media (min-width: 52rem) {
-  .welcome-top {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: var(--space-12);
-    align-items: center;
-    padding-top: var(--space-8);
+.sample__cover li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sample__cover .place__pin {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: var(--text-xs);
+}
+
+/* The sample trip, on its own */
+.see-one {
+  margin-top: 7rem;
+  padding: 5rem 0;
+  background: color-mix(in srgb, var(--paper) 72%, #dfc79c);
+}
+
+:root[data-theme='dark'] .see-one {
+  background: color-mix(in srgb, var(--paper) 88%, #dfc79c);
+}
+
+.see-one__in {
+  display: grid;
+  grid-template-columns: 6fr 5fr;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  align-items: center;
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 var(--space-12);
+}
+
+/* A darker pencil: the band is darker than the page. */
+.see-one .public__text {
+  color: color-mix(in srgb, var(--ink) 40%, var(--ink-soft));
+  margin: var(--space-3) 0 var(--space-6);
+}
+
+/* The usual questions */
+.asked {
+  max-width: 51rem;
+  margin: 0 auto;
+  padding: 6.5rem var(--space-4) 0;
+}
+
+.asked dl {
+  margin: var(--space-8) 0 0;
+}
+
+.asked dt {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.asked dd {
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-4);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.and-yours {
+  padding: 6rem var(--space-4) 0;
+  text-align: center;
+}
+
+.and-yours .button {
+  margin-top: var(--space-6);
+}
+
+.and-yours .sketch {
+  width: min(37.5rem, 100%);
+  margin: var(--space-4) auto 0;
+}
+
+@media (max-width: 60rem) {
+  .how,
+  .see-one__in {
+    padding-inline: var(--space-8);
   }
 
-  .welcome-hero {
-    text-align: left;
+  .step,
+  .step:nth-of-type(even),
+  .see-one__in {
+    gap: var(--space-8);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hero {
+    height: 44rem;
   }
 
-  .welcome-hero .sketch {
-    margin: 0 0 var(--space-2);
+  .hero > .sketch {
+    height: 56%;
+    object-position: 38% 60%;
   }
 
-  .welcome-hero__lede,
-  .welcome-actions {
-    margin-left: 0;
+  .hero .button,
+  .and-yours .button,
+  .see-one .button {
+    display: flex;
+    width: 100%;
   }
 
-  .welcome-actions__note {
-    text-align: left;
+  .how,
+  .see-one__in {
+    padding-inline: var(--space-4);
   }
 
-  .sketch-box.welcome-sample {
-    margin-top: 0;
+  .step,
+  .step:nth-of-type(even),
+  .see-one__in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .step {
+    margin-top: 2.75rem;
+  }
+
+  .step:nth-of-type(even) > :first-child {
+    order: 0;
+  }
+
+  .sketch-box.sample__sheet,
+  .sketch-box.sample__cover {
+    padding: var(--space-4);
+  }
+
+  .see-one {
+    margin-top: 4rem;
+    padding: 3rem 0;
+  }
+
+  .asked {
+    padding-top: 4rem;
+  }
+
+  .and-yours {
+    padding-top: 3.5rem;
   }
 }

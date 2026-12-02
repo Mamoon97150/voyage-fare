@@ -3,7 +3,6 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
 import { LinkNotice, LinkShell } from '../components/LinkNotice'
-import { SketchBox } from '../components/Sketch'
 import { Loading } from '../lib/auth'
 import { useAuth } from '../lib/authContext'
 import {
@@ -66,7 +65,7 @@ export function ResetPassword() {
     <AuthSheet title={tr('Choose a new password')}>
       <form onSubmit={submit} noValidate className="form">
         {formError && <FormMessage tone="error">{formError}</FormMessage>}
-        <SketchBox tape="mustard" className="form__sheet">
+        <div className="form__sheet">
           <TextField
             field="password"
             label={tr('New password')}
@@ -78,7 +77,7 @@ export function ResetPassword() {
             hint={tr('At least {0} characters.', MIN_PASSWORD)}
             autoFocus
           />
-        </SketchBox>
+        </div>
         <SubmitButton busy={busy} label={tr('Save the new password')} busyLabel={tr('Saving…')} />
       </form>
     </AuthSheet>

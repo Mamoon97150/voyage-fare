@@ -163,7 +163,7 @@ describe('invitations (build 6)', () => {
     open('/join/k7q2')
     expect(await screen.findByText('Djamina invited you to')).toBeInTheDocument()
     expect(screen.getByText('Gabriel')).toBeInTheDocument()
-    click('Join as Gabriel')
+    click('Join the trip')
     await waitFor(() => expect(data.acceptInvitation).toHaveBeenCalledWith('k7q2'))
     expect(await screen.findByRole('link', { name: 'Who’s coming: Ana, Bea' })).toBeInTheDocument()
   })

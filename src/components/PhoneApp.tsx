@@ -27,7 +27,7 @@ export function InstallCard() {
       <span>
         <h2 className="install-card__title">{tr('Keep it on your phone')}</h2>
         <p className="install-card__lead">
-          {tr('One tap from your home screen, full screen, like an app. Free, nothing to download from a store.')}
+          {tr('One tap from your home screen, full screen, like an app. Nothing to download from a store.')}
         </p>
       </span>
       {card === 'ios' && (

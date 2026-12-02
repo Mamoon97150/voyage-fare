@@ -9,7 +9,14 @@ afterEach(() => setTexts('en'))
 
 // A group is a « vous »: said in its own texts, its name sometimes left out.
 const GROUP = ['{0} are owed', '{0} owe', '{0} are all square', '{0} paid {1} · your share of it is {2}']
-const group = (en: string) => en.includes('§') || GROUP.includes(en)
+// The welcome page speaks to the group that travels (approved 1 Dec).
+const WELCOME = [
+  'Plan it together, and know what it really costs each of you.',
+  'All your ideas, on one page',
+  'Day by day: where you sleep, what you want to see, the restaurant someone told you about.',
+  'Three places to stay, side by side. Circle your coup de cœur, it goes in the budget.',
+]
+const group = (en: string) => en.includes('§') || GROUP.includes(en) || WELCOME.includes(en)
 
 const slots = (s: string) => [...s.matchAll(/\{\d+\}/g)].map((m) => m[0]).sort()
 

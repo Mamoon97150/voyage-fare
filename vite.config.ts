@@ -30,6 +30,8 @@ function serviceWorker(): Plugin {
         .filter((file) => !file.startsWith('/illustrations/trips/'))
         // For search engines and link previews only.
         .filter((file) => !['/og.jpg', '/robots.txt', '/sitemap.xml'].includes(file))
+        // The welcome page's big drawing: kept when it's shown.
+        .filter((file) => !file.startsWith('/illustrations/sketch-wide'))
         .filter((file) => !/\.woff$|(cyrillic|greek|vietnamese|hebrew|math|symbols)/.test(file))
         .sort()
       const template = readFileSync('pwa/sw.js', 'utf8')

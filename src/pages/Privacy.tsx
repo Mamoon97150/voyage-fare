@@ -16,7 +16,7 @@ export function Privacy() {
     window.scrollTo(0, 0)
   }, [])
   return (
-    <div className="page welcome-page">
+    <div className="page">
       <SiteBar />
       <main className="privacy">{currentLang() === 'fr' ? <French /> : <English />}</main>
       <SiteFooter />

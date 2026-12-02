@@ -7,7 +7,7 @@ const NAMES: Partial<Record<PageKind, string>> = {
   Demo: tr('The sample trip'),
   'Shared trip': tr('A shared trip'),
   Invitation: tr('Your invitation'),
-  'Sign up': tr('Create my notebook'),
+  'Sign up': tr('Sign up'),
   'Sign in': tr('Sign in'),
   Privacy: tr('Privacy'),
   'Your trips': tr('Your trips'),

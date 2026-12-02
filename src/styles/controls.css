@@ -126,13 +126,94 @@ a {
   outline-offset: 2px;
 }
 
-/* Account pages */
-.auth {
+/* Account pages (public-v8): an open notebook on a desk. */
+.desk {
   min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) clamp(1rem, 4vw, 4rem);
+  background: color-mix(in srgb, var(--paper) 78%, #d8c4a2);
+}
+
+:root[data-theme='dark'] .desk {
+  background: #120f0c;
+}
+
+.book {
+  --edge: color-mix(in srgb, var(--ink) 26%, transparent);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  width: min(73rem, 100%);
+  min-height: min(45rem, calc(100dvh - 4rem));
+  background: var(--paper-raised);
+  border: 1.5px solid var(--edge);
+  box-shadow:
+    var(--shadow-3),
+    7px 7px 0 -1px var(--paper-raised),
+    8px 8px 0 -1px var(--edge);
+}
+
+/* The fold */
+.book::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 51.92%;
+  width: 7rem;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(60 45 30 / 0.1) 47%,
+    rgb(60 45 30 / 0.2) 50%,
+    rgb(60 45 30 / 0.08) 53%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+:root[data-theme='dark'] .book::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 0 0 / 0.3) 47%,
+    rgb(0 0 0 / 0.5) 50%,
+    rgb(0 0 0 / 0.25) 53%,
+    transparent
+  );
+}
+
+.book__left,
+.book__right {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: var(--space-6) var(--space-4) var(--space-12);
+  min-width: 0;
+  padding: 2.75rem clamp(1.5rem, 4.5vw, 4rem);
+}
+
+.book__left {
+  justify-content: space-between;
+}
+
+.book__right {
+  justify-content: center;
+}
+
+.book__aside .hand {
+  font-size: 1.5rem;
+  color: var(--ink-soft);
+}
+
+.first-page {
+  padding: var(--space-4);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.first-page b {
+  display: block;
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
+  font-weight: 600;
 }
 
 .auth__brand {
@@ -144,29 +225,11 @@ a {
   font-family: var(--font-title);
   font-size: var(--text-note-l);
   font-weight: 600;
-  margin-bottom: var(--space-4);
-}
-
-.auth__page {
-  width: 100%;
-  max-width: 24rem;
-}
-
-.auth__page > .sketch {
-  margin-bottom: var(--space-4);
-}
-
-/* On a phone, the drawing leaves room for the form and its button. */
-@media (max-width: 47.99rem) {
-  .auth__page > .sketch {
-    display: block;
-    width: 60%;
-    margin: 0 auto var(--space-2);
-  }
 }
 
 .auth__title {
-  font-size: var(--text-3xl);
+  font-size: clamp(2rem, 3.4vw, 2.5rem);
+  line-height: 1.12;
 }
 
 .auth__intro {
@@ -175,10 +238,68 @@ a {
 }
 
 .auth__switch {
-  margin-top: var(--space-6);
-  text-align: center;
+  margin-top: var(--space-4);
   font-size: var(--text-md);
   color: var(--ink-soft);
+}
+
+.book .form__sheet {
+  margin-top: 0;
+}
+
+/* A tablet held upright: one page, the drawing on top. */
+@media (max-width: 56rem) {
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    max-width: 38rem;
+  }
+
+  .book::after,
+  .book__aside {
+    display: none;
+  }
+
+  .book__left {
+    padding-bottom: 0;
+  }
+
+  .book__left .sketch.trip-picture {
+    margin-inline: auto;
+    width: 70%;
+  }
+}
+
+/* A phone: the notebook's page is the screen. */
+@media (max-width: 47.99rem) {
+  .desk {
+    display: block;
+    padding: 0;
+    background: var(--paper);
+  }
+
+  :root[data-theme='dark'] .desk {
+    background: var(--paper);
+  }
+
+  .book {
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  .book__left {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .book__left .sketch.trip-picture {
+    margin-inline: auto;
+    width: 62%;
+  }
+
+  .book__right {
+    padding: var(--space-2) var(--space-4) var(--space-8);
+  }
 }
 
 /* Forms */

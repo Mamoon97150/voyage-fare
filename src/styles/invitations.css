@@ -111,9 +111,129 @@
 }
 
 /* The invitation page: a welcome sheet, like the first page of someone else's notebook. */
+.desk--link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
 .join {
+  width: 100%;
+  max-width: 62rem;
+}
+
+.join > .sketch-box,
+.join > .form-message {
   max-width: 24rem;
-  margin: var(--space-6) auto 0;
+  margin-inline: auto;
+}
+
+/* The invitation, a boarding pass: the trip, then the stub that's yours. */
+.pass {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19.5rem;
+  background: var(--paper-raised);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  box-shadow: var(--shadow-3);
+}
+
+.pass .hand {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.pass__trip {
+  padding: 2.25rem clamp(1.4rem, 4vw, 2.9rem);
+}
+
+.pass__trip h1 {
+  font-size: clamp(2.1rem, 5vw, 2.9rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.pass__trip .sketch {
+  max-height: 20rem;
+  margin-top: var(--space-3);
+  object-fit: contain;
+}
+
+.pass dl {
+  display: flex;
+  gap: var(--space-8);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.pass dt {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.pass dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pass dl div:first-child dd {
+  white-space: nowrap;
+}
+
+.pass__you {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: 2.25rem 1.9rem;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  text-align: center;
+}
+
+.pass__you .avatar {
+  width: 3.6rem;
+  height: 3.6rem;
+  margin: 0 auto;
+  font-size: var(--text-lg);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pass__you b {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 47.99rem) {
+  .desk--link {
+    display: flex;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: var(--space-4);
+  }
+
+  .pass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pass dl {
+    gap: var(--space-6);
+  }
+
+  .pass__you {
+    border-left: 0;
+    border-top: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  }
 }
 
 .sketch-box.join__sheet {
@@ -122,11 +242,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.join__kicker {
-  font-size: var(--text-md);
-  color: var(--ink-soft);
 }
 
 .join__title {
@@ -144,32 +259,6 @@
   font-size: var(--text-md);
   color: var(--ink-soft);
   line-height: 1.4;
-}
-
-.join__you {
-  margin: var(--space-3) 0;
-  padding: var(--space-3);
-  border-top: 1px dashed var(--line);
-  border-bottom: 1px dashed var(--line);
-}
-
-.join__you .avatar {
-  margin: 0 auto var(--space-2);
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: var(--text-base);
-}
-
-.join__you b {
-  display: block;
-  font-family: var(--font-title);
-  font-size: var(--text-xl);
-}
-
-.join__hand {
-  font-family: var(--font-hand);
-  font-size: var(--text-lg);
-  color: var(--ink-soft);
 }
 
 .join__small {

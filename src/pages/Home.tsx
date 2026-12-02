@@ -1,252 +1,137 @@
-import { tr } from '../lib/i18n'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import { HandBar } from '../components/HandBar'
+import { SampleCover, SampleDay, SampleSettle, SampleStays } from '../components/SamplePieces'
 import { SiteBar, SiteFooter } from '../components/SiteNav'
-import { DEMO_LINK } from '../lib/site'
-import { Sketch, SketchBox, Underlined } from '../components/Sketch'
+import { Sketch } from '../components/Sketch'
+import { TripPicture } from '../components/TripPicture'
 import { useAuth } from '../lib/authContext'
+import { tr } from '../lib/i18n'
+import { DEMO_LINK } from '../lib/site'
 
 /**
- * The welcome page, before signing in (mockup trips-welcome-v5, 15 Nov): the palm-tree sketch, what
- * it's for, a sample trip, how it works in three small pieces of the app,
- * four short facts, and who made it.
+ * The welcome page (mockup public-v8, 1 Dec): a place first, one action (sign up), then how it works
+ * with real pieces of the app, the sample trip on its own below, the usual questions, and the end.
  */
+const QUESTIONS: [string, string][] = [
+  [
+    tr('Do my friends need to sign up?'),
+    tr('No. Their name is enough to count their share. They only sign up if they want to open the trip and take part.'),
+  ],
+  [tr('Who sees what we spend?'), tr('Only the travellers you invite, and anyone you send a read-only link to.')],
+  [
+    tr('Does it work without internet?'),
+    tr('Yes, to read a trip you’ve already opened on your phone. Changing it needs a connection.'),
+  ],
+  [
+    tr('What if we pay in several currencies?'),
+    tr('Each price keeps its own. Your share shows in the trip’s currency.'),
+  ],
+]
+
 export function Home() {
   const { session } = useAuth()
   const { hash } = useLocation()
-  // "How it works" from the menu or the footer: scroll to it.
+  // "How it works" from the bar or the footer: scroll to it.
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
   }, [hash])
+  const act = session ? (
+    <Link to="/trips" className="button button--primary">
+      {tr('Open your trips')}
+    </Link>
+  ) : (
+    <Link to="/sign-up" className="button button--primary">
+      {tr('Sign up')}
+    </Link>
+  )
   return (
-    <div className="page welcome-page">
+    <div className="public">
       <SiteBar />
-
       <main>
-        <div className="welcome-top">
-          <section className="welcome-hero">
-            <Sketch name="welcome" width={320} />
+        <section className="hero">
+          <Sketch name="wide" width={1440} />
+          <div className="hero__words">
+            <p className="hand hero__kicker">{tr('a travel notebook for friends and family')}</p>
             <h1>
-              {tr('Plan the trip together, and know what it')} <Underlined>{tr('really costs you')}</Underlined>.
+              {tr('Where are you')} <br />
+              {tr('going next?')}
             </h1>
-            <p className="welcome-hero__lede">
-              {tr(
-                'A travel notebook for friends and family: compare the options, pick your coup de cœur, and everyone sees',
-              )}{' '}
-              <b>{tr('their own share')}</b>
-              {tr(', and who paid what.')}
-            </p>
-            <Actions signedIn={Boolean(session)} />
-          </section>
-          <SampleTrip />
-        </div>
-
-        <section id="how" className="welcome-how" aria-labelledby="how-title">
-          <h2 id="how-title">{tr('How it works')}</h2>
-          <p className="hand welcome-how__note">{tr('three pages of the notebook')}</p>
-
-          <Step n={1} title={tr('Compare, then choose')}>
-            {tr(
-              'Flights, hotels, tours: put the options side by side. Circle the one you pick, it goes in the budget.',
-            )}
-            <SketchBox weight="light" className="welcome-mini" seed={91}>
-              <p className="welcome-mini__what">{tr('Medellín → Cartagena, your share')}</p>
-              <div className="welcome-opt">
-                <span className="welcome-opt__pick welcome-opt__pick--on" aria-hidden="true">
-                  ✓
-                </span>
-                <span>
-                  <Underlined>{'Avianca'}</Underlined>
-                  <small>{tr('17:40 → 18:55 · checked bag')}</small>
-                </span>
-                <span className="welcome-opt__amount num">
-                  74 €<small>+11 €</small>
-                </span>
-              </div>
-              <div className="welcome-opt">
-                <span className="welcome-opt__pick" aria-hidden="true" />
-                <span>
-                  LATAM
-                  <small>{tr('21:05 → 22:20 · no checked bag')}</small>
-                </span>
-                <span className="welcome-opt__amount num">
-                  63 €<small className="welcome-opt__best">{tr('Cheapest')}</small>
-                </span>
-              </div>
-            </SketchBox>
-          </Step>
-
-          <Step n={2} title={tr('Everyone sees their share')}>
-            {tr('Rooms for two, a tour for three: each person sees what')} <i>{tr('they')}</i>{' '}
-            {tr('pay, in euros, even when it was priced in pesos.')}
-            <SketchBox weight="light" className="welcome-mini" seed={92}>
-              <div className="welcome-people">
-                {[
-                  ['A', '1 882 €', 'you'],
-                  ['B', '1 791 €', 'Bea'],
-                  ['C', '1 822 €', 'Cleo'],
-                  ['E', '1 822 €', 'Eva'],
-                ].map(([initial, amount, name]) => (
-                  <span key={name}>
-                    <span className={`avatar${name === 'you' ? ' avatar--me' : ''}`} aria-hidden="true">
-                      {initial}
-                    </span>
-                    <b className="num">{amount}</b>
-                    {name === 'you' ? tr('you') : name}
-                  </span>
-                ))}
-              </div>
-            </SketchBox>
-          </Step>
-
-          <Step n={3} title={tr('Who paid what, settled')}>
-            {tr(
-              'Deposits, balances, the dinner one of you paid: it works out who owes whom, in as few payments as possible.',
-            )}
-            <SketchBox weight="light" className="welcome-mini" seed={93}>
-              <p className="welcome-owe">
-                <span className="avatar" aria-hidden="true">
-                  E
-                </span>
-                {tr('Eva pays you')}
-                <b className="num">781 €</b>
-              </p>
-              <p className="welcome-owe">
-                <span className="avatar" aria-hidden="true">
-                  C
-                </span>
-                {tr('Cleo pays you')}
-                <b className="num">661 €</b>
-              </p>
-            </SketchBox>
-          </Step>
+            <p className="hero__lede">{tr('Plan it together, and know what it really costs each of you.')}</p>
+            {act}
+          </div>
         </section>
 
-        <div className="welcome-facts">
-          <p>
-            <b>{tr('On your phone')}</b>
-            {tr('Add it to your home screen, like an app.')}
-          </p>
-          <p>
-            <b>{tr('Any currency')}</b>
-            {tr('Pesos, dollars, euros: one budget.')}
-          </p>
-          <p>
-            <b>{tr('Invite by link')}</b>
-            {tr('They join as themselves, no setup.')}
-          </p>
-          <p>
-            <b>{tr('Packages too')}</b>
-            {tr('Agency deals and what’s left to pay.')}
-          </p>
-        </div>
+        <section id="how" className="how" aria-labelledby="how-title">
+          <h2 id="how-title">{tr('How it works')}</h2>
+          <Step
+            n={tr('1. gather')}
+            title={tr('All your ideas, on one page')}
+            piece={<SampleDay />}
+            text={tr('Day by day: where you sleep, what you want to see, the restaurant someone told you about.')}
+          />
+          <Step
+            n={tr('2. choose')}
+            title={tr('Compare, and fall for one')}
+            piece={<SampleStays />}
+            text={tr('Three places to stay, side by side. Circle your coup de cœur, it goes in the budget.')}
+          />
+          <Step
+            n={tr('3. go')}
+            title={tr('Clear accounts, good friends')}
+            piece={<SampleSettle />}
+            text={tr('Everyone sees their own share. Who paid what is settled in a few payments.')}
+          />
+        </section>
 
-        <div className="welcome-end">
-          <Actions signedIn={Boolean(session)} end />
-        </div>
+        <section className="see-one" aria-labelledby="see-one-title">
+          <div className="see-one__in">
+            <SampleCover />
+            <div>
+              <h2 id="see-one-title">{tr('See one for real')}</h2>
+              <p className="public__text">
+                {tr(
+                  'Open Colombia & Panama, a sample trip for four. Nothing you do there is saved, and you don’t need an account.',
+                )}
+              </p>
+              <Link to={DEMO_LINK} className="button button--quiet">
+                {tr('Look around a sample trip')}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="asked" aria-labelledby="asked-title">
+          <h2 id="asked-title">{tr('Before you ask')}</h2>
+          <dl>
+            {QUESTIONS.map(([q, a]) => (
+              <div key={q}>
+                <dt>{q}</dt>
+                <dd>{a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="and-yours">
+          <h2>{tr('And yours?')}</h2>
+          {act}
+          <TripPicture name="andes" />
+        </section>
       </main>
       <SiteFooter />
     </div>
   )
 }
 
-function Actions({ signedIn, end = false }: { signedIn: boolean; end?: boolean }) {
-  if (signedIn)
-    return (
-      <p className="welcome-actions">
-        <Link to="/trips" className="button button--primary">
-          {tr('Open your trips')}
-        </Link>
-      </p>
-    )
-  if (end)
-    return (
-      <div className="welcome-actions">
-        <Link to={DEMO_LINK ?? '/sign-up'} className="button button--primary">
-          {DEMO_LINK ? tr('Try it with a sample trip') : tr('Create my notebook')}
-        </Link>
-        <p className="welcome-actions__small">
-          {DEMO_LINK ? (
-            <>
-              {tr('or')} <Link to="/sign-up">{tr('create your notebook')}</Link>
-              {tr(', it’s free')}
-            </>
-          ) : (
-            tr('It’s free.')
-          )}
-        </p>
-      </div>
-    )
+function Step({ n, title, text, piece }: { n: string; title: string; text: string; piece: ReactNode }) {
   return (
-    <div className="welcome-actions">
-      {DEMO_LINK && (
-        <Link to={DEMO_LINK} className="button button--primary">
-          {tr('Try it with a sample trip')}
-        </Link>
-      )}
-      {DEMO_LINK && <p className="hand welcome-actions__note">{tr('no sign-up to look around')}</p>}
-      <Link to="/sign-up" className={`button ${DEMO_LINK ? 'button--quiet' : 'button--primary'}`}>
-        {tr('Create my notebook')}
-      </Link>
-      {!DEMO_LINK && <p className="hand welcome-actions__note">{tr('free, and your trips stay private')}</p>}
-    </div>
-  )
-}
-
-/** The demo trip (Colombia & Panama; its figures are the demo’s), with the screen's one tape. */
-function SampleTrip() {
-  return (
-    <SketchBox tape="mustard" className="welcome-sample" seed={81}>
-      <p className="hand welcome-sample__label">{tr('a sample trip, 4 travellers')}</p>
-      <div className="big-trip__kicker">
-        <span className="countdown countdown--now">{tr('14 nights · 5 places')}</span>
-        <span className="avatars" aria-label={tr('Ana (you), Bea, Cleo, Eva')}>
-          {['A', 'B', 'C', 'E'].map((x) => (
-            <span key={x} className={`avatar${x === 'A' ? ' avatar--me' : ''}`} aria-hidden="true">
-              {x}
-            </span>
-          ))}
-        </span>
-      </div>
-      <h2 className="big-trip__name">{tr('Colombia & Panama')}</h2>
-      <p className="route-words">
-        {['Bogotá', 'Guatapé', 'Medellín', 'Cartagena', 'Panama'].map((p, i) => (
-          <span key={p}>
-            {i > 0 && <i aria-hidden="true">→</i>}
-            {p}
-          </span>
-        ))}
-      </p>
-      <div className="card-share">
-        <div className="card-share__row">
-          <span className="card-share__figure num">1 882 €</span>
-          <span className="card-share__words">{tr('your share')}</span>
-        </div>
-        <HandBar confirmed={0.548} estimated={0.452} target={null} over={false} />
-        <div className="card-share__legend num">
-          <span>
-            <b className="card-share__confirmed">1 031 €</b> {tr('confirmed')}
-          </span>
-          <span>
-            <b className="card-share__estimated">851 €</b> {tr('still estimated')}
-          </span>
-        </div>
-      </div>
-    </SketchBox>
-  )
-}
-
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  return (
-    <div className="welcome-step">
-      <span className="welcome-step__n" aria-hidden="true">
-        {n}
-      </span>
+    <div className="step">
       <div>
+        <p className="hand">{n}</p>
         <h3>{title}</h3>
-        <div className="welcome-step__text">{children}</div>
+        <p className="public__text">{text}</p>
       </div>
+      {piece}
     </div>
   )
 }

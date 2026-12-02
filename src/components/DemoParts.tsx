@@ -55,9 +55,9 @@ export function YourTurn({ detail }: { detail: TripDetail }) {
   return (
     <SketchBox tape="mustard" className="your-turn" seed={42}>
       <h2>{tr('Your turn?')}</h2>
-      <p>{tr('Start your own notebook: your trip, your people, each with their share. It’s free.')}</p>
+      <p>{tr('Start your own notebook: your trip, your people, each with their share.')}</p>
       <Link to="/sign-up" className="button button--primary">
-        {tr('Create my notebook')}
+        {tr('Sign up')}
       </Link>
       <Link to="/" className="your-turn__back">
         {tr('Back to the welcome page')}

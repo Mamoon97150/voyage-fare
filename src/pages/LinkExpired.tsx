@@ -2,7 +2,6 @@ import { tr } from '../lib/i18n'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AuthSheet, FormMessage, SubmitButton, TextField } from '../components/AuthForm'
-import { SketchBox } from '../components/Sketch'
 import { checkEmail, onlyErrors, type FieldErrors } from '../lib/authForm'
 import { sendLink, type LinkKind } from '../lib/authLinks'
 
@@ -62,7 +61,7 @@ export function LinkExpired() {
         {state === 'error' && (
           <FormMessage tone="error">{tr('Couldn’t send it. Wait a few minutes, then try again.')}</FormMessage>
         )}
-        <SketchBox tape="mustard" className="form__sheet">
+        <div className="form__sheet">
           <TextField
             field="email"
             label={tr('Your email')}
@@ -73,7 +72,7 @@ export function LinkExpired() {
             autoComplete="email"
             autoFocus
           />
-        </SketchBox>
+        </div>
         <SubmitButton busy={busy} label={tr('Send me a new link')} busyLabel={tr('Sending…')} />
       </form>
       <p className="auth__switch">

@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home, three directions (v8, 1 Dec)</title>
+<style>
+#m{font-family:var(--font-text);color:var(--ink);background:var(--paper);overflow-x:hidden}
+#m *{box-sizing:border-box} #m img{display:block;max-width:100%}
+.bar{display:flex;align-items:center;gap:28px;padding:18px 56px;position:relative;z-index:5}
+.bar b{font:600 1.35rem var(--font-title);display:flex;gap:10px;align-items:center;margin-right:auto}.bar b img{width:30px}
+.bar span{font-size:.92rem;font-weight:600}.btn{display:inline-block;padding:15px 30px;font-weight:700;background:var(--pen);color:#fff;border-radius:3px;box-shadow:0 0 0 1.5px var(--pen),2px 2px 0 1px var(--paper),3px 3px 0 2px var(--pen)}
+.btn.q{background:none;color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}.btn.s{padding:10px 18px;font-size:.9rem}
+h1{font:600 4.3rem/1.06 var(--font-title);letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font:600 2.7rem/1.12 var(--font-title);margin:0;text-wrap:balance}
+.l{font-size:1.16rem;line-height:1.55;color:var(--ink-soft);max-width:34rem}.hand{font-family:var(--font-hand);color:var(--ink-soft);font-size:1.5rem}
+.cta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:28px}
+.mul{mix-blend-mode:multiply}.sheet{background:var(--paper-raised);border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:2px;padding:10px;box-shadow:var(--shadow-3)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 56px}.tp{position:relative}.tp:before{content:'';position:absolute;top:-14px;left:50%;width:96px;height:26px;background:var(--tape);opacity:.85;transform:translateX(-50%) rotate(-3deg);z-index:2}
+/* A · the window */
+.A .hero{position:relative;height:1010px;margin-top:-76px;text-align:center}
+.A .hero>img{position:absolute;inset:auto 0 0 0;width:100%;height:72%;object-fit:cover;object-position:50% 70%;-webkit-mask:linear-gradient(transparent,#000 30%,#000 78%,transparent)}
+.A .hero div.top{position:absolute;left:0;right:0;top:106px;z-index:2}.A .hero h1{font-size:4.9rem!important;max-width:none}.A .hero .l{color:var(--ink);font-size:1.25rem;max-width:38rem}.A .hero .hand{text-align:center;max-width:none;color:var(--ink)}.A .hero .l{margin:18px auto 0}.A .cta{justify-content:center}
+.A .showcard{position:relative;width:660px;margin:-120px auto 0;z-index:3}.A .showcard img{width:100%}
+.A .feat{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:center;margin-top:120px}.A .feat.r{grid-template-columns:7fr 5fr}.A .feat.r>div:first-child{order:2}
+.strip{display:flex;gap:30px;width:max-content;margin-top:34px;padding-left:56px}.strip figure{margin:0;width:270px}.strip img{width:270px}.strip figcaption{text-align:center}
+/* B · the open notebook */
+.B{--d:color-mix(in srgb,var(--ink) 30%,transparent)}
+.B .book{position:relative;max-width:1330px;margin:8px auto 0;display:grid;grid-template-columns:1fr 1fr;min-height:800px;background:var(--paper-raised);border:1.5px solid var(--d);box-shadow:0 24px 60px color-mix(in srgb,var(--ink) 18%,transparent),7px 7px 0 -1px var(--paper-raised),8px 8px 0 -1px var(--d)}
+.B .book:after{content:'';position:absolute;top:0;bottom:0;left:50%;width:120px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 11%,transparent) 48%,color-mix(in srgb,var(--ink) 19%,transparent) 50%,color-mix(in srgb,var(--ink) 9%,transparent) 52%,transparent);pointer-events:none}
+.B .p{padding:52px 68px}.B .p.l1{display:flex;flex-direction:column}.B .p h1{font-size:3.55rem}.B .p .d{width:118%;max-width:none;margin:-8px -9% 8px}
+.B .tabs{position:absolute;right:-46px;top:90px;display:grid;gap:10px}.B .tabs span{writing-mode:vertical-rl;padding:18px 11px;font-weight:600;font-size:.9rem;border:1.5px solid var(--d);border-left:0;border-radius:0 8px 8px 0}
+.B .book.two{margin-top:90px;min-height:640px}.B .book.two img.mul{mix-blend-mode:multiply}.B .p .mul{isolation:auto}.B .book.two .p{display:grid;align-content:center;gap:18px}
+.B .desk{background:color-mix(in srgb,var(--paper) 78%,#d8c4a2);padding:20px 80px 110px}
+/* C · the wall */
+.C .wall{position:relative;height:1090px;margin-top:-76px;overflow:hidden}.C .pc{position:absolute;background:var(--paper-raised);padding:12px 12px 6px;box-shadow:var(--shadow-2);border:1px solid var(--line);margin:0;text-align:center}.C .pc img{width:100%;display:block}
+.C .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-47%);width:690px;background:radial-gradient(closest-side,var(--paper) 72%,transparent);padding:110px 70px;text-align:center;z-index:4}.C .mid .cta{justify-content:center}.C .mid .l{margin:16px auto 0}
+.C .three{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:34px;align-items:start;margin-top:44px}.C .three h3{font:600 1.45rem var(--font-title);margin:20px 0 4px}.C .three p{color:var(--ink-soft);line-height:1.5;margin:0}.C .three .sheet{height:420px;overflow:hidden}
+.C .three .sheet img{width:100%}
+
+/* A2 · the window, after Danielle (1 Dec) */
+.D .hero{position:relative;height:940px;margin-top:-76px;text-align:center}.D .hero>img{position:absolute;inset:auto 0 0 0;width:100%;height:76%;object-fit:cover;object-position:50% 72%;-webkit-mask:linear-gradient(transparent,#000 28%,#000 80%,transparent)}
+.D .top{position:absolute;left:0;right:0;top:112px;padding:0 24px;z-index:2}.D .hero h1{font-size:4.9rem}.D .hero .l{color:var(--ink);font-size:1.25rem;max-width:38rem;margin:18px auto 0}.D .cta{justify-content:center}.D .free{color:var(--ink);margin:12px 0 0;text-align:center;max-width:none}
+.D .how{text-align:center;padding-top:40px}.D .feat{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:center;margin-top:84px}.D .feat.r{grid-template-columns:7fr 5fr}.D .feat.r>div:first-child{order:2}.D .feat h2{font-size:2.3rem}.D .feat .l{margin:12px 0 0}
+.D .try{margin-top:130px;background:color-mix(in srgb,var(--paper) 70%,#e6d3b1);padding:84px 0}.D .try .wrap{display:grid;grid-template-columns:6fr 5fr;gap:72px;align-items:center}.D .try .l{margin:12px 0 0}.D .try .cta{justify-content:flex-start}
+.D .end{position:relative;text-align:center;padding:90px 24px 0}.D .end img{width:min(640px,100%);margin:6px auto 0}.D .foot{padding:22px 56px 30px;display:flex;gap:30px;border-top:1px solid var(--line);font-size:.88rem;color:var(--ink-soft)}.D .foot b{margin-right:auto;font:600 1rem var(--font-title);color:var(--ink)}
+@media(max-width:700px){.D .bar{padding:14px 16px;gap:16px}.D .bar b{font-size:1.1rem;gap:8px}.D .bar .w{display:none}.D .hero{height:700px;margin-top:-64px}.D .hero>img{height:58%;object-position:38% 60%}.D .hero h1{font-size:2.7rem}.D .top{top:92px}.D .hero .l{font-size:1.02rem;margin-top:12px}.D .cta .btn{width:100%;text-align:center}.D .cta{margin-top:20px}.wrap{padding:0 18px}.D .how h2,.D .end h2{font-size:2rem}.D .feat,.D .feat.r{grid-template-columns:1fr;gap:18px;margin-top:46px}.D .feat.r>div:first-child{order:0}.D .feat h2{font-size:1.7rem}.D .try{margin-top:70px;padding:48px 0}.D .try .wrap{grid-template-columns:1fr;gap:26px}.D .try h2{font-size:1.8rem}.D .end{padding-top:56px}.D .foot{padding:18px;flex-wrap:wrap;gap:14px}.D .foot b{width:100%}}
+</style></head><body><div id="m"></div>
+<script type="module">
+import '/src/index.css'
+document.documentElement.dataset.theme='light'
+const d=new URLSearchParams(location.search).get('d')||'a',H='/design/mockups/home-v8/',T='/public/illustrations/trips/'
+const bar=`<div class="bar"><b><img src="/public/illustrations/compass.svg">Voyage Fare</b><span>How it works</span><span>See a sample trip</span><span style="color:var(--pen)">Sign in</span><span class="btn s">Create my notebook</span></div>`
+const cta=`<div class="cta"><span class="btn">Open a sample trip</span><span class="btn q">Create my notebook</span></div><p class="hand" style="margin:12px 0 0">no sign-up to look around</p>`
+const pc=(n,c,s)=>`<figure class="pc" style="${s}"><img class="mul" src="${T}${n}-day.webp"><span class="hand" style="font-size:1.25rem">${c}</span></figure>`
+const crop=(f,w,x,y,cw,ch)=>`<div style="position:relative;width:100%;aspect-ratio:${cw}/${ch};overflow:hidden"><img src="${H}${f}" style="position:absolute;max-width:none;width:${w/cw*100}%;left:${-x/cw*100}%;top:${-y/ch*100}%"></div>`
+const compare=crop('medellin.jpg',3280,540,640,2480,1260)
+const A=`<div class="A">${bar}<div class="hero"><img class="mul" src="${H}welcome-day.webp"><div class="top"><h1>Where are you<br>going next?</h1><p class="l">A travel notebook for friends and family. Dream it, plan it together, and know what it really costs each of you.</p>${cta}</div></div>
+<div class="showcard sheet tp"><img src="${H}cover.jpg"></div>
+<div class="wrap"><div class="feat"><div><p class="hand">1. gather</p><h2>All your ideas, on one page</h2><p class="l">Day by day: where you sleep, what you want to see, the restaurant someone told you about.</p></div><div class="sheet">${crop('day.jpg',1176,0,0,1176,860)}</div></div>
+<div class="feat r"><div><p class="hand">2. choose</p><h2>Compare, and fall for one</h2><p class="l">Three places to stay, side by side. Circle your coup de cœur, it goes in the budget.</p></div><div class="sheet">${compare}</div></div></div>
+<div class="wrap" style="margin-top:120px"><h2>Wherever it takes you</h2><p class="hand" style="margin:6px 0 0">every notebook gets its own drawing</p></div><div class="strip">${[['japan','Japan'],['greece','Greek islands'],['bali','Rice terraces'],['venice','Venice'],['savanna','Savanna'],['tram','Southern city']].map(([n,c])=>`<figure><img class="mul" src="${T}${n}-day.webp"><figcaption class="hand">${c}</figcaption></figure>`).join('')}</div><div style="height:90px"></div></div>`
+const B=`<div class="B">${bar}<div class="desk"><div class="book"><div class="p l1"><img class="d mul" src="${H}welcome-day.webp"><h1>Plan the trip together.</h1><p class="l">A travel notebook for friends and family. Dream it, compare it, and know what it really costs each of you.</p>${cta}</div>
+<div class="p"><p class="hand" style="margin:0 0 14px;text-align:center">a sample trip, open at its first page</p><img src="${H}cover.jpg"><div style="margin-top:20px">${crop('day.jpg',1176,0,0,1176,560)}</div></div>
+<div class="tabs"><span style="background:var(--cat-travel)">Trip</span><span style="background:var(--cat-stay)">Compare</span><span style="background:var(--cat-activity)">Budget</span><span style="background:var(--cat-food)">Who paid</span></div></div>
+<div class="book two"><div class="p"><p class="hand">turn the page</p><h2>Compare, and fall for one</h2><p class="l">Three places to stay, side by side. Circle your coup de cœur, it goes in the budget.</p><img class="mul" style="width:74%" src="${H}colonial-day.webp"></div><div class="p">${crop('medellin.jpg',3280,600,720,1960,1180)}</div></div></div></div>`
+const W=[['japan','Japan',270,-3,'1%',150],['greece','Greek islands',250,2.5,'19%',96],['venice','Venice',230,-2,'37%',84],['bali','Rice terraces',250,2,'56%',92],['savanna','Savanna',260,-2.5,'76%',110],['tram','Southern city',235,3,'0%',420],['andes','The Andes',250,-2,'84%',400],['paris','Paris',240,2,'3%',690],['medina','Medina',250,-3,'20%',760],['lagoon','Lagoon',245,2.5,'39%',790],['thailand','Golden temples',250,-2,'58%',770],['fjord','Fjords',255,2,'78%',680]]
+const C=`<div class="C">${bar}<div class="wall">${W.map(([n,c,w,r,x,y])=>pc(n,c,`width:${w}px;left:${x};top:${y}px;transform:rotate(${r}deg)`)).join('')}<div class="mid"><h1>Which one<br>is next?</h1><p class="l">A travel notebook for friends and family: plan it together, and know what it really costs each of you.</p>${cta}</div></div>
+<div class="wrap" style="margin-top:70px"><h2>Then the dream becomes a trip</h2><div class="three"><div><div class="sheet">${crop('day.jpg',1176,0,0,1176,1200)}</div><h3>A page for every day</h3><p>Places, restaurants, ideas: everyone adds theirs.</p></div><div><div class="sheet">${crop('medellin.jpg',3280,600,720,1420,1200)}</div><h3>Compare, fall for one</h3><p>Side by side, with what it costs you.</p></div><div><div class="sheet"><img src="${H}balances.jpg"><img src="${H}settle.jpg"></div><h3>Nobody counts at the end</h3><p>Who paid what, settled in a few payments.</p></div></div></div><div style="height:90px"></div></div>`
+const bar2=`<div class="bar"><b><img src="/public/illustrations/compass.svg">Voyage Fare</b><span class="w">How it works</span><span style="color:var(--pen)">Sign in</span><span class="btn s">Sign up</span></div>`
+const ph=innerWidth<700
+const cmp=ph?crop('medellin.jpg',3280,560,690,1420,1260):crop('medellin.jpg',3280,560,690,2000,1260)
+const E=`<div class="D">${bar2}<div class="hero"><img class="mul" src="${H}welcome-day.webp"><div class="top"><h1>Where are you<br>going next?</h1><p class="l">Plan it with your friends or family, and know what it really costs each of you.</p><div class="cta"><span class="btn">Sign up</span></div><p class="hand free">it’s free</p></div></div>
+<div class="wrap how"><h2>How it works</h2><div style="text-align:left">
+<div class="feat"><div><p class="hand">1. gather</p><h2>All your ideas, on one page</h2><p class="l">Day by day: where you sleep, what you want to see, the restaurant someone told you about.</p></div><div class="sheet">${crop('day.jpg',1176,0,0,1176,790)}</div></div>
+<div class="feat r"><div><p class="hand">2. choose</p><h2>Compare, and fall for one</h2><p class="l">Three places to stay, side by side. Circle your coup de cœur, it goes in the budget.</p></div><div class="sheet">${cmp}</div></div>
+<div class="feat"><div><p class="hand">3. go</p><h2>Nobody counts at the end</h2><p class="l">Everyone sees their own share. Who paid what is settled in a few payments.</p></div><div class="sheet"><img style="width:100%" src="${H}settle.jpg"></div></div></div></div>
+<div class="try"><div class="wrap"><div class="sheet"><img style="width:100%" src="${H}cover.jpg"></div><div><h2>See one for real</h2><p class="l">Open Colombia &amp; Panama, a sample trip for four. Look everywhere, nothing you do is saved, and you don’t need an account.</p><div class="cta"><span class="btn q">Look around a sample trip</span></div></div></div></div>
+<div class="end"><h2>And yours?</h2><div class="cta"><span class="btn">Sign up</span></div><p class="hand free">it’s free</p><img class="mul" src="${T}andes-day.webp"></div>
+<div class="foot"><b>Voyage Fare</b><span>How it works</span><span>A sample trip</span><span>Contact</span><span>Privacy</span></div></div>`
+document.getElementById('m').innerHTML={a:A,b:B,c:C,a2:E}[d]
+</script></body></html>

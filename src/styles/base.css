@@ -49,21 +49,6 @@ p {
   font-weight: 600;
 }
 
-.hero {
-  padding-block: var(--space-12) var(--space-8);
-}
-
-.hero h1 {
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
-  text-wrap: balance;
-}
-
-.hero p {
-  margin-top: var(--space-4);
-  color: var(--ink-soft);
-  max-width: 34rem;
-}
-
 .card {
   background: var(--paper-raised);
   border: 1px solid var(--line);
